@@ -58,7 +58,7 @@ async function fetchWithRetry(url, mode = "json", retries = 2) {
   let lastErr;
   for (let i = 0; i <= retries; i++) {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: "no-cache" });
       if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
       return mode === "text" ? await res.text() : await res.json();
     } catch (err) {

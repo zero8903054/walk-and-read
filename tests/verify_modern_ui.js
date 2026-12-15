@@ -191,7 +191,7 @@ async function runFullSuite() {
   console.log("JSON_AUDIT_OK", jsonFiles.join(","));
 
   const indexHtml = fs.readFileSync(path.join(webDir, "index.html"), "utf8");
-  const scriptOrder = [...indexHtml.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]);
+  const scriptOrder = [...indexHtml.matchAll(/<script src="(js\/[^"?]+)(?:\?[^"]*)?"><\/script>/g)].map(m => m[1]);
   assert.strictEqual(scriptOrder.length, 17, `Expected 17 scripts including sheet.js, found ${scriptOrder.length}`);
 
   const env = createMockDomEnv();
