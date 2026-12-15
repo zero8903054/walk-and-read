@@ -3,6 +3,7 @@
 // ============================================================================
 const PROTECTED_RUNTIME_IDS = new Set([
   "topVoiceBtn", "startQuestBtnLabel", "walkPlayBtn", "btnForceArrive",
+  "walkStartBtn", "btnSpeakOrientation", "walkBgmToggleBtn", "walkProgressLabel",
   "dqMicBtnLabel", "recCrystalBtn", "mirrorNowBtn", "mirrorPastBtn",
   "statOnline", "statStopIdx", "pixelStepReadout", "statTotalSteps",
   "pixelBpmReadout", "customAudioStatusBadge", "mapDirectoryCount", "guideBooksChevron"

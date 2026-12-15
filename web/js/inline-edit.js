@@ -71,10 +71,13 @@ function syncInlineEditsToState(id, el) {
     if (id === "pubStopName" && currentArea === "shimokita") { const t = txt.replace("📍", "").trim(); if (t) { s.title = t; syncStopDropdowns(); renderInlineAllStopsEditor(); } }
     if (id === "walkBookTag") s.bookName = txt;
     if (id === "walkCoordTag") s.coord = txt;
+    if (id === "walkSeePoint") s.seePoint = txt;
+    if (id === "walkStandPoint") s.standPoint = txt;
+    if (id === "walkDirection") { s.walkDirection = txt; setText("walkCompactDirText", txt); }
     if (id === "walkMetaHours") s.hours = txt;
     if (id === "walkMetaHoliday") s.holiday = txt;
     if (id === "walkMetaServices") s.services = txt;
-    if (id === "dqDialogText") { if (curStage === "intro") s.intro = el.innerText; if (curStage === "arrival") s.arrival = el.innerText; }
+    if (id === "dqDialogText") { if (curStage === "arrived") s.arrival = el.innerText; else s.intro = el.innerText; }
     if (id === "mirrorDescText") { mirrorMode === "now" ? (s.nowDesc = txt) : (s.pastDesc = txt); }
     if (id === "pubQuoteText") s.quote = txt;
     if (id === "pubQuestionText") s.question = txt.replace(/^💡\s*/, "");
@@ -153,4 +156,5 @@ function toggleInlineEditMode() {
   if (inlineEditEnabled && currentViewId === "view-studio") goToHubScreen();
   syncCuratorUiState();
   applyInlineEditState();
+  if (currentViewId === "view-walk") renderWalkView();
 }

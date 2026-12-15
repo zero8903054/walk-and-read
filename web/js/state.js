@@ -8,7 +8,7 @@ let questStops = [];
 let currentViewId = "view-home";
 let curTab = "walk";
 let curStopIdx = 0;
-let curStage = "intro";
+let curStage = "ready";
 let isPlaying = false;
 let stepTimer = null;
 let typeTimer = null;
@@ -59,7 +59,15 @@ function applySavedStopsToRouteArray(rk, target) {
   const prefix = getStorageKey("customStopsPrefix", "lw_custom_stops_v3_");
   const arr = lsGet(prefix + rk);
   if (Array.isArray(arr) && arr.length > 0) {
-    arr.forEach(stripLegacyVirtualEntries);
+    const defaults = target.slice();
+    arr.forEach((item, idx) => {
+      stripLegacyVirtualEntries(item);
+      const def = defaults[idx] || {};
+      if (!item.seePoint && def.seePoint) item.seePoint = def.seePoint;
+      if (!item.standPoint && def.standPoint) item.standPoint = def.standPoint;
+      if (!item.walkDirection && def.walkDirection) item.walkDirection = def.walkDirection;
+      if (item.bgmUrl === undefined) item.bgmUrl = def.bgmUrl ?? null;
+    });
     target.length = 0;
     arr.forEach(item => target.push(item));
   }
@@ -129,7 +137,7 @@ function switchArea(areaKey) {
   }
   setText("startQuestBtnLabel", shimokitaConfig.startBtnLabel || "▶ 從「下北澤車站前」展開巡禮");
   setText("mapWindowTitleTag", shimokitaConfig.mapWindowTitle || "下北澤巡禮地圖");
-  curStopIdx = 0; curStage = "intro"; curStep = 0;
+  curStopIdx = 0; curStage = "ready"; curStep = 0;
   refreshActiveRouteViews();
   syncHeaderStartPill();
   playDqTextBlip();
@@ -152,7 +160,7 @@ function switchKagaRoute(routeKey) {
   setText("startQuestBtnLabel", `▶ 從「${cfg.stops[0].title.split("：")[1] || cfg.stops[0].title}」展開巡禮`);
   setText("mapWindowTitleTag", `加賀・${shortRoute} 地圖`);
 
-  curStopIdx = 0; curStage = "intro"; curStep = 0;
+  curStopIdx = 0; curStage = "ready"; curStep = 0;
   refreshActiveRouteViews();
   syncHeaderStartPill();
   playDqTextBlip();
@@ -167,7 +175,7 @@ function switchKagaStationStart(startKey) {
 
   if (currentArea === "kaga" && isKagaStationRoute(currentKagaRoute)) {
     questStops = kagaRoutesConfig[currentKagaRoute].stops;
-    curStopIdx = 0; curStage = "intro"; curStep = 0;
+    curStopIdx = 0; curStage = "ready"; curStep = 0;
     const first = questStops[0].title.split("：")[1] || questStops[0].title;
     setText("startQuestBtnLabel", `▶ 從「${first}」展開巡禮`);
     refreshActiveRouteViews();

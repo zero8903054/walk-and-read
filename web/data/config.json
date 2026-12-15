@@ -49,6 +49,7 @@
     "stopPaddingSec": 0.01,
     "blip": { "type": "sine", "freq": 640, "dur": 0.03, "vol": 0.025 },
     "fanfare": { "type": "square", "freqs": [523.25, 659.25, 783.99, 1046.5], "dur": 0.18, "vol": 0.09, "stepOffset": 0.11 },
+    "bgm": { "defaultVolume": 0.22, "duckedVolume": 0.12, "loop": true },
     "stepBeats": {
       "crossing": { "type": "square", "oddFreq": 880, "evenFreq": 698.46, "dur": 0.22, "vol": 0.11, "endFreq": null },
       "rock": { "type": "triangle", "oddFreq": 150, "evenFreq": 300, "dur": 0.11, "vol": 0.16, "endFreq": 55 },
@@ -163,7 +164,8 @@
     "extraEditableIds": [
       "headerRegionSub", "headerRegionTitle", "hubRouteRegionSub", "hubRouteTitle", "hubRouteStopsSummary",
       "guideStageTag", "guideStageDesc", "guideBooksTag", "guideBooksContent",
-      "walkWindowTag", "walkBookTag", "walkCoordTag", "dialogSpeakerTag", "dqDialogText",
+      "walkWindowTag", "walkBookTag", "walkCoordTag", "walkSeePoint", "walkStandPoint", "walkDirection",
+      "dialogSpeakerTag", "dqDialogText",
       "mirrorEraLabel", "mirrorDescText", "walkMetaHours", "walkMetaHoliday", "walkMetaServices",
       "mapWindowTitleTag", "pubStopName", "pubQuoteText", "pubQuestionText",
       "pubChannelScopeBadge", "pubVoiceRoomTag", "pubVoiceRoomDesc",

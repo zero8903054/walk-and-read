@@ -56,6 +56,7 @@ function populateStudioFields(idx) {
   const fields = {
     studioSel: i, stTitle: s.title || "", stBookName: s.bookName || "",
     stGmapQuery: s.gmapQuery || s.coord || "", stBook: s.bookKey || "both",
+    stSeePoint: s.seePoint || "", stStandPoint: s.standPoint || "", stWalkDirection: s.walkDirection || "",
     stIntro: s.intro || "", stSteps: s.steps || wc.defaultSteps || 10, stBpm: s.bpm || wc.defaultBpm || 90,
     stSfx: s.sfx || "step", stArrival: s.arrival || "",
     stHours: s.hours || "", stHoliday: s.holiday || "", stServices: s.services || "",
@@ -73,6 +74,9 @@ function saveStudioChanges() {
   s.bookName = $("stBookName").value || "走讀站點";
   s.gmapQuery = $("stGmapQuery").value;
   s.coord = s.gmapQuery;
+  s.seePoint = $("stSeePoint")?.value || "";
+  s.standPoint = $("stStandPoint")?.value || "";
+  s.walkDirection = $("stWalkDirection")?.value || "";
   s.intro = $("stIntro").value;
   s.steps = parseInt($("stSteps").value, 10) || wc.defaultSteps || 10;
   s.bpm = parseInt($("stBpm").value, 10) || wc.defaultBpm || 90;
@@ -128,6 +132,10 @@ function createNewDqStop() {
     bookName: "自訂巡禮點",
     coord: currentArea === "kaga" ? "石川県加賀市" : "東京都世田谷区下北沢",
     lmKey: "lm0",
+    seePoint: "請輸入眼前看到的顯著地標",
+    standPoint: "請輸入出發時站的地點",
+    walkDirection: "請輸入前進的方向與目標",
+    bgmUrl: null,
     steps: defSteps, bpm: defBpm, sfx: "step", customAudioUrl: null,
     intro: "請輸入本站耳機朗讀的故事內容。",
     arrival: `${defSteps} 步抵達！你有看到你右前方的地標嗎？`,

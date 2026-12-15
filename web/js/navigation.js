@@ -194,7 +194,6 @@ function switchMainTab(tab) {
 }
 
 function startQuestFrom(idx) {
-  curStopIdx = idx; curStage = "intro"; curStep = 0;
+  curStopIdx = idx; curStage = "ready"; curStep = 0;
   openFeaturePage("walk");
-  runWalkStage("intro");
 }

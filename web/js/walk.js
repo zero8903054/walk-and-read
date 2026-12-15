@@ -1,11 +1,18 @@
 // ============================================================================
-// js/walk.js — Spotify 風格數拍走讀播放器、進度條、字幕與拉之鏡抽屜連動
+// js/walk.js — 邊走邊聽三狀態機（ready 出發定位 ➔ walking 邊走邊聽＋BGM ➔ arrived 抵達）
 // ============================================================================
-function updateWalkProgressBar(step, total) {
+function updateNarrationProgress(pct, label) {
   const bar = $("walkProgressFill");
-  if (!bar) return;
-  const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((step / total) * 100))) : 0;
-  bar.style.width = `${pct}%`;
+  if (bar) bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+  if (label !== undefined) setText("walkProgressLabel", label);
+}
+
+function getStopOrientation(s) {
+  return {
+    see: s?.seePoint || s?.nowDesc || s?.title?.split("（")[0] || "眼前地標",
+    stand: s?.standPoint || s?.coord || "目前所在站點",
+    dir: s?.walkDirection || "面向前方道路緩步前進"
+  };
 }
 
 function renderWalkView() {
@@ -17,26 +24,46 @@ function renderWalkView() {
   const hero = $("walkHeroIcon");
   if (hero) hero.src = sfcLandmarkUrls[s.lmKey || "lm0"] || "";
 
+  const ori = getStopOrientation(s);
   setText("statStopIdx", `${curStopIdx + 1}/${questStops.length}`);
-  setText("statBpm", s.bpm);
   setText("walkWindowTag", s.title.split("（")[0]);
   setText("walkBookTag", s.bookName);
   setText("walkCoordTag", s.coord);
-  setText("pixelStepReadout", `${curStep} / ${s.steps}`);
-  setText("pixelBpmReadout", s.bpm);
-  setText("walkPlayBtn", isPlaying ? "⏸" : "▶");
-  updateWalkProgressBar(curStep, s.steps);
+  setText("walkSeePoint", ori.see);
+  setText("walkStandPoint", ori.stand);
+  setText("walkDirection", ori.dir);
+  setText("walkCompactDirText", ori.dir);
   updateCustomAudioBadge();
 
-  ["intro", "beats", "arrival"].forEach(st => toggleActive("cmdStage-" + st, st === curStage));
-  toggleHidden("rightFrontAlert", curStage !== "arrival");
+  ["ready", "walking", "arrived"].forEach(st => toggleActive("cmdStage-" + st, st === curStage));
+  const isReady = curStage === "ready";
+  const isWalking = curStage === "walking";
+  const isArrived = curStage === "arrived";
+
+  toggleHidden("walkOrientationCard", !isReady && !inlineEditEnabled);
+  toggleHidden("walkCompactDirBar", !isWalking);
+  toggleHidden("walkNarrationBox", isReady && !inlineEditEnabled);
+  toggleHidden("walkReadyCtaWrap", !isReady);
+  toggleHidden("walkActiveControls", isReady);
+  toggleHidden("rightFrontAlert", !isArrived);
+  toggleHidden("walkArrivedNextBtn", !isArrived);
+
+  setText("walkPlayBtn", isPlaying ? "⏸" : "▶");
   renderMirrorCard();
 
   if (!isPlaying) {
-    const txt = curStage === "intro" ? s.intro
-      : curStage === "beats" ? `請配合耳機裡的節拍往前走 ${s.steps} 步！`
-      : s.arrival;
-    setText("dqDialogText", txt);
+    if (isReady) {
+      updateNarrationProgress(0, "確認站位與方向後即可出發");
+      setText("dialogSpeakerTag", "邊走邊聽朗讀內容");
+      setText("dqDialogText", s.intro);
+    } else if (isWalking) {
+      setText("dialogSpeakerTag", "邊走邊聽朗讀中");
+      setText("dqDialogText", s.intro);
+    } else {
+      updateNarrationProgress(100, "已抵達本站目的地");
+      setText("dialogSpeakerTag", "抵達定點・右前方場景");
+      setText("dqDialogText", s.arrival);
+    }
   }
 }
 
@@ -60,8 +87,6 @@ function typeDqDialog(fullText) {
   }, intervalMs);
 }
 
-function toggleWalkPlay() { return isPlaying ? stopWalkAudio() : runWalkStage(curStage); }
-
 function stopWalkAudio() {
   isPlaying = false;
   clearInterval(stepTimer);
@@ -69,53 +94,57 @@ function stopWalkAudio() {
   clearInterval(typeTimer);
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   if (activeHtmlAudio) { activeHtmlAudio.pause(); activeHtmlAudio = null; }
+  stopStopBgm();
   setText("walkPlayBtn", "▶");
 }
 
-function runWalkStage(stage) {
-  stopWalkAudio();
-  curStage = stage;
-  isPlaying = true;
+function speakOrientationGuide() {
   const s = questStops[curStopIdx];
   if (!s) return;
-  const wc = APP_CONFIG.walk || {};
-  setText("walkPlayBtn", "⏸");
-  ["intro", "beats", "arrival"].forEach(st => toggleActive("cmdStage-" + st, st === curStage));
+  stopWalkAudio();
+  const ori = getStopOrientation(s);
+  const script = `出發指引。眼前看到的地點是：${ori.see}。你目前站的地點是：${ori.stand}。前進方向：${ori.dir}。準備好後，請按下開始走讀，邊走邊聽。`;
+  speakAndThen(script);
+}
 
-  if (stage === "intro") {
-    curStep = 0;
-    updateWalkProgressBar(0, s.steps);
-    toggleHidden("rightFrontAlert", true);
-    setText("dialogSpeakerTag", "1. 小說情境朗讀");
-    setText("pixelStepReadout", `0 / ${s.steps}`);
+function startWalkingNarration() {
+  runWalkStage("walking");
+}
+
+function toggleWalkPlay() {
+  if (isPlaying) { stopWalkAudio(); return; }
+  runWalkStage(curStage === "ready" ? "walking" : curStage);
+}
+
+function runWalkStage(stage) {
+  const normalized = stage === "intro" || stage === "beats" ? "walking" : stage === "arrival" ? "arrived" : stage;
+  stopWalkAudio();
+  curStage = normalized;
+  const s = questStops[curStopIdx];
+  if (!s) return;
+
+  if (normalized === "ready") {
+    renderWalkView();
+    playDqTextBlip();
+    return;
+  }
+
+  isPlaying = true;
+  renderWalkView();
+
+  if (normalized === "walking") {
+    setText("dialogSpeakerTag", s.bgmUrl && bgmEnabled ? "🎧 邊走邊聽（朗讀＋BGM）" : "🎧 邊走邊聽朗讀中");
+    updateNarrationProgress(5, "開始朗讀，請安心邁步前進");
+    startStopBgm(s, true);
     typeDqDialog(s.intro);
-    speakAndThen(s.intro, () => { if (isPlaying) runWalkStage("beats"); });
-  } else if (stage === "beats") {
-    curStep = 0;
-    updateWalkProgressBar(0, s.steps);
-    toggleHidden("rightFrontAlert", true);
-    setText("dialogSpeakerTag", `2. 散步數拍 (${s.bpm} BPM)`);
-    typeDqDialog(`跟著耳機節拍邁出步伐，目標 ${s.steps} 步……`);
-    const bpmVal = s.bpm || wc.defaultBpm || 90;
-    stepTimer = setInterval(() => {
-      curStep++;
-      totalStepsWalked++;
-      setText("statTotalSteps", totalStepsWalked);
-      setText("pixelStepReadout", `${curStep} / ${s.steps}`);
-      updateWalkProgressBar(curStep, s.steps);
-      setText("dqDialogText", `跟著節奏走…… 第 ${curStep} 步（目標 ${s.steps} 步）`);
-      play8BitStepBeat(s.sfx, curStep);
-      if (curStep >= s.steps) {
-        clearInterval(stepTimer);
-        setTimeout(() => { if (isPlaying) runWalkStage("arrival"); }, wc.arrivalDelayMs ?? 550);
-      }
-    }, Math.round(60000 / bpmVal));
+    speakAndThen(
+      s.intro,
+      () => { if (isPlaying) runWalkStage("arrived"); },
+      (pct, label) => updateNarrationProgress(pct, label)
+    );
   } else {
-    curStep = s.steps;
-    updateWalkProgressBar(s.steps, s.steps);
-    setText("pixelStepReadout", `${s.steps} / ${s.steps}`);
-    toggleHidden("rightFrontAlert", false);
-    setText("dialogSpeakerTag", "3. 抵達右前方場景");
+    updateNarrationProgress(100, "已抵達定點");
+    setText("dialogSpeakerTag", "抵達定點・右前方場景");
     playDqFanfare();
     typeDqDialog(s.arrival);
     speakAndThen(s.arrival, () => {
@@ -125,7 +154,7 @@ function runWalkStage(stage) {
   }
 }
 
-function forceArriveNow() { runWalkStage("arrival"); }
+function forceArriveNow() { runWalkStage("arrived"); }
 
 function syncAfterStopSwitch() {
   const s = questStops[curStopIdx];
@@ -138,14 +167,14 @@ function syncAfterStopSwitch() {
 function changeStop(delta) {
   stopWalkAudio();
   curStopIdx = (curStopIdx + delta + questStops.length) % questStops.length;
-  curStage = "intro"; curStep = 0;
+  curStage = "ready";
   syncAfterStopSwitch();
 }
 
 function jumpStop(idx) {
   stopWalkAudio();
   curStopIdx = parseInt(idx, 10) || 0;
-  curStage = "intro"; curStep = 0;
+  curStage = "ready";
   syncAfterStopSwitch();
 }
 

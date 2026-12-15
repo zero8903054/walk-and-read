@@ -37,45 +37,72 @@ function buildFeatureViewsHtml() {
           </div>
         </div>
 
-        <!-- 三階段 Segmented Pills -->
+        <!-- 三階段 Segmented Pills：出發定位 ➔ 邊走邊聽 ➔ 抵達 -->
         <div class="seg-ctrl grid grid-cols-3 gap-1 text-center">
-          <button id="cmdStage-intro" onclick="runWalkStage('intro')" class="seg-btn active truncate">1. 導讀</button>
-          <button id="cmdStage-beats" onclick="runWalkStage('beats')" class="seg-btn truncate">2. 數拍</button>
-          <button id="cmdStage-arrival" onclick="runWalkStage('arrival')" class="seg-btn truncate">3. 抵達</button>
+          <button id="cmdStage-ready" data-no-inline-edit="true" onclick="runWalkStage('ready')" class="seg-btn active truncate">1. 出發指引</button>
+          <button id="cmdStage-walking" data-no-inline-edit="true" onclick="runWalkStage('walking')" class="seg-btn truncate">2. 邊走邊聽</button>
+          <button id="cmdStage-arrived" data-no-inline-edit="true" onclick="runWalkStage('arrived')" class="seg-btn truncate">3. 抵達</button>
         </div>
 
-        <!-- 精簡字幕視窗 -->
-        <div class="rounded-2xl bg-[#0e131d] border border-white/5 p-3.5 space-y-1.5">
-          <div class="flex items-center justify-between text-[11px]">
-            <span id="dialogSpeakerTag" class="font-semibold text-[#e6d8a8]">耳機朗讀</span>
-            <span id="rightFrontAlert" class="hidden px-2 py-0.5 rounded-full bg-[#e6d8a8] text-[#0b0e14] font-bold text-[10px]">✓ 已抵達場景</span>
+        <!-- 出發前定位三指引（看到的地點 / 站的地點 / 走的方向） -->
+        <div id="walkOrientationCard" class="rounded-2xl bg-[#0e131d] border border-[#e6d8a8]/25 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#e6d8a8]">出發前現場定位</span>
+            <button id="btnSpeakOrientation" data-no-inline-edit="true" onclick="speakOrientationGuide()" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-[#a8d5ba]">🔊 播報指引</button>
           </div>
-          <div id="dqDialogText" data-expandable="clamp" data-clamp-class="line-clamp-4" data-toggle-btn="btnExpandDialog" class="text-[13px] leading-relaxed text-slate-100 whitespace-pre-line line-clamp-4"></div>
-          <button id="btnExpandDialog" data-no-inline-edit="true" onclick="toggleExpandBlock('dqDialogText','btnExpandDialog')" class="text-[11px] font-semibold text-slate-400 hover:text-[#e6d8a8]">${ui.expandMoreText || "展開閱讀 ▾"}</button>
-        </div>
-
-        <!-- 步數進度條 -->
-        <div class="space-y-1.5">
-          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div id="walkProgressFill" class="h-full rounded-full bg-gradient-to-r from-[#a8d5ba] to-[#e6d8a8] transition-all duration-200" style="width: 0%;"></div>
-          </div>
-          <div class="flex items-center justify-between text-[11px] font-num text-slate-400">
-            <span>👣 <span id="pixelStepReadout" class="text-slate-200 font-semibold">0 / 10</span> 步（累計 <span id="statTotalSteps">0</span>）</span>
-            <span><span id="pixelBpmReadout">92</span> BPM</span>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-start gap-2"><span class="text-[#e6d8a8] font-semibold shrink-0">👀 看到</span><span id="walkSeePoint" class="text-slate-100 leading-relaxed flex-1"></span></div>
+            <div class="flex items-start gap-2"><span class="text-[#a8c8e0] font-semibold shrink-0">📍 站位</span><span id="walkStandPoint" class="text-slate-200 leading-relaxed flex-1"></span></div>
+            <div class="flex items-start gap-2"><span class="text-[#a8d5ba] font-semibold shrink-0">🧭 方向</span><span id="walkDirection" class="text-slate-100 font-medium leading-relaxed flex-1"></span></div>
           </div>
         </div>
 
-        <!-- Spotify 主控按鈕列 -->
-        <div class="flex items-center justify-center gap-6 pt-1">
-          <button onclick="openVoiceModal()" class="flex flex-col items-center gap-1 text-[11px] text-slate-400 hover:text-white">
-            <span class="w-11 h-11 rounded-full bg-[#1d2432] border border-white/10 flex items-center justify-center text-base">🎙️</span>
-            <span>聲線</span>
-          </button>
-          <button id="walkPlayBtn" data-no-inline-edit="true" onclick="toggleWalkPlay()" aria-label="播放或暫停" class="play-hero-btn">▶</button>
-          <button id="btnForceArrive" data-no-inline-edit="true" onclick="forceArriveNow()" class="flex flex-col items-center gap-1 text-[11px] text-slate-400 hover:text-[#e6d8a8]">
-            <span class="w-11 h-11 rounded-full bg-[#1d2432] border border-white/10 flex items-center justify-center text-base">✓</span>
-            <span>已抵達</span>
-          </button>
+        <!-- 邊走邊聽時的單行方向備忘 -->
+        <div id="walkCompactDirBar" data-no-inline-edit="true" onclick="runWalkStage('ready')" class="hidden px-3 py-2 rounded-xl bg-[#0e131d] border border-white/10 text-[11px] text-[#a8d5ba] flex items-center justify-between gap-2 cursor-pointer">
+          <span class="truncate">🧭 <span id="walkCompactDirText"></span></span>
+          <span class="text-slate-500 shrink-0">看定位</span>
+        </div>
+
+        <!-- 邊走邊聽字幕與朗讀進度 -->
+        <div id="walkNarrationBox" class="hidden space-y-3">
+          <div class="rounded-2xl bg-[#0e131d] border border-white/5 p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] gap-2">
+              <span id="dialogSpeakerTag" class="font-semibold text-[#e6d8a8]">🎧 邊走邊聽朗讀中</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="walkBgmToggleBtn" data-no-inline-edit="true" onclick="toggleStopBgm()" class="hidden px-2 py-0.5 rounded-full bg-[#a8d5ba]/15 border border-[#a8d5ba]/40 text-[10px] font-semibold text-[#a8d5ba]">🎵 BGM 開</button>
+                <span id="rightFrontAlert" class="hidden px-2 py-0.5 rounded-full bg-[#e6d8a8] text-[#0b0e14] font-bold text-[10px]">✓ 已抵達</span>
+              </div>
+            </div>
+            <div id="dqDialogText" data-expandable="clamp" data-clamp-class="line-clamp-4" data-toggle-btn="btnExpandDialog" class="text-[13px] leading-relaxed text-slate-100 whitespace-pre-line line-clamp-4"></div>
+            <button id="btnExpandDialog" data-no-inline-edit="true" onclick="toggleExpandBlock('dqDialogText','btnExpandDialog')" class="text-[11px] font-semibold text-slate-400 hover:text-[#e6d8a8]">${ui.expandMoreText || "展開閱讀 ▾"}</button>
+          </div>
+          <div class="space-y-1">
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div id="walkProgressFill" class="h-full rounded-full bg-gradient-to-r from-[#a8d5ba] to-[#e6d8a8] transition-all duration-200" style="width: 0%;"></div>
+            </div>
+            <div id="walkProgressLabel" class="text-[11px] text-slate-400 text-right font-num">準備就緒</div>
+          </div>
+        </div>
+
+        <!-- 出發前主行動按鈕 -->
+        <div id="walkReadyCtaWrap" class="pt-1">
+          <button id="walkStartBtn" data-no-inline-edit="true" onclick="startWalkingNarration()" class="w-full pill-primary py-3.5 px-4 text-sm text-center">▶ 開始走讀・邊走邊聽</button>
+        </div>
+
+        <!-- 邊走邊聽／抵達控制列 -->
+        <div id="walkActiveControls" class="hidden space-y-3 pt-1">
+          <div class="flex items-center justify-center gap-6">
+            <button data-no-inline-edit="true" onclick="openVoiceModal()" class="flex flex-col items-center gap-1 text-[11px] text-slate-400 hover:text-white">
+              <span class="w-11 h-11 rounded-full bg-[#1d2432] border border-white/10 flex items-center justify-center text-base">🎙️</span>
+              <span>聲線/BGM</span>
+            </button>
+            <button id="walkPlayBtn" data-no-inline-edit="true" onclick="toggleWalkPlay()" aria-label="播放或暫停" class="play-hero-btn">▶</button>
+            <button id="btnForceArrive" data-no-inline-edit="true" onclick="forceArriveNow()" class="flex flex-col items-center gap-1 text-[11px] text-slate-400 hover:text-[#e6d8a8]">
+              <span class="w-11 h-11 rounded-full bg-[#1d2432] border border-white/10 flex items-center justify-center text-base">✓</span>
+              <span>已抵達</span>
+            </button>
+          </div>
+          <button id="walkArrivedNextBtn" data-no-inline-edit="true" onclick="leavePubToNextStop()" class="hidden w-full pill-primary py-2.5 px-4 text-xs text-center">▶ 前往下一站走讀</button>
         </div>
       </div>
 

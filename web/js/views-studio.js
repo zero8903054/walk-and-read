@@ -70,15 +70,17 @@ function buildStudioViewHtml() {
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="block text-[#a8c8e0] mb-1">📍 Google 地圖關鍵字</label><input id="stGmapQuery" type="text" class="w-full bg-[#0e131d] border border-white/15 rounded-xl px-2.5 py-1.5 text-white" /></div>
-          <div><label class="block text-[#a8d5ba] mb-1">🎙️ 上傳真人 MP3</label><input type="file" accept="audio/*" onchange="uploadCustomStopAudio(event)" class="w-full text-[11px]" /></div>
+          <div><label class="block text-[#a8d5ba] mb-1">🎙️ 上傳真人旁白 MP3</label><input type="file" accept="audio/*" onchange="uploadCustomStopAudio(event)" class="w-full text-[11px]" /></div>
+        </div>
+        <div class="grid grid-cols-1 gap-2 p-3 rounded-xl bg-[#0e131d] border border-white/10">
+          <div><label class="block text-[#e6d8a8] mb-1">👀 出發指引：看到的地點</label><input id="stSeePoint" type="text" class="w-full bg-[#141923] border border-white/15 rounded-lg px-2.5 py-1.5 text-white" /></div>
+          <div><label class="block text-[#a8c8e0] mb-1">📍 出發指引：站的地點</label><input id="stStandPoint" type="text" class="w-full bg-[#141923] border border-white/15 rounded-lg px-2.5 py-1.5 text-white" /></div>
+          <div><label class="block text-[#a8d5ba] mb-1">🧭 出發指引：走的方向</label><input id="stWalkDirection" type="text" class="w-full bg-[#141923] border border-white/15 rounded-lg px-2.5 py-1.5 text-white" /></div>
+          <div><label class="block text-[#deb3c8] mb-1">🎵 本站背景音樂 BGM（選填，之後可直接上傳 MP3）</label><input type="file" accept="audio/*" onchange="uploadCustomStopBgm(event)" class="w-full text-[11px]" /></div>
         </div>
         <select id="stBook" class="hidden"><option value="both">both</option><option value="rock">rock</option><option value="ghost">ghost</option></select>
-        <div><label class="block text-slate-400 mb-1">導讀文稿</label><textarea id="stIntro" rows="3" class="w-full bg-[#0e131d] border border-white/15 rounded-xl p-2.5 text-white"></textarea></div>
-        <div class="grid grid-cols-3 gap-2">
-          <div><label class="block text-[#e6d8a8] mb-1">步數</label><input id="stSteps" type="number" min="${w.minSteps || 1}" max="${w.maxSteps || 100}" class="w-full bg-[#0e131d] border border-white/15 rounded-xl px-2.5 py-1.5 text-white font-num" /></div>
-          <div><label class="block text-[#e6d8a8] mb-1">BPM</label><input id="stBpm" type="number" min="${w.minBpm || 40}" max="${w.maxBpm || 180}" class="w-full bg-[#0e131d] border border-white/15 rounded-xl px-2.5 py-1.5 text-white font-num" /></div>
-          <div><label class="block text-[#e6d8a8] mb-1">音效</label><select id="stSfx" class="w-full bg-[#0e131d] border border-white/15 rounded-xl px-2 py-1.5 text-white"><option value="step">腳步音</option><option value="crossing">平交道</option><option value="rock">搖滾鼓</option></select></div>
-        </div>
+        <div><label class="block text-slate-400 mb-1">邊走邊聽朗讀文稿</label><textarea id="stIntro" rows="3" class="w-full bg-[#0e131d] border border-white/15 rounded-xl p-2.5 text-white"></textarea></div>
+        <input id="stSteps" type="hidden" /><input id="stBpm" type="hidden" /><input id="stSfx" type="hidden" />
         <div><label class="block text-slate-400 mb-1">抵達提示台詞</label><textarea id="stArrival" rows="2" class="w-full bg-[#0e131d] border border-white/15 rounded-xl p-2.5 text-white"></textarea></div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="block text-slate-400 mb-1">🕒 營業時間</label><input id="stHours" type="text" class="w-full bg-[#0e131d] border border-white/15 rounded-xl px-2.5 py-1.5 text-white" /></div>
@@ -147,6 +149,13 @@ function buildModalsHtml() {
           </div>
           <div id="customAudioClearBox" class="hidden pt-1 flex items-center justify-between text-[#a8d5ba]">
             <span>✅ 已載入真人音軌</span><button onclick="clearCustomStopAudio()" class="underline text-slate-400">恢復系統人聲</button>
+          </div>
+          <div class="pt-2 border-t border-white/10 space-y-2">
+            <div class="font-semibold text-[#deb3c8]">🎵 本站背景音樂 BGM（朗讀時自動降音混音）</div>
+            <label class="block dq-btn py-2 text-center cursor-pointer rounded-full text-[#e6d8a8]"><span>📂 上傳本站 BGM 音檔</span><input type="file" accept="audio/*" class="hidden" onchange="uploadCustomStopBgm(event)" /></label>
+            <div id="customBgmClearBox" class="hidden flex items-center justify-between text-[#a8d5ba]">
+              <span>✅ 已掛載本站 BGM</span><button onclick="clearCustomStopBgm()" class="underline text-slate-400">移除 BGM</button>
+            </div>
           </div>
         </div>
         <button onclick="closeVoiceModal()" class="w-full pill-primary py-2.5 text-xs text-center">完成設定</button>

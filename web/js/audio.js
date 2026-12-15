@@ -1,5 +1,5 @@
 // ============================================================================
-// js/audio.js — Web Audio 節拍音效合成器、自然人聲 TTS、真人錄音與 MP3 上傳
+// js/audio.js — 自然人聲 TTS、真人旁白 MP3、BGM 雙軌混音與提示音效引擎
 // ============================================================================
 let audioCtx = null;
 let availableVoices = [];
@@ -7,6 +7,8 @@ let selectedVoiceURI = "";
 let voiceRate = 0.96;
 let voicePitch = 0.98;
 let activeHtmlAudio = null;
+let activeBgmAudio = null;
+let bgmEnabled = true;
 let mediaRecorder = null;
 let recordedChunks = [];
 let isRecordingNarration = false;
@@ -31,21 +33,18 @@ function playTone(type, freq, dur, vol, startOffset = 0, endFreq = null) {
   const ctx = getAudioCtx();
   if (!ctx) return;
   const ac = APP_CONFIG.audio || {};
-  const gainVol = vol ?? ac.defaultVol ?? 0.09;
-  const minGain = ac.minGain ?? 0.001;
-  const padSec = ac.stopPaddingSec ?? 0.01;
   const now = ctx.currentTime + startOffset;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, now);
   if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
-  gain.gain.setValueAtTime(gainVol, now);
-  gain.gain.exponentialRampToValueAtTime(minGain, now + dur);
+  gain.gain.setValueAtTime(vol ?? ac.defaultVol ?? 0.09, now);
+  gain.gain.exponentialRampToValueAtTime(ac.minGain ?? 0.001, now + dur);
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + dur + padSec);
+  osc.stop(now + dur + (ac.stopPaddingSec ?? 0.01));
 }
 
 function playDqTextBlip() {
@@ -58,19 +57,7 @@ function playDqFanfare() {
   f.freqs.forEach((freq, i) => playTone(f.type, freq, f.dur, f.vol, i * f.stepOffset));
 }
 
-function play8BitStepBeat(sfxType, stepNum) {
-  const beats = APP_CONFIG.audio?.stepBeats || {};
-  if (sfxType === "crossing") {
-    const c = beats.crossing || { type: "square", oddFreq: 880, evenFreq: 698.46, dur: 0.22, vol: 0.11, endFreq: null };
-    playTone(c.type, stepNum % 2 === 1 ? c.oddFreq : c.evenFreq, c.dur, c.vol, 0, c.endFreq);
-  } else if (sfxType === "rock") {
-    const r = beats.rock || { type: "triangle", oddFreq: 150, evenFreq: 300, dur: 0.11, vol: 0.16, endFreq: 55 };
-    playTone(r.type, stepNum % 2 === 1 ? r.oddFreq : r.evenFreq, r.dur, r.vol, 0, r.endFreq);
-  } else {
-    const s = beats.step || { type: "sine", firstFreq: 523.25, otherFreq: 392.0, dur: 0.08, vol: 0.14, endFreq: 180 };
-    playTone(s.type, stepNum === 1 ? s.firstFreq : s.otherFreq, s.dur, s.vol, 0, s.endFreq);
-  }
-}
+function play8BitStepBeat() {}
 
 function toggle8BitAudio() {
   sound8BitOn = !sound8BitOn;
@@ -78,14 +65,76 @@ function toggle8BitAudio() {
   if (!sound8BitOn) {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     if (activeHtmlAudio) activeHtmlAudio.pause();
+    stopStopBgm();
   }
 }
 
+// ---------- BGM 雙軌背景音樂控制（預留每站獨立配樂 + 朗讀自動降音） ----------
+function startStopBgm(stopObj, ducked = true) {
+  stopStopBgm();
+  const url = stopObj?.bgmUrl;
+  if (!url || !bgmEnabled || !sound8BitOn || typeof Audio === "undefined") {
+    updateBgmUiBadge();
+    return;
+  }
+  const bc = APP_CONFIG.audio?.bgm || { defaultVolume: 0.22, duckedVolume: 0.12, loop: true };
+  try {
+    activeBgmAudio = new Audio(url);
+    activeBgmAudio.loop = bc.loop !== false;
+    activeBgmAudio.volume = ducked ? (bc.duckedVolume ?? 0.12) : (bc.defaultVolume ?? 0.22);
+    activeBgmAudio.play?.()?.catch?.(() => {});
+  } catch {}
+  updateBgmUiBadge();
+}
+
+function stopStopBgm() {
+  if (activeBgmAudio) {
+    try { activeBgmAudio.pause(); activeBgmAudio.currentTime = 0; } catch {}
+    activeBgmAudio = null;
+  }
+  updateBgmUiBadge();
+}
+
+function toggleStopBgm() {
+  bgmEnabled = !bgmEnabled;
+  const s = questStops[curStopIdx];
+  if (bgmEnabled && isPlaying && s?.bgmUrl) startStopBgm(s, true);
+  else if (!bgmEnabled) stopStopBgm();
+  updateBgmUiBadge();
+}
+
+function updateBgmUiBadge() {
+  const s = questStops[curStopIdx];
+  const hasBgm = !!s?.bgmUrl;
+  toggleHidden("walkBgmToggleBtn", !hasBgm);
+  if (hasBgm) {
+    setText("walkBgmToggleBtn", bgmEnabled ? "🎵 BGM 開" : "🔇 BGM 關");
+    toggleActive("walkBgmToggleBtn", bgmEnabled);
+  }
+  toggleHidden("customBgmClearBox", !hasBgm);
+}
+
+function uploadCustomStopBgm(e) {
+  const file = e.target.files?.[0];
+  if (!file || !questStops[curStopIdx]) return;
+  questStops[curStopIdx].bgmUrl = URL.createObjectURL(file);
+  updateBgmUiBadge();
+  playDqFanfare();
+  alert(`已為「${questStops[curStopIdx].title.split("（")[0]}」載入背景音樂 BGM！按開始走讀時將自動與朗讀雙軌混音播放。`);
+}
+
+function clearCustomStopBgm() {
+  if (!questStops[curStopIdx]) return;
+  questStops[curStopIdx].bgmUrl = null;
+  stopStopBgm();
+  updateBgmUiBadge();
+}
+
+// ---------- 自然人聲 TTS 與單站真人旁白 ----------
 function initNaturalVoices() {
   if (!("speechSynthesis" in window)) return;
   const all = window.speechSynthesis.getVoices();
   if (!all?.length) return;
-
   const w = APP_CONFIG.voice?.scoreWeights || { neural: 50, namedZh: 45, premium: 40, google: 30, zhTW: 15 };
   const zh = all.filter(v => /zh|cmn|Chinese|Taiwan/i.test(v.lang + " " + v.name));
   const pool = zh.length ? zh : all;
@@ -135,6 +184,7 @@ function openVoiceModal() {
   if (s) {
     setText("voiceModalStopName", s.title.split("（")[0]);
     toggleHidden("customAudioClearBox", !s.customAudioUrl);
+    toggleHidden("customBgmClearBox", !s.bgmUrl);
   }
   toggleHidden("voiceModal", false);
 }
@@ -145,8 +195,9 @@ function updateCustomAudioBadge() {
   const s = questStops[curStopIdx];
   const badge = $("customAudioStatusBadge");
   if (!badge || !s) return;
-  badge.innerHTML = s.customAudioUrl ? "<span>🎤 本站使用：真人實錄語音音軌</span>" : "<span>🎙️ 自然人聲說書模式</span>";
-  badge.className = (s.customAudioUrl ? "text-[#e6d8a8] font-bold" : "text-[#a8d5ba]") + " flex items-center gap-1";
+  badge.innerHTML = s.customAudioUrl ? "<span>🎤 真人旁白</span>" : "<span>🎙️ 自然人聲</span>";
+  badge.className = (s.customAudioUrl ? "text-[#e6d8a8] font-bold" : "text-[#a8d5ba]") + " shrink-0 ml-2";
+  updateBgmUiBadge();
 }
 
 function uploadCustomStopAudio(e) {
@@ -156,7 +207,7 @@ function uploadCustomStopAudio(e) {
   toggleHidden("customAudioClearBox", false);
   updateCustomAudioBadge();
   playDqFanfare();
-  alert(`已成功為「${questStops[curStopIdx].title.split("（")[0]}」載入真人語音檔！播放本站時將直接播放該音檔。`);
+  alert(`已為「${questStops[curStopIdx].title.split("（")[0]}」載入真人語音檔！`);
 }
 
 function clearCustomStopAudio() {
@@ -182,26 +233,32 @@ async function toggleRecordStopNarration() {
       };
       mediaRecorder.start();
       isRecordingNarration = true;
-      if (btn) btn.textContent = "⏹ 錄音中... 點擊完成並套用";
+      if (btn) btn.textContent = "⏹ 錄音中...點擊完成";
     } catch {
-      alert("無法開啟麥克風，請確認瀏覽器已允許麥克風權限，或直接使用右側「📂 上傳MP3」載入音檔。");
+      alert("無法開啟麥克風，請確認瀏覽器已允許麥克風權限，或改用「📂 上傳 MP3」。");
     }
   } else {
     isRecordingNarration = false;
     if (mediaRecorder?.state !== "inactive") mediaRecorder.stop();
-    if (btn) btn.textContent = "🎤 錄製本站真人旁白";
+    if (btn) btn.textContent = "🎤 錄製旁白";
   }
 }
 
-function speakAndThen(text, callback) {
+function speakAndThen(text, callback, onProgress) {
   if (activeHtmlAudio) { activeHtmlAudio.pause(); activeHtmlAudio = null; }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 
   const v = APP_CONFIG.voice || {};
   const s = questStops[curStopIdx];
-  if (curStage === "intro" && s?.customAudioUrl && sound8BitOn) {
+  if (curStage === "walking" && s?.customAudioUrl && sound8BitOn) {
     activeHtmlAudio = new Audio(s.customAudioUrl);
-    activeHtmlAudio.onended = () => callback?.();
+    activeHtmlAudio.ontimeupdate = () => {
+      if (activeHtmlAudio?.duration) {
+        const pct = Math.round((activeHtmlAudio.currentTime / activeHtmlAudio.duration) * 100);
+        onProgress?.(pct, `${Math.floor(activeHtmlAudio.currentTime)}s / ${Math.floor(activeHtmlAudio.duration)}s`);
+      }
+    };
+    activeHtmlAudio.onended = () => { onProgress?.(100, "朗讀完成"); callback?.(); };
     activeHtmlAudio.onerror = () => callback?.();
     activeHtmlAudio.play();
     return;
@@ -209,10 +266,12 @@ function speakAndThen(text, callback) {
 
   if ("speechSynthesis" in window && sound8BitOn) {
     const sentences = text.replace(/[＊]/g, "").trim().split(/(?<=[。！？\n])/).map(x => x.trim()).filter(Boolean);
+    const total = Math.max(1, sentences.length);
     let idx = 0;
     const next = () => {
-      if (!isPlaying && curTab === "walk" && sentences.length > 1) return;
-      if (idx >= sentences.length) { callback?.(); return; }
+      if (!isPlaying && curTab === "walk" && curStage === "walking" && total > 1) return;
+      if (idx >= sentences.length) { onProgress?.(100, "朗讀完成"); callback?.(); return; }
+      onProgress?.(Math.round((idx / total) * 100), `朗讀中 ${idx + 1} / ${total} 句`);
       const u = new SpeechSynthesisUtterance(sentences[idx]);
       const matched = availableVoices.find(item => item.voiceURI === selectedVoiceURI);
       if (matched) { u.voice = matched; u.lang = matched.lang; } else { u.lang = v.defaultLang || "zh-TW"; }
@@ -227,5 +286,6 @@ function speakAndThen(text, callback) {
   }
 
   clearTimeout(stepTimer);
-  stepTimer = setTimeout(() => callback?.(), v.fallbackDurationMs ?? 3200);
+  onProgress?.(50, "靜音字幕播放中");
+  stepTimer = setTimeout(() => { onProgress?.(100, "朗讀完成"); callback?.(); }, v.fallbackDurationMs ?? 3200);
 }

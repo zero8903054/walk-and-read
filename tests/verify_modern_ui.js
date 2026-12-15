@@ -248,11 +248,29 @@ async function runFullSuite() {
   assert(env.elementsById.get("headerStartPill").classList.contains("hidden"), "Non-station Kaga route must hide #headerStartPill");
   if (targetStage === 3) { console.log("STAGE_3_OK"); return; }
 
-  // Stage 4: Walk progress bar, Map filter hide on Kaga / show on Shimokita, Discuss shared vs isolated, Curator auth & WYSIWYG auto-expand
+  // Stage 4: Walk-While-Listening (ready -> walking + BGM -> arrived), Map, Discuss, Curator
   vm.runInContext('selectRouteAndOpenHub("station_back")', ctx);
-  vm.runInContext('runWalkStage("arrival"); switchMirror("past");', ctx);
+  assert.strictEqual(vm.runInContext("curStage", ctx), "ready", "Selecting route must start in ready orientation state");
+  assert(!env.elementsById.get("walkOrientationCard").classList.contains("hidden"), "ready state must show walkOrientationCard");
+  assert(env.elementsById.get("walkNarrationBox").classList.contains("hidden"), "ready state must hide narration box until start");
+  assert(env.elementsById.get("walkSeePoint").textContent.length > 0, "walkSeePoint must be populated");
+  assert(env.elementsById.get("walkStandPoint").textContent.length > 0, "walkStandPoint must be populated");
+  assert(env.elementsById.get("walkDirection").textContent.length > 0, "walkDirection must be populated");
+
+  // Start walking narration + BGM toggle test
+  vm.runInContext('questStops[0].bgmUrl = "assets/bgm/test.mp3"; startWalkingNarration();', ctx);
+  assert.strictEqual(vm.runInContext("curStage", ctx), "walking");
+  assert(env.elementsById.get("walkOrientationCard").classList.contains("hidden"), "walking state must collapse full orientation card");
+  assert(!env.elementsById.get("walkCompactDirBar").classList.contains("hidden"), "walking state must show 1-line direction bar");
+  assert(!env.elementsById.get("walkNarrationBox").classList.contains("hidden"), "walking state must show narration box");
+  assert(!env.elementsById.get("walkBgmToggleBtn").classList.contains("hidden"), "BGM toggle must show when stop has bgmUrl");
+  vm.runInContext("toggleStopBgm(); toggleStopBgm();", ctx);
+
+  vm.runInContext('forceArriveNow(); switchMirror("past");', ctx);
+  assert.strictEqual(vm.runInContext("curStage", ctx), "arrived");
   assert.strictEqual(env.elementsById.get("walkProgressFill").style.width, "100%");
   assert(!env.elementsById.get("rightFrontAlert").classList.contains("hidden"));
+  assert(!env.elementsById.get("walkArrivedNextBtn").classList.contains("hidden"));
 
   vm.runInContext('openFeaturePage("map")', ctx);
   assert(env.elementsById.get("dqMapFilterWrap").classList.contains("hidden"), "Kaga map must hide Shimokita book filter");
