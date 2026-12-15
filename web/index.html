@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小說裡的風景：日本聲音走讀（石川・加賀溫泉 × 東京・下北澤）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen antialiased sm:py-4 px-0 sm:px-3 m-0 flex flex-col items-center justify-start">
+
+  <div class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] app-shell sm:rounded-[28px] overflow-x-clip flex flex-col relative">
+
+    <!-- 頂部毛玻璃導覽列（極簡單行） -->
+    <header class="glass-bar sm:rounded-t-[28px] px-3.5 py-2.5 border-b sticky top-0 z-20 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div id="btnBackHierarchy" role="button" data-no-inline-edit="true" onclick="handleHierarchyBack()" class="hidden shrink-0 w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-sm text-[#e6d8a8] cursor-pointer" title="返回上一層">‹</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <div id="headerRegionTitle" class="text-[15px] font-bold text-white truncate">小說裡的風景</div>
+              <div id="headerStartPill" role="button" data-no-inline-edit="true" onclick="toggleQuickKagaStart()" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-[#e6d8a8]/15 border border-[#e6d8a8]/40 text-[10px] font-semibold text-[#e6d8a8] cursor-pointer">🏠 白山台 ▾</div>
+            </div>
+            <div id="headerRegionSub" class="text-[10px] font-medium text-slate-400 tracking-wider truncate">JAPAN LITERARY SOUND WALK</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="topVoiceBtn" role="button" data-no-inline-edit="true" onclick="openVoiceModal()" title="人聲與旁白設定" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs text-[#a8d5ba] cursor-pointer">🎙️</div>
+          <button onclick="toggle8BitAudio()" id="soundBtn" data-no-inline-edit="true" title="音效與語音開關" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs text-white cursor-pointer">🔊</button>
+        </div>
+      </div>
+
+      <!-- 策展人點字編輯模式提示列 -->
+      <div id="inlineEditHintBar" class="hidden mt-2.5 p-2.5 rounded-xl border border-[#a8d5ba]/40 bg-[#142030] text-[11px] text-[#e6d8a8] space-y-2">
+        <div class="flex items-center justify-between gap-1.5">
+          <span>✏️ <b>點字編輯模式</b>：點畫面任何文字可直接修改</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-no-inline-edit="true" onclick="toggleInlineEditMode()" class="px-2.5 py-1 rounded-full bg-[#a8d5ba] text-[#0b0e14] font-bold">✓ 完成</button>
+            <button data-no-inline-edit="true" onclick="lockCuratorMode()" class="px-2 py-1 rounded-full bg-white/10 text-[#deb3c8]">🔒</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 text-slate-200">
+          <button data-no-inline-edit="true" onclick="goToHomeScreen()" class="px-2 py-0.5 rounded-full bg-white/10">首頁</button>
+          <button data-no-inline-edit="true" onclick="enterAreaRoutes('kaga')" class="px-2 py-0.5 rounded-full bg-white/10">石川路徑</button>
+          <button data-no-inline-edit="true" onclick="enterAreaRoutes('shimokita')" class="px-2 py-0.5 rounded-full bg-white/10">東京路徑</button>
+          <button data-no-inline-edit="true" onclick="openFeaturePage('walk')" class="px-2 py-0.5 rounded-full bg-white/10">走讀</button>
+          <button data-no-inline-edit="true" onclick="openFeaturePage('map')" class="px-2 py-0.5 rounded-full bg-white/10">地圖</button>
+          <button data-no-inline-edit="true" onclick="openFeaturePage('guide')" class="px-2 py-0.5 rounded-full bg-white/10">手冊</button>
+          <button data-no-inline-edit="true" onclick="openFeaturePage('discuss')" class="px-2 py-0.5 rounded-full bg-white/10">討論</button>
+          <button data-no-inline-edit="true" onclick="changeStop(-1)" class="px-2 py-0.5 rounded-full bg-white/10 text-[#e6d8a8]">◀上站</button>
+          <button data-no-inline-edit="true" onclick="changeStop(1)" class="px-2 py-0.5 rounded-full bg-white/10 text-[#e6d8a8]">下站▶</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主畫面內容區 -->
+    <main id="mainViewport" class="flex-1 px-3.5 pt-3.5 pb-28 space-y-3.5 text-white">
+      <div id="viewsRoot" class="space-y-3.5"></div>
+
+      <!-- 頁面最下方：策展人專屬管理區（預設極低調上鎖） -->
+      <footer id="curatorBottomSection" data-no-inline-edit="true" class="pt-4 mt-2 border-t border-white/10 space-y-2">
+        <div id="curatorLockedBar" class="flex items-center justify-between gap-2 px-1 text-[11px] text-slate-500">
+          <span onclick="handleSecretFooterTap()" class="select-none cursor-pointer">小說裡的風景・聲音走讀</span>
+          <button data-no-inline-edit="true" onclick="openCuratorAuthModal('inline')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-[#e6d8a8] transition">🔒 策展人管理</button>
+        </div>
+        <div id="curatorUnlockedBar" class="hidden app-card p-3 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[#a8d5ba]">🔓 策展人模式已解鎖</span>
+            <button data-no-inline-edit="true" onclick="lockCuratorMode()" class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] text-[#deb3c8]">🔒 上鎖退出</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="inlineEditToggleBtn" data-no-inline-edit="true" onclick="toggleInlineEditMode()" class="dq-btn py-2 text-xs text-center text-[#e6d8a8]">✏️ 開啟畫面點字編輯</button>
+            <button id="hubToStudioBtn" data-no-inline-edit="true" onclick="requestCuratorStudioPage()" class="dq-btn py-2 text-xs text-center text-[#a8c8e0]">🛠️ 策展人後台表單</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- 固定底部 4 格毛玻璃 Tab Bar（進入路線後自動顯示） -->
+    <nav id="bottomTabBar" data-no-inline-edit="true" class="hidden bottom-tab-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 grid grid-cols-4 pt-2 px-2">
+      <div id="tabBtn-walk" role="button" onclick="openFeaturePage('walk')" class="tab-item active flex flex-col items-center gap-0.5 py-1">
+        <img id="navIcon-walk" class="w-6 h-6" alt="" />
+        <span id="navLabel-walk" class="text-[11px] font-semibold">走讀</span>
+      </div>
+      <div id="tabBtn-map" role="button" onclick="openFeaturePage('map')" class="tab-item flex flex-col items-center gap-0.5 py-1">
+        <img id="navIcon-map" class="w-6 h-6" alt="" />
+        <span id="navLabel-map" class="text-[11px] font-semibold">地圖</span>
+      </div>
+      <div id="tabBtn-guide" role="button" onclick="openFeaturePage('guide')" class="tab-item flex flex-col items-center gap-0.5 py-1">
+        <img id="navIcon-guide" class="w-6 h-6" alt="" />
+        <span id="navLabel-guide" class="text-[11px] font-semibold">手冊</span>
+      </div>
+      <div id="tabBtn-discuss" role="button" onclick="openFeaturePage('discuss')" class="tab-item flex flex-col items-center gap-0.5 py-1">
+        <img id="navIcon-discuss" class="w-6 h-6" alt="" />
+        <span id="navLabel-discuss" class="text-[11px] font-semibold">討論</span>
+      </div>
+    </nav>
+
+    <!-- 底部抽屜與彈窗掛載點 -->
+    <div id="sheetRoot"></div>
+    <div id="modalRoot"></div>
+  </div>
+
+  <!-- 模組化腳本（嚴格單一職責 ≤ 300 行） -->
+  <script src="js/dom.js"></script>
+  <script src="js/sheet.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/views-portal.js"></script>
+  <script src="js/views-features.js"></script>
+  <script src="js/views-studio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/walk.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/discuss.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/inline-edit.js"></script>
+  <script src="js/studio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

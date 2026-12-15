@@ -1,0 +1,140 @@
+// ============================================================================
+// js/views-portal.js — 極簡現代首頁、路徑選擇頁與走讀手冊模板
+// ============================================================================
+function buildPortalViewsHtml() {
+  const banner = APP_CONFIG.app?.defaultBannerPath || "assets/stage_banner.jpg";
+  const ui = APP_CONFIG.ui || {};
+  return `
+    <!-- 【第 1 層：首頁 view-home — 極簡探索】 -->
+    <section id="view-home" class="space-y-4">
+      <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#141923] shadow-lg">
+        <img id="homeHeroBannerImg" src="${banner}" alt="首頁走讀主視覺" class="w-full object-cover" style="height: 152px;" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/35 to-transparent"></div>
+        <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
+          <div>
+            <div id="homeHeroBadge" class="text-[10px] font-semibold text-[#e6d8a8] tracking-widest uppercase">LITERARY SOUND WALK</div>
+            <div id="homeHeroMainHeading" class="text-base font-bold text-white leading-snug">戴上耳機，走進故事現場</div>
+          </div>
+          <label id="homeBannerUploadLabel" data-no-inline-edit="true" class="hidden px-2.5 py-1 rounded-full bg-black/70 border border-[#a8d5ba]/50 text-[11px] text-[#a8d5ba] cursor-pointer shrink-0">
+            🖼️ 換首圖
+            <input type="file" accept="image/*" class="hidden" onchange="uploadCustomBannerImg(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 日本列島互動地圖 -->
+      <div class="app-card p-3 space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <span id="homeJapanMapTag" class="text-xs font-semibold text-slate-300">探索日本走讀地區</span>
+          <span class="text-[11px] text-slate-500">點選地區開始</span>
+        </div>
+        <div class="relative w-full rounded-xl bg-[#070d1a] border border-white/5 overflow-hidden p-1">
+          <div id="homeJapanMapSlot"></div>
+          <div id="mapPinCard-kaga" onclick="enterAreaRoutes('kaga')" style="left: 5%; top: 34%;" class="absolute rounded-full bg-[#0b0e14]/90 border border-[#e6d8a8]/70 px-2.5 py-1 cursor-pointer shadow-lg">
+            <span id="mapPinTitle-kaga" class="text-[11px] font-bold text-[#e6d8a8]">♨️ 石川加賀</span>
+          </div>
+          <div id="mapPinCard-shimokita" onclick="enterAreaRoutes('shimokita')" style="right: 4%; top: 68%;" class="absolute rounded-full bg-[#0b0e14]/90 border border-[#a8d5ba]/70 px-2.5 py-1 cursor-pointer shadow-lg">
+            <span id="mapPinTitle-shimokita" class="text-[11px] font-bold text-[#a8d5ba]">📍 東京下北澤</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 張精簡地區列表卡 -->
+      <div class="space-y-2.5">
+        <div onclick="enterAreaRoutes('kaga')" class="app-card p-3.5 hover:bg-[#1a2130] transition cursor-pointer flex items-center gap-3.5">
+          <img id="homeCardIcon-kaga" class="always-color w-12 h-12 rounded-xl bg-[#0e1420] border border-white/10 p-1.5 shrink-0" alt="石川加賀" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <div id="homeCardTitle-kaga" class="text-sm font-bold text-white truncate">石川・加賀溫泉鄉</div>
+              <span id="homeCardBadge-kaga" class="px-2 py-0.5 rounded-full bg-[#e6d8a8]/15 text-[#e6d8a8] font-semibold text-[10px] shrink-0">7 路線</span>
+            </div>
+            <div id="homeCardSub-kaga" class="text-xs text-slate-400 truncate mt-0.5">雙民宿出發・前後站與五大溫泉地</div>
+          </div>
+          <span class="text-slate-500 text-lg leading-none">›</span>
+        </div>
+
+        <div onclick="enterAreaRoutes('shimokita')" class="app-card p-3.5 hover:bg-[#1a2130] transition cursor-pointer flex items-center gap-3.5">
+          <img id="homeCardIcon-shimokita" class="always-color w-12 h-12 rounded-xl bg-[#161124] border border-white/10 p-1.5 shrink-0" alt="東京下北澤" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <div id="homeCardTitle-shimokita" class="text-sm font-bold text-white truncate">東京・下北澤</div>
+              <span id="homeCardBadge-shimokita" class="px-2 py-0.5 rounded-full bg-[#a8d5ba]/15 text-[#a8d5ba] font-semibold text-[10px] shrink-0">5 站</span>
+            </div>
+            <div id="homeCardSub-shimokita" class="text-xs text-slate-400 truncate mt-0.5">搖滾推理 × 平交道的幽靈巡禮</div>
+          </div>
+          <span class="text-slate-500 text-lg leading-none">›</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 【第 2 層：路徑選擇頁 view-routes — 精簡清單】 -->
+    <section id="view-routes" class="space-y-3.5 hidden">
+      <div class="space-y-2.5">
+        <div class="px-0.5">
+          <div id="routesPageTitleTag" class="text-sm font-bold text-white">選擇走讀路線</div>
+          <p id="routesPageSubtitle" class="text-xs text-slate-400 mt-0.5">點選任一條路線直接開始耳機走讀</p>
+        </div>
+        <div id="routesKagaStartBox" class="space-y-1.5">
+          <div id="routesKagaStartPrompt" class="text-[11px] font-semibold text-[#e6d8a8] px-0.5">🏠 選擇民宿出發起點（前後站適用）</div>
+          <div class="seg-ctrl grid grid-cols-2 gap-1">
+            <div id="startPointBtn-hakusandai" role="button" onclick="switchKagaStationStart('hakusandai')" class="seg-btn active text-center truncate">A. 白山台民宿</div>
+            <div id="startPointBtn-matsugaoka" role="button" onclick="switchKagaStationStart('matsugaoka')" class="seg-btn text-center truncate">B. 松が丘民宿</div>
+          </div>
+        </div>
+      </div>
+      <div id="routesCardsContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- 【第 3 層 — Tab 3：走讀手冊 view-guide（精簡導覽＋摺疊）】 -->
+    <section id="view-guide" class="space-y-3.5 hidden">
+      <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#141923]">
+        <img id="guideBannerImg" src="${banner}" alt="舞台街景主視覺" class="w-full object-cover" style="height: 150px;" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/25 to-transparent"></div>
+        <div class="absolute bottom-3 left-3.5 right-3.5">
+          <span id="guideStageTag" class="text-sm font-bold text-[#e6d8a8] drop-shadow">冒險舞台</span>
+        </div>
+      </div>
+
+      <div class="app-card p-4 space-y-2">
+        <p id="guideStageDesc" data-expandable="clamp" data-clamp-class="line-clamp-3" data-toggle-btn="btnExpandStageDesc" class="text-xs leading-relaxed text-slate-200 line-clamp-3"></p>
+        <button id="btnExpandStageDesc" data-no-inline-edit="true" onclick="toggleExpandBlock('guideStageDesc','btnExpandStageDesc')" class="text-xs font-semibold text-[#e6d8a8]">${ui.expandMoreText || "展開閱讀 ▾"}</button>
+      </div>
+
+      <div class="app-card overflow-hidden">
+        <button id="btnExpandGuideBooks" data-no-inline-edit="true" onclick="toggleExpandBlock('guideBooksBody','guideBooksChevron','▾','▴')" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-xs font-semibold text-slate-200 hover:bg-white/5">
+          <span id="guideBooksTag" class="text-left truncate">📖 本路線／小說作品導讀</span>
+          <span id="guideBooksChevron" class="text-[#e6d8a8] shrink-0">▾</span>
+        </button>
+        <div id="guideBooksBody" data-expandable="hidden" data-toggle-btn="guideBooksChevron" data-more-text="▾" data-less-text="▴" class="hidden px-4 pb-4 pt-1 border-t border-white/5">
+          <div id="guideBooksContent" class="space-y-2.5">
+            <div class="p-3 rounded-xl bg-[#0e1420] border border-white/10 space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <img id="guideIcon-rock" class="always-color w-10 h-10 rounded-lg bg-[#0b0e14] p-1" alt="" />
+                <div class="flex-1">
+                  <div class="flex items-center justify-between text-[11px]"><span class="font-semibold text-[#a8c8e0]">青春搖滾推理</span><span class="text-[#e6d8a8]">岡崎琢磨</span></div>
+                  <div class="text-sm font-bold text-white">《下北澤搖滾推理事件簿》</div>
+                </div>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-300">菜鳥編輯音無多摩子與 Live House 店長五味淵，在下北澤地下展演空間解開五道搖滾日常謎題。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-[#181022] border border-white/10 space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <img id="guideIcon-ghost" class="always-color w-10 h-10 rounded-lg bg-[#0b0e14] p-1" alt="" />
+                <div class="flex-1">
+                  <div class="flex items-center justify-between text-[11px]"><span class="font-semibold text-[#deb3c8]">1994 靈異推理</span><span class="text-[#e6d8a8]">高野和明</span></div>
+                  <div class="text-sm font-bold text-white">《平交道的幽靈》</div>
+                </div>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-300">記者松田追查 1994 年無人平交道靈異底片，揭開城市暗面與無名女子真相。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="startQuestFrom(0)" class="w-full pill-primary py-3.5 px-4 text-sm flex items-center justify-center gap-2">
+        <img id="startBtnIcon" class="hidden" alt="" />
+        <span id="startQuestBtnLabel">▶ 從第 1 站開始聲音走讀</span>
+      </button>
+    </section>
+  `;
+}

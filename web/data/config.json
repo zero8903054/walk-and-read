@@ -1,0 +1,173 @@
+{
+  "app": {
+    "defaultArea": "kaga",
+    "defaultKagaRoute": "station_back",
+    "defaultKagaStart": "hakusandai",
+    "homeHeaderSub": "JAPAN LITERARY & LOCAL WALK",
+    "homeHeaderTitle": "小說裡的風景：日本聲音走讀",
+    "kagaRoutesHeaderSub": "ISHIKAWA · SELECT ROUTE",
+    "kagaRoutesHeaderTitle": "石川・加賀溫泉：選擇走讀路徑",
+    "shimokitaRoutesHeaderSub": "TOKYO · SELECT ROUTE",
+    "shimokitaRoutesHeaderTitle": "東京・下北澤：選擇走讀路徑",
+    "kagaRoutesPageTitleTag": "❖ 石川・加賀溫泉鄉：請選擇走讀路徑（共 7 條） ❖",
+    "kagaRoutesPageSubtitle": "加賀溫泉站周邊已拆分為「① 後站路線」與「② 前站路線」，兩條路線皆可從上方自由選擇你的民宿出發地點：",
+    "shimokitaRoutesPageTitleTag": "❖ 東京・下北澤（下北沢）：請選擇走讀路徑 ❖",
+    "shimokitaRoutesPageSubtitle": "串聯《下北澤搖滾推理事件簿》與《平交道的幽靈》兩部推理小說場景的文學走讀路線：",
+    "defaultBannerPath": "assets/stage_banner.jpg"
+  },
+  "ui": {
+    "defaultRouteTab": "walk",
+    "expandMoreText": "展開閱讀 ▾",
+    "expandLessText": "收合 ▴",
+    "quoteMoreText": "查看本站金句 ▾",
+    "quoteLessText": "收合金句 ▴",
+    "booksMoreText": "📖 查看本路線／小說導讀 ▾",
+    "booksLessText": "📖 收合路線／小說導讀 ▴"
+  },
+  "storageKeys": {
+    "customBtnLabels": "lw_custom_btn_labels",
+    "customHeaders": "lw_custom_headers_v1",
+    "customRouteUi": "lw_custom_route_ui_v1",
+    "customNav": "lw_custom_nav",
+    "customGuidePrefix": "lw_custom_guide_",
+    "customStopsPrefix": "lw_custom_stops_v3_",
+    "customBannerPrefix": "lw_custom_banner_",
+    "kagaSharedChannel": "lw_kaga_shared_channel_v1",
+    "realVoicePeers": "lw_real_voice_peers_v1",
+    "curatorPassword": "lw_curator_password_v1"
+  },
+  "auth": {
+    "defaultPassword": "2026",
+    "urlParams": ["admin", "edit"],
+    "secretTapCount": 5,
+    "secretTapWindowMs": 1800,
+    "focusDelayMs": 60
+  },
+  "audio": {
+    "defaultVol": 0.09,
+    "minGain": 0.001,
+    "stopPaddingSec": 0.01,
+    "blip": { "type": "sine", "freq": 640, "dur": 0.03, "vol": 0.025 },
+    "fanfare": { "type": "square", "freqs": [523.25, 659.25, 783.99, 1046.5], "dur": 0.18, "vol": 0.09, "stepOffset": 0.11 },
+    "stepBeats": {
+      "crossing": { "type": "square", "oddFreq": 880, "evenFreq": 698.46, "dur": 0.22, "vol": 0.11, "endFreq": null },
+      "rock": { "type": "triangle", "oddFreq": 150, "evenFreq": 300, "dur": 0.11, "vol": 0.16, "endFreq": 55 },
+      "step": { "type": "sine", "firstFreq": 523.25, "otherFreq": 392.0, "dur": 0.08, "vol": 0.14, "endFreq": 180 }
+    }
+  },
+  "voice": {
+    "defaultRate": 0.96,
+    "defaultPitch": 0.98,
+    "rateRange": { "min": 0.75, "max": 1.25, "step": 0.02 },
+    "pitchRange": { "min": 0.80, "max": 1.20, "step": 0.02 },
+    "sentencePauseMs": 220,
+    "fallbackDurationMs": 3200,
+    "defaultLang": "zh-TW",
+    "sampleText": "這是一段文學走讀的自然人聲試聽。踏出車站改札口的那一刻，空氣裡混雜著古著與咖啡香，還有旅途記憶的聲音。",
+    "scoreWeights": {
+      "neural": 50,
+      "namedZh": 45,
+      "premium": 40,
+      "google": 30,
+      "zhTW": 15
+    }
+  },
+  "walk": {
+    "typewriterIntervalMs": 22,
+    "blipEveryChars": 5,
+    "arrivalDelayMs": 550,
+    "defaultSteps": 10,
+    "defaultBpm": 90,
+    "minSteps": 1,
+    "maxSteps": 100,
+    "minBpm": 40,
+    "maxBpm": 180,
+    "defaultHours": "全天開放（公共街區／外部景觀）",
+    "defaultHoliday": "無休",
+    "defaultServices": "文學走讀巡禮地標"
+  },
+  "map": {
+    "zoom": 17,
+    "lang": "zh-TW",
+    "defaultQuery": "加賀温泉駅",
+    "fallbackStopHours": "全天開放（公共街區／外部景觀）",
+    "fallbackStopHoliday": "無休",
+    "fallbackStopServices": "走讀巡禮地標"
+  },
+  "discuss": {
+    "broadcastChannel": "lw_shared_discuss_bus_v1",
+    "kagaRoomKey": "kaga_shared_all_routes",
+    "shimokitaRoomPrefix": "shimokita_stop_",
+    "presenceTtlMs": 60000,
+    "defaultCrystalDur": "12s",
+    "legacyVirtualUsers": [
+      "勇者 Yuki (世田谷)",
+      "賢者 阿哲 (吉祥寺)",
+      "Haruka",
+      "遊人 Ken (新宿)",
+      "Mina",
+      "吟遊詩人 Leo (下北沢)",
+      "策展人語音祝福"
+    ]
+  },
+  "kagaRouteKeys": [
+    "station_back",
+    "station_front",
+    "yamanaka",
+    "yamashiro",
+    "katayamazu",
+    "hashitate",
+    "daishoji"
+  ],
+  "kagaRouteCards": [
+    { "key": "station_back", "iconKey": "kaga_studio", "accent": "#e6d8a8", "badge": "雙民宿出發・後站8站" },
+    { "key": "station_front", "iconKey": "kaga_abiocity", "accent": "#a8c8e0", "badge": "雙民宿出發・前站9站" },
+    { "key": "yamanaka", "iconKey": "kaga_yamanaka_yu", "accent": "#a8d5ba", "badge": "鶴仙溪谷與總湯" },
+    { "key": "yamashiro", "iconKey": "kaga_kosoyu", "accent": "#deb3c8", "badge": "古總湯與魯山人" },
+    { "key": "katayamazu", "iconKey": "kaga_ukimido", "accent": "#a8c8e0", "badge": "柴山潟湖畔與雪科學" },
+    { "key": "hashitate", "iconKey": "kaga_kitamaebune", "accent": "#e2bfa0", "badge": "北前船遺產與漁港" },
+    { "key": "daishoji", "iconKey": "kaga_hyakumeizan", "accent": "#e6d8a8", "badge": "城下町與日本百名山" }
+  ],
+  "inlineEdit": {
+    "routeScopedIds": [
+      "hubRouteRegionSub",
+      "hubRouteTitle",
+      "hubRouteStopsSummary",
+      "mapWindowTitleTag"
+    ],
+    "routeCardKeyPrefixes": [
+      "station_back",
+      "station_front",
+      "yamanaka",
+      "yamashiro",
+      "katayamazu",
+      "hashitate",
+      "daishoji",
+      "shimokita_main"
+    ],
+    "navKeys": ["guide", "walk", "map", "discuss"],
+    "editableButtonIds": [
+      "topHomeQuickBtn", "btnBackHierarchyLabel", "btnHeaderToRoutes", "btnHeaderToHub",
+      "homeHeroTag", "homeHeroBadge", "homeHeroMainHeading", "homeSummaryDesc", "homeJapanMapTag",
+      "mapPinTitle-kaga", "mapPinSub-kaga", "mapPinTitle-shimokita", "mapPinSub-shimokita",
+      "homeCardEng-kaga", "homeCardBadge-kaga", "homeCardTitle-kaga", "homeCardSub-kaga", "homeCardDesc-kaga", "homeCardBtn-kaga",
+      "homeCardEng-shimokita", "homeCardBadge-shimokita", "homeCardTitle-shimokita", "homeCardSub-shimokita", "homeCardDesc-shimokita", "homeCardBtn-shimokita",
+      "routesPageTitleTag", "routesPageSubtitle", "routesKagaStartPrompt", "routesBackHomeBtn",
+      "hubRouteBadgeTag", "hubStartLabel", "hubStartBtn-hakusandai", "hubStartBtn-matsugaoka",
+      "hubMenuWindowTag", "hubMenuWindowDesc",
+      "hubToRoutesBtn", "startPointBtn-hakusandai", "startPointBtn-matsugaoka",
+      "btnPrevStop", "btnNextStop", "cmdStage-intro", "cmdStage-beats", "cmdStage-arrival",
+      "btnJumpDiscussLabel", "mapSpotDirectoryTag", "pubTabVoiceLabel", "pubTabTextLabel",
+      "btnSendChat", "btnUploadPhotoLabel", "btnTrophyLabel", "btnLeavePub"
+    ],
+    "extraEditableIds": [
+      "headerRegionSub", "headerRegionTitle", "hubRouteRegionSub", "hubRouteTitle", "hubRouteStopsSummary",
+      "guideStageTag", "guideStageDesc", "guideBooksTag", "guideBooksContent",
+      "walkWindowTag", "walkBookTag", "walkCoordTag", "dialogSpeakerTag", "dqDialogText",
+      "mirrorEraLabel", "mirrorDescText", "walkMetaHours", "walkMetaHoliday", "walkMetaServices",
+      "mapWindowTitleTag", "pubStopName", "pubQuoteText", "pubQuestionText",
+      "pubChannelScopeBadge", "pubVoiceRoomTag", "pubVoiceRoomDesc",
+      "pubCrystalRoomTag", "pubCrystalRoomDesc", "pubTextRoomTag"
+    ]
+  }
+}

@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>《小說裡的風景》日本文學與在地生活聲音走讀平台 — 專案企劃書</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e9ecf2;
+      font-family: "PingFang TC", "Hiragino Sans CNS", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1c2434;
+      line-height: 1.62;
+      font-size: 10pt;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* ==================== COVER PAGE ==================== */
+    .cover-page {
+      background: #060914;
+      color: #f4f6fa;
+      padding: 0;
+    }
+
+    .cover-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(168, 200, 224, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 200, 224, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .cover-border-frame {
+      position: relative;
+      z-index: 2;
+      margin: 12mm;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12mm 13mm 11mm 13mm;
+      box-shadow: inset 0 0 0 4px #060914, inset 0 0 0 5.5px rgba(230, 216, 168, 0.5);
+    }
+
+    .cover-top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9pt;
+      letter-spacing: 0.16em;
+      color: #e6d8a8;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cover-title {
+      font-size: 27pt;
+      font-weight: 800;
+      line-height: 1.22;
+      color: #ffffff;
+      margin: 0 0 8px 0;
+      letter-spacing: 0.03em;
+    }
+
+    .cover-subtitle {
+      font-size: 13pt;
+      color: #a8d5ba;
+      font-weight: 600;
+      margin: 0 0 18px 0;
+    }
+
+    .cover-visual-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .cover-hero-box {
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0d1528;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-hero-box img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-hero-caption {
+      padding: 12px 14px;
+      font-size: 9.2pt;
+      color: #d7dfec;
+      line-height: 1.6;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-phone-box {
+      border: 2px solid #e6d8a8;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #06060c;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-phone-box img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 7px;
+      display: block;
+    }
+
+    .cover-phone-label {
+      font-size: 7.8pt;
+      color: #e6d8a8;
+      margin-top: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .cover-highlights {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .cover-stat {
+      background: rgba(20, 32, 56, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      border-radius: 7px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .cover-stat-num {
+      font-size: 16pt;
+      font-weight: 800;
+      color: #e6d8a8;
+      line-height: 1.15;
+    }
+
+    .cover-stat-label {
+      font-size: 8pt;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .cover-meta {
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      padding-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      font-size: 8.8pt;
+      color: #cbd5e1;
+    }
+
+    .cover-meta strong {
+      color: #e6d8a8;
+    }
+
+    .cover-meta a {
+      color: #a8c8e0;
+      text-decoration: none;
+    }
+
+    /* ==================== INTERIOR PAGES ==================== */
+    .page-header {
+      background: #0d162a;
+      color: #ffffff;
+      padding: 9mm 15mm 6.5mm 15mm;
+      border-bottom: 3px solid #d4b86a;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .page-header-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-header-kicker {
+      font-size: 7.5pt;
+      letter-spacing: 0.14em;
+      color: #e6d8a8;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .page-header-title {
+      font-size: 13.5pt;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .page-header-right {
+      font-size: 8pt;
+      color: #a8c8e0;
+      text-align: right;
+    }
+
+    .page-body {
+      padding: 8mm 15mm 10mm 15mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .page-footer {
+      height: 11mm;
+      padding: 0 15mm;
+      border-top: 1px solid #d6dce8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.8pt;
+      color: #64748b;
+      background: #f8fafc;
+    }
+
+    h2.sec-title {
+      font-size: 12pt;
+      font-weight: 800;
+      color: #0f1b33;
+      margin: 0 0 6px 0;
+      padding-left: 9px;
+      border-left: 4px solid #c9a64c;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    h3.sub-title {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #1e3259;
+      margin: 0 0 5px 0;
+    }
+
+    p {
+      margin: 0 0 6px 0;
+      text-align: justify;
+    }
+
+    .lead-box {
+      background: #f5f7fb;
+      border: 1px solid #d5deec;
+      border-left: 4px solid #1e3259;
+      border-radius: 6px;
+      padding: 10px 13px;
+      font-size: 9.4pt;
+      color: #24324a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #d5deec;
+      border-radius: 7px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 2px rgba(15, 27, 51, 0.04);
+    }
+
+    .card-dark {
+      background: #0d162a;
+      color: #edf2f8;
+      border: 1.5px solid #2b4270;
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+
+    .card-tint-gold {
+      background: #fdfaf2;
+      border: 1px solid #e5d5a3;
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+
+    .card-tint-green {
+      background: #f4fbf7;
+      border: 1px solid #b9dec8;
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+
+    .card-tint-blue {
+      background: #f4f9fd;
+      border: 1px solid #bdd6ea;
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1.5px 7px;
+      border-radius: 4px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-navy { background: #1e3259; color: #ffffff; }
+    .badge-gold { background: #e6d8a8; color: #1a1608; }
+    .badge-green { background: #d4efe0; color: #16442d; }
+    .badge-blue { background: #d6eaf8; color: #143c5e; }
+    .badge-pink { background: #f5dfea; color: #5c1f3d; }
+
+    ul.clean-list {
+      margin: 4px 0 0 0;
+      padding-left: 16px;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 3.5px;
+      font-size: 9pt;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3pt;
+      margin-top: 2px;
+    }
+
+    table.data-table th {
+      background: #13213d;
+      color: #ffffff;
+      text-align: left;
+      padding: 5.5px 7px;
+      font-weight: 700;
+      border: 1px solid #13213d;
+    }
+
+    table.data-table td {
+      padding: 5px 7px;
+      border: 1px solid #d4dce9;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #f8fafd;
+    }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .swatch-item {
+      border: 1px solid #d4dce9;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .swatch-color {
+      height: 26px;
+      width: 100%;
+    }
+
+    .swatch-info {
+      padding: 5px 4px;
+      font-size: 7.5pt;
+      line-height: 1.3;
+    }
+
+    .swatch-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .journey-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .journey-step {
+      background: #f8fafd;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #1e3259;
+      border-radius: 6px;
+      padding: 8px 7px;
+      font-size: 8.2pt;
+    }
+
+    .journey-num {
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #b48a28;
+      margin-bottom: 2px;
+    }
+
+    .journey-name {
+      font-weight: 700;
+      color: #0f1b33;
+      margin-bottom: 3px;
+      font-size: 8.8pt;
+    }
+
+    .diagram-box {
+      background: #091020;
+      border: 1.5px solid #1e3259;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #ffffff;
+    }
+
+    .roadmap-phase {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 10px 12px;
+      background: #ffffff;
+    }
+
+    .roadmap-phase-done {
+      border-top: 4px solid #2e8b57;
+      background: #f6fcf8;
+    }
+
+    .roadmap-phase-next {
+      border-top: 4px solid #2b6cb0;
+      background: #f5f9fe;
+    }
+
+    .roadmap-phase-future {
+      border-top: 4px solid #c9a64c;
+      background: #fdfbf4;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 8.2pt;
+      background: #eef2f7;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #1e293b;
+    }
+
+    .small-note {
+      font-size: 8.2pt;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 1: COVER PAGE                                                        -->
+  <!-- ========================================================================= -->
+  <section class="page cover-page">
+    <div class="cover-grid-bg"></div>
+    <div class="cover-border-frame">
+      <div class="cover-top-tag">❖ PROJECT PROPOSAL · 專案企劃書 ❖</div>
+      <h1 class="cover-title">小說裡的風景<br/>日本文學與在地生活聲音走讀平台</h1>
+      <div class="cover-subtitle">Literary &amp; Local Sound Walk — 石川・加賀溫泉鄉 × 東京・下北澤</div>
+
+      <div class="cover-visual-row">
+        <div class="cover-hero-box">
+          <img src="../assets/hero_banner.jpg" alt="小說裡的風景主視覺" />
+          <div class="cover-hero-caption">
+            <div>
+              <strong style="color:#e6d8a8; font-size:9.8pt;">戴上耳機，跟著節拍走進故事與在地生活現場</strong>
+              <p style="margin-top:6px; color:#d7dfec; font-size:8.9pt;">
+                結合「自然人聲故事導讀」、「BPM 數拍散步導引」、「Google Maps 實景互動地圖」與「跨路線即時語音／文字沙龍」，讓旅人免下載 App，手機一開即化身深度文學與地方生活巡禮者。
+              </p>
+            </div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.2); font-size:8.2pt; color:#a8c8e0;">
+              雙主軸舞台：石川縣加賀市雙民宿生活圈（7 路線）＆ 東京都下北澤雙推理小說場景（5 站）
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-phone-box">
+          <img src="../assets/app_preview_crop.png" alt="線上實機畫面預覽" />
+          <div class="cover-phone-label">LIVE MOBILE WEB APP PREVIEW</div>
+        </div>
+      </div>
+
+      <div class="cover-highlights">
+        <div class="cover-stat">
+          <div class="cover-stat-num">2 大舞台</div>
+          <div class="cover-stat-label">石川加賀溫泉鄉<br/>× 東京下北澤</div>
+        </div>
+        <div class="cover-stat">
+          <div class="cover-stat-num">8 條路線</div>
+          <div class="cover-stat-label">加賀 7 路線（含前後站）<br/>＋下北澤雙小說線</div>
+        </div>
+        <div class="cover-stat">
+          <div class="cover-stat-num">32 個站點</div>
+          <div class="cover-stat-label">26 款專屬向量插畫<br/>完整營業與導覽資訊</div>
+        </div>
+        <div class="cover-stat">
+          <div class="cover-stat-num">4 階層專頁</div>
+          <div class="cover-stat-label">獨立功能頁面架構<br/>＋密碼鎖定策展後台</div>
+        </div>
+      </div>
+
+      <div class="cover-meta">
+        <div><strong>專案名稱：</strong>小說裡的風景（日本文學與在地生活聲音走讀）</div>
+        <div><strong>企劃日期：</strong>2026 年 12 月</div>
+        <div><strong>線上公開網址：</strong><a href="https://superb-bienenstitch-f783e2.netlify.app/">superb-bienenstitch-f783e2.netlify.app</a></div>
+        <div><strong>專案階段：</strong>MVP 公開上線版（v1.0 已部署至 Netlify）</div>
+        <div><strong>產品形態：</strong>行動優先互動式單頁網頁應用（Mobile-First Web App）</div>
+        <div><strong>工作區目錄：</strong><span style="color:#a8d5ba;">scratch/literary-sound-walk/</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 2: EXECUTIVE SUMMARY & TARGET AUDIENCE                               -->
+  <!-- ========================================================================= -->
+  <section class="page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-kicker">CHAPTER 01 – 02 · VISION &amp; AUDIENCE</div>
+        <div class="page-header-title">專案緣起、核心願景與目標受眾分析</div>
+      </div>
+      <div class="page-header-right">《小說裡的風景》專案企劃書</div>
+    </div>
+
+    <div class="page-body">
+      <div>
+        <h2 class="sec-title"><span>一、專案緣起與解決痛點</span><span class="badge badge-navy">Executive Summary</span></h2>
+        <div class="lead-box">
+          傳統的旅遊地圖與語音導覽往往停留在「冷冰冰的景點簡介」，無法傳遞城市巷弄裡的故事溫度；而喜愛文學作品或入住在地民宿的旅人，也常面臨「知道地名卻不知從何走起、走過門前卻錯過故事細節、獨自旅行卻無人即時分享感動」三大斷層。本專案以<strong>「聲音引路、節拍同行、實景對照、社群共鳴」</strong>四大支柱，打造一套專為手機步行體驗而生的沉浸式聲音走讀平台。
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="sub-title">痛點 1：步行與閱讀脫節</h3>
+          <p style="font-size:8.7pt;">旅人邊走邊盯著手機長文既不安全又破壞氛圍。透過<strong>自然人聲說書＋BPM 節拍數步</strong>，讓雙眼留給真實街景，耳朵接收故事與步伐引導。</p>
+        </div>
+        <div class="card">
+          <h3 class="sub-title">痛點 2：民宿周邊探索不易</h3>
+          <p style="font-size:8.7pt;">入住石川加賀白山台、松が丘民宿的住客常不知前後站生活機能與在地名店。本平台直接以<strong>雙民宿為起點</strong>，串聯工作室、必比登燒肉、商場與五大溫泉。</p>
+        </div>
+        <div class="card">
+          <h3 class="sub-title">痛點 3：營運內容更新門檻高</h3>
+          <p style="font-size:8.7pt;">一般靜態網頁改字須請工程師改碼。本系統內建<strong>密碼保護的策展人直接編輯模式</strong>與後台表單，策展人可隨時編修標題、台詞、營業資訊與真人配音。</p>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>二、雙核心舞台定位策略</span><span class="badge badge-gold">Dual-Region Strategy</span></h2>
+        <div class="grid-2">
+          <div class="card-tint-gold">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:10.2pt; color:#5a4308;">♨️ 舞台一：石川縣・加賀溫泉鄉篇</strong>
+              <span class="badge badge-gold">在地生活 × 旅居營運</span>
+            </div>
+            <p style="font-size:8.8pt;">以 <strong>白山台民宿（白山台8-112）</strong> 與 <strong>松が丘民宿（松ヶ丘1-14-7）</strong> 為雙起點核心，將加賀溫泉站周邊精細切分為「後站生活與工作室圈（8站）」與「前站商場美食圈（9站）」，並延伸至山中、山代、片山津、橋立漁港與大聖寺共 <strong>7 條深度路線</strong>，打造旅居住客最強在地生活指南。</p>
+          </div>
+
+          <div class="card-tint-green">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:10.2pt; color:#15472c;">📍 舞台二：東京都・下北澤篇</strong>
+              <span class="badge badge-green">文學巡禮 × 推理體驗</span>
+            </div>
+            <p style="font-size:8.8pt;">以岡崎琢磨<strong>《下北澤搖滾推理事件簿》</strong>與高野和明<strong>《平交道的幽靈》</strong>兩部風格迥異卻共享同一片街區的推理小說為骨幹，從東口廣場、1994 年舊東北澤3號平交道遺址、地下 Live House 到昭和名曲喫茶，建構橫跨 30 年時空的 <strong>5 站聖地巡禮</strong>。</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>三、目標受眾畫像（Target Personas）</span><span class="badge badge-blue">Target Audience</span></h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">受眾類別</th>
+              <th style="width:32%;">典型需求與動機</th>
+              <th style="width:48%;">本平台提供的關鍵價值</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 加賀民宿住客與長短期旅居者</strong></td>
+              <td>入住白山台／松が丘民宿後，想快速認識周邊餐飲、藥妝、超商、工作室與溫泉文化景點。</td>
+              <td>一鍵切換所住民宿作為第 1 站起點，即時查看各站營業時間、公休日、營業項目，並直接啟動 Google Maps 步行導航。</td>
+            </tr>
+            <tr>
+              <td><strong>2. 日本文學與推理小說讀者</strong></td>
+              <td>渴望親臨書中舞台「聖地巡禮」，對照小說描寫與當今都市變遷（如小田急線地下化）。</td>
+              <td>透過「拉之鏡」切換 2026 實景與 1994／小說描寫，搭配站點金句與共讀思考題深化文學共鳴。</td>
+            </tr>
+            <tr>
+              <td><strong>3. 慢旅與聲音體驗愛好者</strong></td>
+              <td>不喜歡走馬看花或團體趕行程，偏好戴上耳機依照個人步調散步探索街區。</td>
+              <td>三階段「故事導讀 ➔ BPM 數拍散步 ➔ 抵達右前方場景提示」，遇紅綠燈可隨時暫停或一鍵「已抵達目的」。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 策展人與地方創生團隊</strong></td>
+              <td>需要低維護成本、可即時調整文案與路線資訊、且不被一般訪客誤改的數位導覽工具。</td>
+              <td>提供密碼驗證解鎖的底部策展管理區，支援全站直接點字編輯、表單後台、真人旁白錄製與 JSON 匯出。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>四、核心旅人體驗旅程（User Journey）</span><span class="badge badge-pink">End-to-End Flow</span></h2>
+        <div class="journey-steps">
+          <div class="journey-step">
+            <div class="journey-num">STEP 01</div>
+            <div class="journey-name">地圖選區</div>
+            開啟首頁瀏覽主視覺與日本列島互動地圖，點選「石川加賀」或「東京下北澤」。
+          </div>
+          <div class="journey-step">
+            <div class="journey-num">STEP 02</div>
+            <div class="journey-name">選起點與路徑</div>
+            加賀站區可先選「白山台」或「松が丘」民宿起點，再選定欲走的路線進入選單。
+          </div>
+          <div class="journey-step">
+            <div class="journey-num">STEP 03</div>
+            <div class="journey-name">戴耳機數拍走讀</div>
+            聆聽故事導讀，跟隨 BPM 節拍邁步移動，到點抬頭驗證右前方真實場景與今昔對照。
+          </div>
+          <div class="journey-step">
+            <div class="journey-num">STEP 04</div>
+            <div class="journey-name">地圖與店家探索</div>
+            透過 26 款專屬插畫站點圖示切換 Google 實景定位，查閱營業時間與休假日。
+          </div>
+          <div class="journey-step">
+            <div class="journey-num">STEP 05</div>
+            <div class="journey-name">社群交流與完走</div>
+            進入共通頻道或本站房間參與語音聊天、封印 15 秒回音結晶、拍照打卡並領取畢業證書。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>小說裡的風景：日本文學與在地生活聲音走讀平台 — 專案企劃書</span>
+      <span>Page 02 / 08</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 3: 4-LEVEL IA & CORE FEATURES                                        -->
+  <!-- ========================================================================= -->
+  <section class="page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-kicker">CHAPTER 03 · INFORMATION ARCHITECTURE</div>
+        <div class="page-header-title">四階層獨立頁面架構與四大核心功能設計</div>
+      </div>
+      <div class="page-header-right">《小說裡的風景》專案企劃書</div>
+    </div>
+
+    <div class="page-body">
+      <div>
+        <h2 class="sec-title"><span>一、四階層清晰導覽架構（4-Level Page Hierarchy）</span><span class="badge badge-navy">UX Architecture</span></h2>
+        <p style="font-size:9pt;">為避免行動裝置畫面資訊過載，本系統採用<strong>「四階層獨立頁面架構」</strong>：每個步驟與每項功能皆擁有專屬頁面與明確返回路徑（頂部動態階層返回列），確保旅人在戶外步行時單手即可直覺操作。</p>
+
+        <div class="diagram-box" style="margin-top:6px;">
+          <svg viewBox="0 0 680 182" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+            <!-- Level 1 -->
+            <rect x="8" y="14" width="136" height="154" rx="8" fill="#132240" stroke="#e6d8a8" stroke-width="2" />
+            <text x="76" y="34" text-anchor="middle" fill="#e6d8a8" font-size="10" font-weight="bold">第 1 層：首頁</text>
+            <text x="76" y="48" text-anchor="middle" fill="#94a3b8" font-size="8.2">view-home</text>
+            <line x1="20" y1="57" x2="132" y2="57" stroke="#334d7a" stroke-width="1" />
+            <text x="20" y="75" fill="#ffffff" font-size="9">• 首圖主視覺＆企劃概要</text>
+            <text x="20" y="93" fill="#ffffff" font-size="9">• 精細日本列島互動地圖</text>
+            <text x="20" y="111" fill="#e6d8a8" font-size="8.8">• 高亮：石川縣加賀溫泉</text>
+            <text x="20" y="129" fill="#a8d5ba" font-size="8.8">• 高亮：東京都下北澤</text>
+            <text x="20" y="152" fill="#94a3b8" font-size="8">點擊地圖或卡片進入下層</text>
+
+            <!-- Arrow 1->2 -->
+            <line x1="144" y1="91" x2="168" y2="91" stroke="#e6d8a8" stroke-width="2" />
+            <polygon points="168,86 177,91 168,96" fill="#e6d8a8" />
+
+            <!-- Level 2 -->
+            <rect x="178" y="14" width="144" height="154" rx="8" fill="#132240" stroke="#a8c8e0" stroke-width="2" />
+            <text x="250" y="34" text-anchor="middle" fill="#a8c8e0" font-size="10" font-weight="bold">第 2 層：路徑選擇頁</text>
+            <text x="250" y="48" text-anchor="middle" fill="#94a3b8" font-size="8.2">view-routes</text>
+            <line x1="190" y1="57" x2="310" y2="57" stroke="#334d7a" stroke-width="1" />
+            <text x="190" y="75" fill="#e6d8a8" font-size="8.8">• 加賀雙民宿起點切換器</text>
+            <text x="196" y="89" fill="#cbd5e1" font-size="8">A. 白山台 / B. 松が丘</text>
+            <text x="190" y="109" fill="#ffffff" font-size="9">• 石川 7 條路線預覽卡</text>
+            <text x="190" y="127" fill="#ffffff" font-size="9">• 下北澤雙小說路線卡</text>
+            <text x="190" y="152" fill="#94a3b8" font-size="8">顯示全站序與站點總數</text>
+
+            <!-- Arrow 2->3 -->
+            <line x1="322" y1="91" x2="346" y2="91" stroke="#a8c8e0" stroke-width="2" />
+            <polygon points="346,86 355,91 346,96" fill="#a8c8e0" />
+
+            <!-- Level 3 -->
+            <rect x="356" y="14" width="136" height="154" rx="8" fill="#132240" stroke="#a8d5ba" stroke-width="2" />
+            <text x="424" y="34" text-anchor="middle" fill="#a8d5ba" font-size="10" font-weight="bold">第 3 層：四大選單</text>
+            <text x="424" y="48" text-anchor="middle" fill="#94a3b8" font-size="8.2">view-hub</text>
+            <line x1="368" y1="57" x2="480" y2="57" stroke="#334d7a" stroke-width="1" />
+            <text x="368" y="75" fill="#ffffff" font-size="9">• 選定路徑總覽與起點</text>
+            <text x="368" y="93" fill="#ffffff" font-size="9">• 狀態列（在線/BPM/步數）</text>
+            <text x="368" y="113" fill="#e6d8a8" font-size="8.8">• 2×2 四大功能入口卡</text>
+            <text x="368" y="131" fill="#cbd5e1" font-size="8">手冊 / 走讀 / 地圖 / 討論</text>
+            <text x="368" y="152" fill="#94a3b8" font-size="8">支援隨時切換出發民宿</text>
+
+            <!-- Arrow 3->4 -->
+            <line x1="492" y1="91" x2="516" y2="91" stroke="#a8d5ba" stroke-width="2" />
+            <polygon points="516,86 525,91 516,96" fill="#a8d5ba" />
+
+            <!-- Level 4 (4 stacked boxes) -->
+            <rect x="526" y="14" width="146" height="32" rx="6" fill="#1b2b4a" stroke="#e6d8a8" stroke-width="1.5" />
+            <text x="599" y="34" text-anchor="middle" fill="#e6d8a8" font-size="9.2" font-weight="bold">① 走讀手冊 (view-guide)</text>
+
+            <rect x="526" y="54" width="146" height="32" rx="6" fill="#1b2b4a" stroke="#a8d5ba" stroke-width="1.5" />
+            <text x="599" y="74" text-anchor="middle" fill="#a8d5ba" font-size="9.2" font-weight="bold">② 數拍走讀 (view-walk)</text>
+
+            <rect x="526" y="94" width="146" height="32" rx="6" fill="#1b2b4a" stroke="#a8c8e0" stroke-width="1.5" />
+            <text x="599" y="114" text-anchor="middle" fill="#a8c8e0" font-size="9.2" font-weight="bold">③ 實景地圖 (view-map)</text>
+
+            <rect x="526" y="134" width="146" height="32" rx="6" fill="#1b2b4a" stroke="#deb3c8" stroke-width="1.5" />
+            <text x="599" y="154" text-anchor="middle" fill="#deb3c8" font-size="9.2" font-weight="bold">④ 心得討論 (view-discuss)</text>
+          </svg>
+          <div style="text-align:right; font-size:7.6pt; color:#94a3b8; margin-top:4px;">
+            ※ 頁面最底部另設有「策展人密碼鎖定管理區」，驗證後可開啟全站直接編輯模式或進入「⑤ 策展人後台 (view-studio)」。
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>二、四大核心獨立功能詳解</span><span class="badge badge-green">Core Modules</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <h3 class="sub-title" style="margin:0;">① 走讀手冊（view-guide）</h3>
+              <span class="badge badge-gold">行前導覽</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>舞台背景導讀：</strong>呈現所選路線的地理文化脈絡、起點介紹與街景主視覺插畫。</li>
+              <li><strong>路線／小說導覽：</strong>加賀篇顯示完整動線與站點精華；下北澤篇裝備兩冊推理小說魔導書介紹。</li>
+              <li><strong>一鍵展開巡禮：</strong>底部大型啟動按鈕直接從第 1 站進入「數拍走讀」自動朗讀。</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <h3 class="sub-title" style="margin:0;">② 數拍走讀（view-walk）</h3>
+              <span class="badge badge-green">核心體驗</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>三階段聲景流程：</strong>「1.故事導讀」➔「2.BPM 散步導引（腳步聲／平交道警鈴／搖滾鼓點）」➔「3.抵達右前方場景提示」。</li>
+              <li><strong>自然人聲＆真人錄音：</strong>自動優選系統神經網路人聲，可調語速與音調，亦支援為各站錄製真人旁白或上傳 MP3。</li>
+              <li><strong>拉之鏡今昔對照＆營業資訊：</strong>切換「2026 眼前實景」與「昔日／背景對照」，同步顯示營業時間、休假日與營業項目。</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <h3 class="sub-title" style="margin:0;">③ 實景地圖（view-map）</h3>
+              <span class="badge badge-blue">空間導航</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>專屬向量插畫圖示：</strong>全站 26 款客製插畫圖示，選中站點呈現彩色、未選中為灰階，按鈕大字排版清晰顯示兩行店名。</li>
+              <li><strong>Google Maps 實景定位：</strong>點擊任意站點或店家圖鑑，嵌入式地圖立即飛往真實地點，並提供「開啟 Google Maps 步行導航」連結。</li>
+              <li><strong>瞬間移動跳站：</strong>可從地圖詳情卡直接「瞬間移動」至該站開始聽導覽，或直接進入討論區。</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <h3 class="sub-title" style="margin:0;">④ 心得討論（view-discuss）</h3>
+              <span class="badge badge-pink">社群共讀</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>本站金句與思考題：</strong>每站附帶精選文學／文化金句與開放式思考題，引導深度交流。</li>
+              <li><strong>即時遠距語音＆回音結晶：</strong>開啟語音聊天與在線旅人通話，或封印 15 秒語音留言供跨時空聆聽。</li>
+              <li><strong>文字打卡＆畢業紀念書：</strong>支援文字留言與實景拍照上傳打卡；完走後可領取專屬「畢業紀念書」統計日期、步數與稱號。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-tint-blue" style="margin-top:auto;">
+        <h3 class="sub-title" style="margin-bottom:4px;">🎙️ 聲景與人聲系統亮點（Web Audio API + Web Speech API）</h3>
+        <p style="font-size:8.7pt; margin:0;">
+          系統內建無需外部音檔即可即時運作的 <strong>Web Audio API 節拍音效合成器</strong>（依據場景氛圍自動切換「行軍腳步音」、「1994 平交道警鈴叮噹音」、「106 BPM 搖滾鼓點音」），並整合瀏覽器高自然度中文神經網路語音排序演算法；同時開放策展人直接透過麥克風（MediaRecorder）或本機 MP3 覆寫單站真人配音，兼顧「零成本立即上線」與「高質感真人製作」雙重彈性。
+        </p>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>小說裡的風景：日本文學與在地生活聲音走讀平台 — 專案企劃書</span>
+      <span>Page 03 / 08</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 4: KAGA ONSEN 7 ROUTES DETAIL                                        -->
+  <!-- ========================================================================= -->
+  <section class="page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-kicker">CHAPTER 04 (PART 1) · ISHIKAWA KAGA ONSEN</div>
+        <div class="page-header-title">舞台一：石川縣・加賀溫泉鄉 7 大走讀路線規劃</div>
+      </div>
+      <div class="page-header-right">《小說裡的風景》專案企劃書</div>
+    </div>
+
+    <div class="page-body">
+      <div class="card-tint-gold">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong style="font-size:9.8pt; color:#5a4308;">🏠 雙民宿自由出發機制（加賀溫泉站後站＆前站兩條路線皆適用）</strong>
+          <span class="badge badge-gold">獨家旅居設計</span>
+        </div>
+        <p style="font-size:8.6pt; margin:0;">
+          旅人可在「路徑選擇頁」或「四大選單頁」隨時切換出發據點：<strong>【A】白山台民宿（石川県加賀市白山台8-112）</strong> 或 <strong>【B】松が丘民宿（石川県加賀市松ヶ丘1-14-7）</strong>。系統將自動重組站點順序、導覽台詞與 Google 步行起點，讓兩棟民宿的住客皆能獲得量身打造的散步動線。
+        </p>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>一、加賀溫泉站周邊雙主線：後站（8 站）與前站（9 站）</span><span class="badge badge-navy">核心生活圈</span></h2>
+        <div class="grid-2">
+          <div>
+            <h3 class="sub-title">路線 ①：加賀溫泉站・後站（北口生活＆工作室線，全 8 站）</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th style="width:14%;">站序</th><th style="width:42%;">站點名稱</th><th style="width:44%;">核心定位與特色</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>第1站</td><td><strong>起點民宿（A或B）</strong></td><td>白山台 8-112 或 松が丘 1-14-7 旅居據點</td></tr>
+                <tr><td>第2站</td><td><strong>第二民宿（B或A）</strong></td><td>串聯另一棟民宿與丘陵社區散步街景</td></tr>
+                <tr><td>第3站</td><td><strong>創作工作室</strong></td><td>石川県加賀市白山台 87-92 創作與交流基地</td></tr>
+                <tr><td>第4站</td><td><strong>和食「善平」</strong></td><td>松が丘在地口碑和食、北陸旬魚料理</td></tr>
+                <tr><td>第5站</td><td><strong>スイートム</strong></td><td>松が丘社區卡拉OK＆懷舊輕食喫茶</td></tr>
+                <tr><td>第6站</td><td><strong>加賀市中央公園</strong></td><td>高台綠地、展望空間與散步休憩公園</td></tr>
+                <tr><td>第7站</td><td><strong>燒肉「手塚屋」</strong></td><td>北口米其林必比登推薦黑毛和牛名店</td></tr>
+                <tr><td>第8站</td><td><strong>LAWSON 北口店</strong></td><td>24 小時補給、宵夜與咖啡便利據點</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <h3 class="sub-title">路線 ②：加賀溫泉站・前站（南口商場＆美食線，全 9 站）</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th style="width:14%;">站序</th><th style="width:42%;">站點名稱</th><th style="width:44%;">核心定位與特色</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>第1站</td><td><strong>起點民宿（A或B）</strong></td><td>自由切換白山台或松が丘民宿出發</td></tr>
+                <tr><td>第2站</td><td><strong>ABIO CITY 加賀</strong></td><td>站前共構大型購物商場、生鮮超市與伴手禮</td></tr>
+                <tr><td>第3站</td><td><strong>百元商店 Seria</strong></td><td>高質感日系百元雜貨、旅居日用品採買</td></tr>
+                <tr><td>第4站</td><td><strong>站前咖啡廳</strong></td><td>新幹線旅人休憩與書寫筆記的站前咖啡</td></tr>
+                <tr><td>第5站</td><td><strong>COCO'S 家庭餐廳</strong></td><td>全日餐點、深夜友善的家庭式西餐廳</td></tr>
+                <tr><td>第6站</td><td><strong>CoCo 壹番屋</strong></td><td>國民日式咖哩、客製辣度與飯量</td></tr>
+                <tr><td>第7站</td><td><strong>チャンピオンカレー</strong></td><td>石川靈魂美食「元祖金澤黑咖哩」加賀店</td></tr>
+                <tr><td>第8站</td><td><strong>JA 農產直賣「元氣村」</strong></td><td>加賀野菜、在地鮮果與農家直送特產</td></tr>
+                <tr><td>第9站</td><td><strong>Welcia 藥妝店</strong></td><td>大型藥妝、日用品與常備藥採買終點</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>二、加賀溫泉鄉五大文化與自然支線（路線 ③ ～ ⑦）</span><span class="badge badge-green">深度觀光延伸</span></h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">路線編號與名稱</th>
+              <th style="width:36%;">包含站點</th>
+              <th style="width:44%;">文化敘事與體驗主軸</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>路線 ③：山中溫泉</strong><br/><span class="small-note">鶴仙溪谷與總湯</span></td>
+              <td>1. 山中溫泉總湯「菊之湯」＆山中座<br/>2. 鶴仙溪・蟋蟀橋（こおろぎ橋）</td>
+              <td>擁有 1300 年歷史的溪谷溫泉鄉，串聯松尾芭蕉《奧之細道》足跡、木造蟋蟀橋與檜木溪畔步道。</td>
+            </tr>
+            <tr>
+              <td><strong>路線 ④：山代溫泉</strong><br/><span class="small-note">古總湯與魯山人</span></td>
+              <td>1. 山代溫泉「古總湯」＆湯之曲輪<br/>2. 魯山人寓居跡「伊呂波草庵」</td>
+              <td>重現明治時代彩繪玻璃浴場建築，探訪美食與陶藝大師北大路魯山人青年時期啟蒙地與九谷燒文化。</td>
+            </tr>
+            <tr>
+              <td><strong>路線 ⑤：片山津溫泉</strong><br/><span class="small-note">柴山潟與雪科學</span></td>
+              <td>1. 片山津溫泉總湯＆柴山潟浮御堂<br/>2. 中谷宇吉郎 雪之科學館</td>
+              <td>谷口吉生設計的現代玻璃總湯、一日七色湖景柴山潟，以及世界首次人工造雪科學家的詩意展館。</td>
+            </tr>
+            <tr>
+              <td><strong>路線 ⑥：橋立漁港</strong><br/><span class="small-note">北前船與海味</span></td>
+              <td>1. 加賀橋立・北前船之里資料館<br/>2. 橋立漁港＆日本海潮風岸邊</td>
+              <td>走進江戶至明治「日本第一富豪村」紅磚瓦船主宅邸，聆聽北前船海運史並漫步日本海漁港。</td>
+            </tr>
+            <tr>
+              <td><strong>路線 ⑦：大聖寺</strong><br/><span class="small-note">城下町與百名山</span></td>
+              <td>1. 深田久彌 山之文化館<br/>2. 江沼神社・長流亭＆大聖寺川畔</td>
+              <td>致敬《日本百名山》作者深田久彌故鄉，漫步加賀藩支藩古雅城下町與大聖寺川畔重要文化財茶亭。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>小說裡的風景：日本文學與在地生活聲音走讀平台 — 專案企劃書</span>
+      <span>Page 04 / 08</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 5: TOKYO SHIMOKITAZAWA ROUTE DETAIL                                  -->
+  <!-- ========================================================================= -->
+  <section class="page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-kicker">CHAPTER 04 (PART 2) · TOKYO SHIMOKITAZAWA</div>
+        <div class="page-header-title">舞台二：東京都・下北澤雙推理小說聖地巡禮（全 5 站）</div>
+      </div>
+      <div class="page-header-right">《小說裡的風景》專案企劃書</div>
+    </div>
+
+    <div class="page-body">
+      <div>
+        <h2 class="sec-title"><span>一、雙作品時空交織策展架構</span><span class="badge badge-pink">Literary Curation</span></h2>
+        <div class="grid-2">
+          <div class="card-tint-blue">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:9.8pt; color:#143c5e;">🎸《下北澤搖滾推理事件簿》</strong>
+              <span class="badge badge-blue">岡崎琢磨 著</span>
+            </div>
+            <p style="font-size:8.6pt; margin:0;">
+              日文原名《下北沢インディーズ》。描述菜鳥音樂雜誌編輯<strong>音無多摩子</strong>與毒舌卻擁有神級耳力的 Live House 店長<strong>五味淵</strong>，在現代下北澤的地下展演空間、練團室與古著街角，解開〈被切斷的效果器〉、〈貝斯大逃亡〉、〈鼓手的失控〉等充滿青春自尊與熱血的日常推理之謎。
+            </p>
+          </div>
+
+          <div class="card-tint-gold" style="background:#faf4f8; border-color:#e5c3d6;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:9.8pt; color:#5c1f3d;">🚃《平交道的幽靈》</strong>
+              <span class="badge badge-pink">高野和明 著</span>
+            </div>
+            <p style="font-size:8.6pt; margin:0;">
+              日文原名《踏切の幽霊》。時空回溯至 1994 年泡沫經濟剛崩壞的寒冬，前政治線記者<strong>松田</strong>因一張無人平交道的靈異底片照片，追查一年前遇害的無名女屍真相。藉 2013 年小田急線地下化前後的劇烈地景反差，引領讀者凝視城市更新背後被遺忘的記憶。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>二、下北澤全 5 站聲音走讀內容矩陣</span><span class="badge badge-navy">5-Stop Matrix</span></h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:19%;">站點名稱與位置</th>
+              <th style="width:15%;">對應作品</th>
+              <th style="width:13%;">步數／節拍</th>
+              <th style="width:27%;">右前方實景與拉之鏡對照</th>
+              <th style="width:26%;">開放／營業資訊</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>第 1 站：下北澤車站前</strong><br/><span class="small-note">東口改札廣場</span></td>
+              <td><span class="badge badge-gold">雙作品交會</span></td>
+              <td>10 步<br/>92 BPM<br/>行軍腳步音</td>
+              <td>2026 年寬敞廣場與 Mikan 下北，對照 1994 年「打不開的平交道」擁擠鐵道口。</td>
+              <td>全天開放（首班～末班車）<br/>全年無休</td>
+            </tr>
+            <tr>
+              <td><strong>第 2 站：舊東北澤 3 號平交道遺址</strong><br/><span class="small-note">下北線路街綠道</span></td>
+              <td><span class="badge badge-pink">平交道的幽靈</span></td>
+              <td>12 步<br/>82 BPM<br/>平交道警鈴</td>
+              <td>綠意盎然的線路街碎石廊道與舊鐵道界樁，重現 1994 年深夜一點叮噹作響的無人軌道。</td>
+              <td>24 小時開放戶外綠道<br/>全年無休</td>
+            </tr>
+            <tr>
+              <td><strong>第 3 站：地下 Live House 階梯前</strong><br/><span class="small-note">下北沢 SHELTER</span></td>
+              <td><span class="badge badge-blue">搖滾推理</span></td>
+              <td>10 步<br/>106 BPM<br/>搖滾鼓點音</td>
+              <td>貼滿獨立樂團海報與貼紙的地下一樓窄梯與厚重隔音鐵門，呼應五味淵店長的推理吧台。</td>
+              <td>演出日 18:00～23:00<br/>依各公演日程</td>
+            </tr>
+            <tr>
+              <td><strong>第 4 站：一番街練團室與古著巷弄</strong><br/><span class="small-note">下北沢一番街</span></td>
+              <td><span class="badge badge-blue">搖滾推理</span></td>
+              <td>8 步<br/>90 BPM<br/>行軍腳步音</td>
+              <td>古著 T-shirt 衣架、黑膠唱片行與二樓密室練團室，再現〈貝斯大逃亡〉的街角氛圍。</td>
+              <td>古著／唱片約 12:00～20:00<br/>練團室多為 24H</td>
+            </tr>
+            <tr>
+              <td><strong>第 5 站（終點）：昭和名曲喫茶＆湯咖哩</strong><br/><span class="small-note">共讀終點沙龍</span></td>
+              <td><span class="badge badge-gold">雙作品終點</span></td>
+              <td>10 步<br/>88 BPM<br/>行軍腳步音</td>
+              <td>暖黃燈籠湯咖哩與二樓復古黑膠喫茶店，收束兩部小說的人情羈絆並頒發畢業紀念書。</td>
+              <td>約 11:30～22:00<br/>不定休（依各店）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>三、三階段沉浸式導覽腳本設計範式</span><span class="badge badge-green">Audio Script Formula</span></h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="badge badge-navy" style="margin-bottom:5px;">階段 1 · 小說情境導讀</div>
+            <p style="font-size:8.6pt; margin:0;">
+              讓旅人在起點站定，以說書人自然語調鋪陳情節背景與角色心境（例如音無多摩子踏出改札口的悸動，或記者松田手握底片照片的懸疑），建立聽覺劇場感。
+            </p>
+          </div>
+          <div class="card">
+            <div class="badge badge-green" style="margin-bottom:5px;">階段 2 · BPM 數拍散步</div>
+            <p style="font-size:8.6pt; margin:0;">
+              語音播畢後自動進入節拍器模式，依該站情緒給予不同速度（82～106 BPM）與情境音效（如平交道警示聲、搖滾鼓點），引導旅人平穩邁出指定步數。
+            </p>
+          </div>
+          <div class="card">
+            <div class="badge badge-gold" style="margin-bottom:5px;">階段 3 · 右前方場景揭示</div>
+            <p style="font-size:8.6pt; margin:0;">
+              步數歸零時響起勝利號角音效，螢幕亮起「❗ 已抵達右前方場景」，導覽人以「你有看到在你右前方的……」引導視線抬頭對焦真實街景，完成虛實重合。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>小說裡的風景：日本文學與在地生活聲音走讀平台 — 專案企劃書</span>
+      <span>Page 05 / 08</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 6: SOCIAL CHANNELS & VISUAL DESIGN SYSTEM                            -->
+  <!-- ========================================================================= -->
+  <section class="page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-kicker">CHAPTER 05 · COMMUNITY &amp; VISUAL IDENTITY</div>
+        <div class="page-header-title">差異化社群聊天頻道與視覺設計規範</div>
+      </div>
+      <div class="page-header-right">《小說裡的風景》專案企劃書</div>
+    </div>
+
+    <div class="page-body">
+      <div>
+        <h2 class="sec-title"><span>一、因地制宜的社群聊天房間策略</span><span class="badge badge-pink">Social Architecture</span></h2>
+        <div class="grid-2">
+          <div class="card-tint-gold">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:9.8pt; color:#5a4308;">♨️ 加賀溫泉鄉：全 7 條路線共通頻道</strong>
+              <span class="badge badge-gold">跨路線大廳模式</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>設計洞察：</strong>加賀 7 條路線涵蓋範圍廣（從前後站延伸至五大溫泉區），若依站點拆分房間會導致旅人難以相遇。</li>
+              <li><strong>解決方案：</strong>無論旅人在哪一條加賀路線或哪一個站點，進入「心得討論」皆自動連線至同一個<strong>「♨️ 加賀全 7 條路線共通頻道」</strong>。</li>
+              <li><strong>位置標籤整合：</strong>即時語音卡片、15 秒回音結晶與文字／實景打卡留言皆會自動標示發言者的路線與站點（例如「路線①・手塚屋」），促進跨區情報交流。</li>
+            </ul>
+          </div>
+
+          <div class="card-tint-green">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:9.8pt; color:#15472c;">📍 東京下北澤：各站獨立專屬房間</strong>
+              <span class="badge badge-green">章節防雷模式</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>設計洞察：</strong>下北澤篇圍繞兩部推理小說展開，每一站皆對應不同章節的謎題與情緒轉折，需要聚焦單站討論並避免跨站劇透。</li>
+              <li><strong>解決方案：</strong>維持<strong>「📍 下北澤本站專屬頻道」</strong>設計，5 個站點各自擁有獨立的語音通話房、回音結晶清單與留言打卡牆。</li>
+              <li><strong>共讀沉浸感：</strong>讓此刻同樣站在平交道遺址或 SHELTER 階梯口的讀者，能針對當下場景展開深度對話。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lead-box" style="margin-top:8px; border-left-color:#b4416b; background:#fdf6f9;">
+          <strong>🛡️「零虛擬使用者」真實互動原則：</strong>系統徹底移除所有虛構 NPC 隊友與假留言資料。當頻道內尚無真實使用者上線時，頂部狀態列誠實顯示 <strong>「在線 0 人」</strong>，語音區呈現友善空狀態提示「目前頻道內尚無在線語音使用者（點擊下方「語音聊天」即可進入頻道開啟即時通話）」，並透過 <span class="mono">BroadcastChannel</span> 與 <span class="mono">storage</span> 事件支援同瀏覽器多分頁即時同步。
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>二、品牌視覺與介面美學系統（Visual Design System）</span><span class="badge badge-navy">UI / UX Style</span></h2>
+        <p style="font-size:8.9pt;">
+          整體視覺融合<strong>「經典日式掌機 RPG 對話窗」</strong>的敘事儀式感與<strong>「現代極簡高對比純白框線」</strong>的清晰度：捨棄刺眼純白段落字與粗糙點陣，改以深夜星藍底色搭配柔和莫蘭迪淡彩字色與平滑向量插畫，確保夜間戶外走讀依然護眼易讀。
+        </p>
+
+        <div class="swatch-row">
+          <div class="swatch-item">
+            <div class="swatch-color" style="background:#06060c; border-bottom:1px solid #d4dce9;"></div>
+            <div class="swatch-info"><strong>深夜星藍底</strong><br/><span class="swatch-code">#06060C</span></div>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-color" style="background:#ffffff; border-bottom:1px solid #d4dce9;"></div>
+            <div class="swatch-info"><strong>純白視窗框</strong><br/><span class="swatch-code">#FFFFFF</span></div>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-color" style="background:#e6d8a8;"></div>
+            <div class="swatch-info"><strong>柔和暖金</strong><br/><span class="swatch-code">#E6D8A8</span></div>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-color" style="background:#a8d5ba;"></div>
+            <div class="swatch-info"><strong>鼠尾草綠</strong><br/><span class="swatch-code">#A8D5BA</span></div>
+          </div>
+          <div class="swatch-item">
+            <div class="swatch-color" style="background:#a8c8e0;"></div>
+            <div class="swatch-info"><strong>冰川淡藍</strong><br/><span class="swatch-code">#A8C8E0</span></div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="card">
+            <h3 class="sub-title">26 款專屬平滑向量插畫</h3>
+            <p style="font-size:8.5pt; margin:0;">為每一站量身繪製專屬 SVG 圖示（含民宿、創作工作室、和食屋、必比登燒肉、商場、咖哩碗、溫泉總湯、蟋蟀橋、雪結晶、北前船、吉他、平交道等），並設定<strong>選中呈現彩色、未選中自動轉灰階</strong>的視覺回饋。</p>
+          </div>
+          <div class="card">
+            <h3 class="sub-title">精細日本列島 SVG 地圖</h3>
+            <p style="font-size:8.5pt; margin:0;">首頁內嵌高精細真實海岸線日本列島全圖（涵蓋北海道、本州、四國、九州、佐渡島與沖繩附圖框），暖金高亮石川縣、鼠尾草綠高亮東京都，搭配虛線新幹線軌跡與可編輯 HTML 地標卡。</p>
+          </div>
+          <div class="card">
+            <h3 class="sub-title">雙行大字地圖站點按鈕</h3>
+            <p style="font-size:8.5pt; margin:0;">地圖頁面的每個站點按鈕經專項最佳化，採三欄大尺寸網格配置，每個圖示下方皆可清楚完整顯示<strong>至少兩行站點／店家名稱</strong>，戶外強光下亦一目了然。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>小說裡的風景：日本文學與在地生活聲音走讀平台 — 專案企劃書</span>
+      <span>Page 06 / 08</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 7: CURATOR CMS & PERMISSION SECURITY                                 -->
+  <!-- ========================================================================= -->
+  <section class="page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-kicker">CHAPTER 06 · CURATOR CMS &amp; ACCESS CONTROL</div>
+        <div class="page-header-title">策展人編輯權限管理與零程式碼後台系統</div>
+      </div>
+      <div class="page-header-right">《小說裡的風景》專案企劃書</div>
+    </div>
+
+    <div class="page-body">
+      <div>
+        <h2 class="sec-title"><span>一、讀者與策展人介面分離原則</span><span class="badge badge-navy">Clean UX</span></h2>
+        <p style="font-size:9pt;">
+          為了兼顧「一般旅人的純粹閱讀體驗」與「策展人隨時維護文案的便利性」，系統將所有編輯與後台選項移出頂部導覽列，統一收斂至<strong>頁面最底部的專屬管理區（<span class="mono">#curatorBottomSection</span>）</strong>。一般訪客瀏覽時，頂部僅見「🏠首頁」、「人聲」、「🔊開」，首圖上的「🖼️ 換首圖」亦自動隱藏，完全避免誤觸修改。
+        </p>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>二、三重策展人權限驗證機制</span><span class="badge badge-gold">Access Control</span></h2>
+        <div class="grid-3">
+          <div class="card-tint-gold">
+            <div class="badge badge-gold" style="margin-bottom:5px;">方式 1 · 密碼驗證視窗</div>
+            <h3 class="sub-title">底部鎖頭點擊解鎖</h3>
+            <p style="font-size:8.5pt; margin:0;">點擊頁面最下方「🔒 策展人編輯／後台管理」，彈出驗證視窗輸入通行密碼（預設 <span class="mono">2026</span>），通過後可直達「畫面直接改字」或「後台表單」。密碼可於後台隨時自訂更新。</p>
+          </div>
+
+          <div class="card-tint-blue">
+            <div class="badge badge-blue" style="margin-bottom:5px;">方式 2 · 專屬書籤網址</div>
+            <h3 class="sub-title">URL 參數自動解鎖</h3>
+            <p style="font-size:8.5pt; margin:0;">策展人可將 <span class="mono">?admin=你的密碼</span> 加在網址後方存成個人書籤。透過該專屬連結開啟網頁即自動解鎖底部管理面板，省去重複輸入密碼的步驟。</p>
+          </div>
+
+          <div class="card-tint-green">
+            <div class="badge badge-green" style="margin-bottom:5px;">方式 3 · 隱藏手勢喚醒</div>
+            <h3 class="sub-title">底部文字連點 5 下</h3>
+            <p style="font-size:8.5pt; margin:0;">連點頁面最下方左側的「❖ 小說裡的風景・聲音走讀系統」文字 5 下，亦可低調喚出策展人密碼驗證框；編輯完畢隨時可一鍵「🔒 鎖定並退出」。</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>三、全站「所見即所得」編輯與資料保存架構</span><span class="badge badge-green">WYSIWYG Persistence</span></h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">功能模組</th>
+              <th style="width:42%;">運作機制與可編輯範圍</th>
+              <th style="width:34%;">瀏覽器持久化鍵值（localStorage）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 畫面直接編輯模式</strong><br/><span class="small-note">點擊即改、免切換表單</span></td>
+              <td>進入編輯模式後，攔截所有點擊跳轉並將按鈕轉為可編輯節點。從首頁標題、日本地圖地標卡、地區卡片、7 條加賀路線卡、四大選單到站點台詞與營業資訊皆可直接打字修改，每輸入一字即透過 <span class="mono">oninput</span> / <span class="mono">onblur</span> 即時存檔。</td>
+              <td><span class="mono">lw_custom_btn_labels</span><br/><span class="mono">lw_custom_headers_v1</span><br/><span class="mono">lw_custom_route_ui_v1</span><br/><span class="mono">lw_custom_nav</span></td>
+            </tr>
+            <tr>
+              <td><strong>2. 策展人後台表單</strong><br/><span class="small-note">結構化管理與增刪排序</span></td>
+              <td>支援針對每條路線批次編輯走讀手冊 HTML 內容、更換首圖、新增／刪除／上下調整站點順序、修改 Google Maps 定位地址、調整 BPM 步數與音效類型。</td>
+              <td><span class="mono">lw_custom_guide_*</span><br/><span class="mono">lw_custom_stops_v3_*</span><br/><span class="mono">lw_custom_banner_*</span></td>
+            </tr>
+            <tr>
+              <td><strong>3. 跨頁防覆蓋還原</strong><br/><span class="small-note">保障編輯內容永不遺失</span></td>
+              <td>在應用程式啟動 <span class="mono">initDqApp()</span>、切換地區／出發民宿、進入四大選單與所有階層切換時，自動重新掛載所有自訂文字與路線資料，確保使用者修改過的內容 100% 保留。</td>
+              <td>支援一鍵「⬇️ 匯出 JSON」備份完整路線腳本，與「↺ 重設預設」還原初始內容。</td>
+            </tr>
+            <tr>
+              <td><strong>4. 討論與密碼儲存</strong><br/><span class="small-note">頻道狀態與管理金鑰</span></td>
+              <td>加賀全路線共通頻道留言與回音結晶獨立保存並跨分頁即時同步；自訂策展人通行密碼安全記憶於本機。</td>
+              <td><span class="mono">lw_kaga_shared_channel_v1</span><br/><span class="mono">lw_real_voice_peers_v1</span><br/><span class="mono">lw_curator_password_v1</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-dark" style="margin-top:auto;">
+        <div style="font-size:9pt; font-weight:700; color:#e6d8a8; margin-bottom:4px;">💡 策展工作流最佳實務建議</div>
+        <div style="font-size:8.4pt; color:#dce5f2; line-height:1.55;">
+          在目前純前端架構下，策展人於瀏覽器編輯的文字會即時保存在該裝置的 <span style="color:#a8d5ba;">localStorage</span>；若需將最新修訂文案發布給全球所有新訪客共享，只需於後台點擊「⬇️ 匯出 JSON」提供給開發者寫入預設版本並重新發佈，或在 Phase 2 升級串接雲端資料庫（如 Netlify DB / Supabase），即可實現「改完即全球同步」。
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>小說裡的風景：日本文學與在地生活聲音走讀平台 — 專案企劃書</span>
+      <span>Page 07 / 08</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- PAGE 8: TECH STACK, DEPLOYMENT & ROADMAP                                  -->
+  <!-- ========================================================================= -->
+  <section class="page">
+    <div class="page-header">
+      <div class="page-header-left">
+        <div class="page-header-kicker">CHAPTER 07 · ARCHITECTURE &amp; ROADMAP</div>
+        <div class="page-header-title">系統技術架構、部署現況與後續營運發展藍圖</div>
+      </div>
+      <div class="page-header-right">《小說裡的風景》專案企劃書</div>
+    </div>
+
+    <div class="page-body">
+      <div>
+        <h2 class="sec-title"><span>一、系統技術堆疊與部署現況</span><span class="badge badge-navy">Tech Stack</span></h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="sub-title">輕量單檔架構（Zero-Build Single HTML）</h3>
+            <ul class="clean-list">
+              <li><strong>前端核心：</strong>原生 HTML5 + Vanilla ES6 JavaScript + Tailwind CSS CDN，無需複雜打包流程，任何靜態空間拖放即可部署。</li>
+              <li><strong>音訊與語音引擎：</strong>Web Audio API（自製即時節拍合成器）、Web Speech API（自然人聲排序朗讀）、MediaRecorder API（瀏覽器內直錄真人旁白）。</li>
+              <li><strong>地理與視覺：</strong>Google Maps Embed API 實景定位、步行導航 Deep Link、純向量內嵌 SVG 繪圖引擎（26 款站點圖示＋日本列島地圖）。</li>
+            </ul>
+          </div>
+
+          <div class="card-tint-blue">
+            <h3 class="sub-title">目前已上線部署資訊（Live Status）</h3>
+            <ul class="clean-list">
+              <li><strong>託管平台：</strong>Netlify 全球 CDN 靜態部署（HTTPS 安全連線，手機掃 QR Code 即可免安裝開啟）。</li>
+              <li><strong>公開網址：</strong><span class="mono">https://superb-bienenstitch-f783e2.netlify.app/</span></li>
+              <li><strong>策展人入口：</strong><span class="mono">...netlify.app/?admin=2026</span></li>
+              <li><strong>工作區原始檔：</strong>已整理歸檔至本機專屬工作區 <span class="mono">scratch/literary-sound-walk/</span>（含網頁程式、企劃書 PDF 與視覺素材）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>二、三階段產品演進藍圖（Product Roadmap）</span><span class="badge badge-green">Phased Evolution</span></h2>
+        <div class="grid-3">
+          <div class="roadmap-phase roadmap-phase-done">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:9.5pt; color:#185a37;">Phase 1 · MVP 公開版</strong>
+              <span class="badge badge-green">已完成</span>
+            </div>
+            <ul class="clean-list">
+              <li>四階層獨立頁面與精細日本列島首頁地圖</li>
+              <li>加賀 7 路線（雙民宿起點＋前後站分離）與下北澤 5 站完整導覽與營業資料</li>
+              <li>26 款專屬平滑插畫與 BPM 數拍語音導讀</li>
+              <li>加賀共通頻道／下北澤分站房＆零虛擬人機制</li>
+              <li>底部策展人密碼鎖定與全站即時編輯系統</li>
+              <li>完成 Netlify 雲端公開上線</li>
+            </ul>
+          </div>
+
+          <div class="roadmap-phase roadmap-phase-next">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:9.5pt; color:#184a7a;">Phase 2 · 雲端同步與即時語音</strong>
+              <span class="badge badge-blue">建議下一階段</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>雲端資料庫串接：</strong>導入 Netlify DB (Postgres) 或 Supabase，讓策展人線上修改文案後即時同步給所有旅人。</li>
+              <li><strong>跨裝置真實語音房：</strong>串接 WebRTC / LiveKit，讓分散在加賀 7 條路線的真實旅人跨手機語音通話。</li>
+              <li><strong>雲端音檔與照片儲存：</strong>使用 Netlify Blobs / S3 保存旅人實景打卡照與 15 秒回音結晶錄音。</li>
+              <li><strong>後端驗證強化：</strong>將策展人密碼驗證升級為後端 Token / Netlify Identity 帳號權限。</li>
+            </ul>
+          </div>
+
+          <div class="roadmap-phase roadmap-phase-future">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong style="font-size:9.5pt; color:#6b4e08;">Phase 3 · 商業營運與多語擴展</strong>
+              <span class="badge badge-gold">中長期願景</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>民宿實體連動：</strong>於白山台與松が丘民宿擺放專屬 QR Code 迎賓立牌，自動帶入對應民宿出發點參數。</li>
+              <li><strong>多語系國際化：</strong>擴充繁體中文／日文／英文三語切換與對應語系自然人聲，服務全球訪日旅人。</li>
+              <li><strong>在地店家共創合作：</strong>與手塚屋、善平、元氣村等在地店家合作數位集章與打卡專屬招待。</li>
+              <li><strong>路線模組化擴張：</strong>複製四階層模板至金澤、京都、鎌倉等日本其他文學與溫泉城市。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span>三、預期效益與營運 KPI 指標</span><span class="badge badge-gold">Expected Impact</span></h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:22%;">衡量面向</th>
+              <th style="width:38%;">具體效益說明</th>
+              <th style="width:40%;">建議追蹤指標（KPI）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>民宿住宿體驗加值</strong></td>
+              <td>將白山台／松が丘民宿從單純「過夜空間」升級為具備故事導覽與生活探索機能的「加賀旅居據點」。</td>
+              <td>住客掃碼啟用率、單次入住平均探索站點數、民宿好評提及度。</td>
+            </tr>
+            <tr>
+              <td><strong>在地商圈與工作室導流</strong></td>
+              <td>透過前後站雙路線與詳細營業資訊，自然導流旅人造訪白山台創作工作室及周邊在地口碑名店。</td>
+              <td>Google Maps 導航按鈕點擊次數、工作室與合作店家實景打卡數。</td>
+            </tr>
+            <tr>
+              <td><strong>文學走讀社群黏著度</strong></td>
+              <td>透過回音結晶、加賀全路線共通頻道與畢業紀念書分享，形成口碑擴散與旅人再訪循環。</td>
+              <td>路線完走率（領取畢業紀念書比例）、回音結晶與文字打卡留存數。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>小說裡的風景：日本文學與在地生活聲音走讀平台 — 專案企劃書</span>
+      <span>Page 08 / 08</span>
+    </div>
+  </section>
+
+</body>
+</html>
