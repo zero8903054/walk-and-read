@@ -28,12 +28,12 @@ function buildPortalViewsHtml() {
           <span id="homeJapanMapTag" class="text-xs font-semibold text-slate-300">探索日本走讀地區</span>
           <span class="text-[11px] text-slate-500">點選地區開始</span>
         </div>
-        <div class="relative w-full rounded-xl bg-[#070d1a] border border-white/5 overflow-hidden p-1">
+        <div class="relative w-full rounded-xl bg-[#060d1c] border border-white/5 overflow-hidden">
           <div id="homeJapanMapSlot"></div>
-          <div id="mapPinCard-kaga" onclick="enterAreaRoutes('kaga')" style="left: 5%; top: 34%;" class="absolute rounded-full bg-[#0b0e14]/90 border border-[#e6d8a8]/70 px-2.5 py-1 cursor-pointer shadow-lg">
+          <div id="mapPinCard-kaga" onclick="enterAreaRoutes('kaga')" style="left: 32%; top: 41%; transform: translate(-100%, -50%);" class="absolute rounded-full bg-[#0b0e14]/95 border border-[#e6d8a8]/80 px-2.5 py-1 cursor-pointer shadow-lg whitespace-nowrap">
             <span id="mapPinTitle-kaga" class="text-[11px] font-bold text-[#e6d8a8]">♨️ 石川加賀</span>
           </div>
-          <div id="mapPinCard-shimokita" onclick="enterAreaRoutes('shimokita')" style="right: 4%; top: 68%;" class="absolute rounded-full bg-[#0b0e14]/90 border border-[#a8d5ba]/70 px-2.5 py-1 cursor-pointer shadow-lg">
+          <div id="mapPinCard-shimokita" onclick="enterAreaRoutes('shimokita')" style="left: 69%; top: 75%; transform: translate(0, -50%);" class="absolute rounded-full bg-[#0b0e14]/95 border border-[#a8d5ba]/80 px-2.5 py-1 cursor-pointer shadow-lg whitespace-nowrap">
             <span id="mapPinTitle-shimokita" class="text-[11px] font-bold text-[#a8d5ba]">📍 東京下北澤</span>
           </div>
         </div>
