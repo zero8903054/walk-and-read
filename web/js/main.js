@@ -6,6 +6,7 @@ async function initDqApp() {
   initConfigDerivedState();
   initAudioDefaults();
   mountAllTemplates();
+  hydrateStaticIcons();
 
   rebuildKagaStationStops();
   questStops = kagaRoutesConfig[currentKagaRoute]?.stops || shimokitaStops;

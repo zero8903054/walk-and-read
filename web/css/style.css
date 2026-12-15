@@ -263,6 +263,24 @@ img.always-color {
   overflow: hidden;
 }
 
+/* 內嵌原創扁平插畫圖示（取代內建 Emoji） */
+.ui-ico {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.22em;
+  object-fit: contain;
+  pointer-events: none;
+  margin-right: 2px;
+}
+
+.ui-ico:only-child {
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: 0;
+  vertical-align: middle;
+}
+
 /* 策展人直接點字編輯模式 */
 body.inline-edit-mode [data-editable="true"] {
   outline: 1.5px dashed rgba(230, 216, 168, 0.85);

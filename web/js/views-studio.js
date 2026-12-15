@@ -57,8 +57,8 @@ function buildStudioViewHtml() {
         <div class="flex items-center justify-between gap-1 flex-wrap">
           <span class="font-bold text-[#e6d8a8]">B. 編輯路線各站點</span>
           <div class="flex items-center gap-1">
-            <button onclick="moveStudioStop(-1)" class="px-2 py-1 rounded-lg bg-white/10">⬆️</button>
-            <button onclick="moveStudioStop(1)" class="px-2 py-1 rounded-lg bg-white/10">⬇️</button>
+            <button onclick="moveStudioStop(-1)" class="px-2 py-1 rounded-lg bg-white/10">↑上移</button>
+            <button onclick="moveStudioStop(1)" class="px-2 py-1 rounded-lg bg-white/10">↓下移</button>
             <button onclick="createNewDqStop()" class="px-2.5 py-1 rounded-lg bg-[#a8d5ba]/15 text-[#a8d5ba]">＋新增</button>
             <button onclick="deleteCurrentDqStop()" class="px-2.5 py-1 rounded-lg bg-[#deb3c8]/15 text-[#deb3c8]">🗑️刪除</button>
           </div>

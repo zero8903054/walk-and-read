@@ -41,7 +41,7 @@
 
 - `dom.js`：`$(id: string) => HTMLElement|null`、`setText(id, val)`、`setHtml(id, val)`、`getText(id) => string`、`getHtml(id) => string`、`toggleHidden(id, flag)`、`toggleActive(id, flag)`。
 - `sheet.js`：`openBottomSheet(sheetId)`、`closeBottomSheet(sheetId)`、`closeAllBottomSheets()`、`toggleExpandBlock(bodyId, btnId, moreLabel?, lessLabel?)`、`setAllExpandBlocksForEdit(expand: boolean)`。
-- `data-loader.js`：`async loadAllAppData() => Promise<void>`、`svgToDataUrl(svgContent, color?) => string`、`buildAllSfcSprites() => void`、`renderHomeJapanMap() => void`。公開全域資料：`APP_CONFIG`、`ICON_DATA`、`JAPAN_MAP_SVG`、`shimokitaConfig`、`shimokitaStops`、`kagaRoutesConfig`、`kagaSecondHomeVariants`、`kagaBackIndividualStops`、`kagaFrontIndividualStops`、`sfcUiUrls`、`sfcLandmarkUrls`。
+- `data-loader.js`：`async loadAllAppData() => Promise<void>`、`getIconUrl(key) => string`、`ico(key, cls?) => string`、`hasMappedEmoji(str) => boolean`、`replaceEmojisWithIcons(htmlStr) => string`、`hydrateStaticIcons() => void`、`buildAllSfcSprites() => void`、`renderHomeJapanMap() => void`。公開全域資料：`APP_CONFIG`、`ICON_DATA`、`JAPAN_MAP_SVG`、`shimokitaConfig`、`shimokitaStops`、`kagaRoutesConfig`、`kagaSecondHomeVariants`、`kagaBackIndividualStops`、`kagaFrontIndividualStops`、`sfcUiUrls`、`sfcLandmarkUrls`。
 - `views-portal.js`：`buildPortalViewsHtml() => string`。
 - `views-features.js`：`buildFeatureViewsHtml() => string`、`buildSheetsHtml() => string`。
 - `views-studio.js`：`buildStudioViewHtml() => string`、`buildModalsHtml() => string`、`mountAllTemplates() => void`。
@@ -60,7 +60,7 @@
 ## 4. 外部資料與設定檔
 
 - `web/data/config.json`：全站可調數值與設定（預設地區與路線、10 組 `localStorage` 鍵名、策展密碼預設值 `2026`／連點次數 `5`／時間窗 `1800ms`、Web Audio 各音效頻率與音量、TTS 語速 `0.96`／音調 `0.98`／聲線權重、走讀打字間隔 `22ms`／抵達延遲 `550ms`／預設步數 `10`／BPM `90`、地圖縮放 `17`、討論在線逾時 `60000ms`／舊虛擬使用者過濾名單、加賀 7 路線卡片視覺配色、點字編輯白名單 ID）。
-- `web/data/icons.json`：UI 色彩（`#e6d8a8`）、地標色彩（`#a8c8e0`）、DOM 元素圖示綁定表、40 組平滑向量 SVG path 定義（8 款 UI + 1 款拉之鏡 + 31 款地標插畫）。
+- `web/data/icons.json`：76 款 Nano Banana 原創現代扁平文青插畫 PNG 圖示索引（8 款導覽與功能圖示、32 款下北澤與加賀全站地標圖示、36 款內建 Emoji 全面替換對照表），圖檔位於 `web/assets/icons/*.png`。
 - `web/assets/japan-map.svg`：首頁高精細日本列島 SVG 互動地圖（高亮石川縣與東京都）。
 - `web/assets/stage_banner.jpg`：預設首頁與走讀手冊舞台視覺圖片。
 - `web/data/shimokitazawa.json`：東京・下北澤地區設定、路徑卡設定與雙小說 5 站完整文案、步數、BPM、營業資訊與思考題。

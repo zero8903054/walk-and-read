@@ -337,8 +337,17 @@ async function runFullSuite() {
 
   // I2: switching to Shimokitazawa restores guideIcon-rock & guideIcon-ghost src cleanly
   vm.runInContext('switchArea("shimokita")', ctx);
-  assert(env.elementsById.get("guideIcon-rock").src.startsWith("data:image/svg+xml"), "I2: guideIcon-rock src missing after switching to shimokita");
-  assert(env.elementsById.get("guideIcon-ghost").src.startsWith("data:image/svg+xml"), "I2: guideIcon-ghost src missing after switching to shimokita");
+  assert(env.elementsById.get("guideIcon-rock").src.startsWith("assets/icons/"), "I2: guideIcon-rock src missing after switching to shimokita");
+  assert(env.elementsById.get("guideIcon-ghost").src.startsWith("assets/icons/"), "I2: guideIcon-ghost src missing after switching to shimokita");
+
+  // Nano Banana icon suite check: all 76 PNG files exist + emoji replacement works in UI & chat
+  const iconPngs = fs.readdirSync(path.join(webDir, "assets/icons")).filter(f => f.endsWith(".png"));
+  assert.strictEqual(iconPngs.length, 76, `Expected 76 Nano Banana icon PNGs, found ${iconPngs.length}`);
+  const replaced = vm.runInContext('replaceEmojisWithIcons("🎙️ 聊天測試 💬 📷 ♨️")', ctx);
+  assert(replaced.includes("assets/icons/e_mic.png") && replaced.includes("assets/icons/e_chat.png") && replaced.includes("assets/icons/e_camera.png") && replaced.includes("assets/icons/e_onsen.png"), "replaceEmojisWithIcons failed");
+  assert(!/[🎙💬📷♨]/.test(replaced), "Raw emoji remained after replaceEmojisWithIcons");
+  assert(env.elementsById.get("viewsRoot").innerHTML.includes("assets/icons/e_eye.png"), "Walk orientation icons not hydrated");
+  console.log("NANO_BANANA_ICONS_OK", `pngs=${iconPngs.length}`);
 
   // I3: header controls & walkPlayBtn & mirror switches must carry data-no-inline-edit="true"
   ["btnBackHierarchy", "topVoiceBtn", "walkPlayBtn", "btnForceArrive", "mirrorNowBtn", "mirrorPastBtn"].forEach(id => {

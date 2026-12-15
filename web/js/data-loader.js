@@ -1,8 +1,8 @@
 // ============================================================================
-// js/data-loader.js — 外部 JSON 設定、路線資料、圖示與日本 SVG 地圖載入器
+// js/data-loader.js — 外部 JSON 設定、路線資料、Nano Banana 圖示與日本地圖載入器
 // ============================================================================
 let APP_CONFIG = {};
-let ICON_DATA = { uiColor: "#e6d8a8", landmarkColor: "#a8c8e0", uiKeys: [], bindings: {}, paths: {} };
+let ICON_DATA = { basePath: "assets/icons/", ext: ".png", uiKeys: [], landmarkKeys: [], bindings: {}, emojiMap: {} };
 let JAPAN_MAP_SVG = "";
 let shimokitaConfig = {};
 let shimokitaStops = [];
@@ -13,11 +13,45 @@ let kagaFrontIndividualStops = [];
 
 const sfcUiUrls = {};
 const sfcLandmarkUrls = {};
+let emojiRegex = null;
 
-function svgToDataUrl(svgContent, color) {
-  const fill = color || ICON_DATA.uiColor || "#e6d8a8";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">${svgContent.replace(/CURRENT_COLOR/g, fill)}</svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+function buildEmojiRegex() {
+  const keys = Object.keys(ICON_DATA.emojiMap || {}).sort((a, b) => b.length - a.length);
+  if (!keys.length) { emojiRegex = null; return; }
+  const escaped = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  emojiRegex = new RegExp(escaped.join("|"), "g");
+}
+
+function getIconUrl(key) {
+  return (ICON_DATA.basePath || "assets/icons/") + key + (ICON_DATA.ext || ".png");
+}
+
+function ico(key, cls = "ui-ico") {
+  return `<img src="${getIconUrl(key)}" class="${cls} always-color" alt="" aria-hidden="true" />`;
+}
+
+function hasMappedEmoji(str) {
+  if (!emojiRegex || !str) return false;
+  emojiRegex.lastIndex = 0;
+  return emojiRegex.test(str);
+}
+
+function replaceEmojisWithIcons(htmlStr) {
+  if (!emojiRegex || !htmlStr) return htmlStr;
+  return htmlStr.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => {
+    if (tag) return tag;
+    return text.replace(emojiRegex, em => {
+      const key = ICON_DATA.emojiMap[em];
+      return key ? ico(key) : em;
+    });
+  });
+}
+
+function hydrateStaticIcons() {
+  ["topVoiceBtn", "soundBtn", "curatorBottomSection", "inlineEditHintBar"].forEach(id => {
+    const el = $(id);
+    if (el && hasMappedEmoji(el.innerHTML)) el.innerHTML = replaceEmojisWithIcons(el.innerHTML);
+  });
 }
 
 async function fetchWithRetry(url, mode = "json", retries = 2) {
@@ -50,6 +84,7 @@ async function loadAllAppData() {
   APP_CONFIG = cfg;
   ICON_DATA = icons;
   JAPAN_MAP_SVG = mapSvg;
+  buildEmojiRegex();
 
   shimokitaConfig = shimo;
   shimokitaStops = Array.isArray(shimo.stops) ? shimo.stops : [];
@@ -65,17 +100,8 @@ async function loadAllAppData() {
 }
 
 function buildAllSfcSprites() {
-  const paths = ICON_DATA.paths || {};
-  const uiKeys = ICON_DATA.uiKeys || [];
-  const uiColor = ICON_DATA.uiColor || "#e6d8a8";
-  const lmColor = ICON_DATA.landmarkColor || "#a8c8e0";
-
-  uiKeys.forEach(k => {
-    if (paths[k]) sfcUiUrls[k] = svgToDataUrl(paths[k], uiColor);
-  });
-  Object.keys(paths).forEach(k => {
-    if (!sfcUiUrls[k]) sfcLandmarkUrls[k] = svgToDataUrl(paths[k], lmColor);
-  });
+  (ICON_DATA.uiKeys || []).forEach(k => { sfcUiUrls[k] = getIconUrl(k); });
+  (ICON_DATA.landmarkKeys || []).forEach(k => { sfcLandmarkUrls[k] = getIconUrl(k); });
 
   Object.entries(ICON_DATA.bindings || {}).forEach(([elId, ref]) => {
     const [kind, key] = ref.split(":");

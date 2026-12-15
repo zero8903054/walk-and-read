@@ -115,7 +115,7 @@ function renderVoicePeers() {
     box.innerHTML = `<div class="p-3 rounded-xl bg-[#0e131d] border border-white/5 text-center text-xs text-slate-400">目前尚無在線語音旅人，點擊下方即可開麥進入頻道</div>`;
     return;
   }
-  box.innerHTML = `<div class="space-y-2">${peers.map(p => `
+  box.innerHTML = replaceEmojisWithIcons(`<div class="space-y-2">${peers.map(p => `
     <div class="p-2.5 rounded-xl bg-[#102418] border border-[#a8d5ba]/35 flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="font-semibold text-white truncate">${p.id === myVoicePeerId ? "🎙️ 你（已進入語音）" : "🎙️ " + p.name}</div>
@@ -123,7 +123,7 @@ function renderVoicePeers() {
       </div>
       <span class="text-[11px] text-[#a8d5ba] font-semibold shrink-0">${p.status || "● 通話中"}</span>
     </div>
-  `).join("")}</div>`;
+  `).join("")}</div>`);
 }
 
 function renderPubView() {

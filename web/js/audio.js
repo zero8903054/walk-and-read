@@ -195,7 +195,7 @@ function updateCustomAudioBadge() {
   const s = questStops[curStopIdx];
   const badge = $("customAudioStatusBadge");
   if (!badge || !s) return;
-  badge.innerHTML = s.customAudioUrl ? "<span>🎤 真人旁白</span>" : "<span>🎙️ 自然人聲</span>";
+  badge.innerHTML = replaceEmojisWithIcons(s.customAudioUrl ? "<span>🎤 真人旁白</span>" : "<span>🎙️ 自然人聲</span>");
   badge.className = (s.customAudioUrl ? "text-[#e6d8a8] font-bold" : "text-[#a8d5ba]") + " shrink-0 ml-2";
   updateBgmUiBadge();
 }
