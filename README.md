@@ -64,20 +64,24 @@
 
 ## 本機開發與驗證
 
-在專案根目錄執行下列指令即可測試程式與建立可攜式預覽。預覽會嵌入圖片、樣式和路線資料。超過 3,500,000 位元組時，打包程序會停止並回報大小。
+第一次開發使用 Node.js 24，在專案根目錄執行 `npm ci --ignore-scripts`。已安裝依賴的工作區可以直接測試。
+
+| 指令 | 用途 |
+| --- | --- |
+| `npm test` | 建立暫存單檔，檢查網站載入及所有 `tests/verify_*.js`，結束後清除暫存檔 |
+| `npm run test:watch` | 啟動後先跑一次，監測網頁、素材、資料、工具、測試、套件設定與工作流程。修正後自動重測，Ctrl+C 停止 |
+| `npm run preview` | 全部通過後才輸出 `WalkRead.html`。要自訂檔名可用 `node scripts/preview.js 檔名.html` |
+
+預覽會嵌入圖片、樣式和路線資料。超過 3,500,000 位元組、測試失敗或測試期間原始檔改變時，保留原本的預覽。若有錯誤，依終端機顯示的測試名稱查找原因，修正後再跑全套。測試會模擬時間、朗讀和媒體事件，無法評估手機喇叭、實地導航精度或現場的網路品質。
+
+每次推送分支與建立或更新合併請求，GitHub Actions 會自動檢查該版本。測試失敗會阻止這次 Pages 部署，修正並推送後會再驗證。僅在 `main` 的網站變更或手動要求發布時部署。其他分支須包含這份工作流程才能在推送時執行。
+
+修改工具樣式類別後，先重建 CSS 再產生預覽。
 
 ```sh
-node tests/verify_modern_ui.js
-node scripts/preview.js WalkRead.html
-```
-
-下列開發依賴只用於更新工具樣式及執行 DOM 測試。修改工具樣式類別後，在打包前重建 CSS。DOM 測試在記憶體內執行輸出檔，使用模擬的朗讀與媒體事件，不測試瀏覽器繪製或喇叭輸出。
-
-```sh
-npm install --no-save --package-lock=false jsdom@27.4.0 tailwindcss@4.2.2 @tailwindcss/oxide@4.2.2 lightningcss@1.32.0
+npm install --no-save --package-lock=false tailwindcss@4.2.2 @tailwindcss/oxide@4.2.2 lightningcss@1.32.0
 node scripts/build-css.js
-node scripts/preview.js WalkRead.html
-node tests/verify_continuity.js WalkRead.html
+npm run preview
 ```
 
 ## 網頁版

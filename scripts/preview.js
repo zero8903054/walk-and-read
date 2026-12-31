@@ -26,12 +26,7 @@ const bytes = Buffer.byteLength(html);
 if (bytes > 3500000) throw Error("Preview exceeds 3,500,000 bytes: " + bytes);
 require("./verify")(html, before);
 if (output) {
-  const draft = output + "." + process.pid + ".tmp";
-  try {
-    fs.writeFileSync(draft, html, {flag: "wx"});
-    fs.renameSync(draft, output);
-    console.log(output, bytes + " bytes");
-  } finally {
-    fs.rmSync(draft, {force:true});
-  }
+  // Keep the file identity and extended attributes of an existing local preview.
+  fs.writeFileSync(output, html);
+  console.log(output, bytes + " bytes");
 }
