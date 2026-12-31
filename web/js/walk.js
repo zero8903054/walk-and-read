@@ -4,7 +4,10 @@
 function updateNarrationProgress(pct, label) {
   const bar = $("walkProgressFill");
   if (bar) bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-  if (label !== undefined) setText("walkProgressLabel", label);
+  if (label !== undefined) {
+    setText("walkProgressLabel", label);
+    if (walkTrack) walkTrack.label = label;
+  }
 }
 
 function getStopOrientation(s) {
@@ -26,7 +29,8 @@ function renderWalkView() {
 
   const ori = getStopOrientation(s);
   setText("statStopIdx", `${curStopIdx + 1}/${questStops.length}`);
-  setText("walkWindowTag", s.title.split("（")[0]);
+  setText("walkWindowTag", shortStopName(s));
+  updateStationButton();
   setText("walkBookTag", s.bookName);
   setText("walkCoordTag", s.coord);
   setText("walkSeePoint", ori.see);
@@ -41,6 +45,8 @@ function renderWalkView() {
   const isArrived = curStage === "arrived";
 
   toggleHidden("walkOrientationCard", !isReady && !inlineEditEnabled);
+  toggleHidden("btnSpeakOrientation", !isReady);
+  setText("orientationToggle", "看定位");
   toggleHidden("walkCompactDirBar", !isWalking);
   toggleHidden("walkNarrationBox", isReady && !inlineEditEnabled);
   toggleHidden("walkReadyCtaWrap", !isReady);
@@ -48,10 +54,10 @@ function renderWalkView() {
   toggleHidden("rightFrontAlert", !isArrived);
   toggleHidden("walkArrivedNextBtn", !isArrived);
 
-  setText("walkPlayBtn", isPlaying ? "⏸" : "▶");
+  syncPlaybackControls();
   renderMirrorCard();
 
-  if (!isPlaying) {
+  if (!walkTrack) {
     if (isReady) {
       updateNarrationProgress(0, "確認站位與方向後即可出發");
       setText("dialogSpeakerTag", "邊走邊聽朗讀內容");
@@ -89,13 +95,17 @@ function typeDqDialog(fullText) {
 
 function stopWalkAudio() {
   isPlaying = false;
-  clearInterval(stepTimer);
-  clearTimeout(stepTimer);
+  walkTrack = null;
+  cancelPlayback();
   clearInterval(typeTimer);
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  if (activeHtmlAudio) { activeHtmlAudio.pause(); activeHtmlAudio = null; }
+  toggleHidden("miniPlayer", true);
   stopStopBgm();
   setText("walkPlayBtn", "▶");
+}
+
+function toggleOrientationDetails() {
+  const collapsed = $("walkOrientationCard").classList.toggle("hidden");
+  setText("orientationToggle", collapsed ? "看定位" : "收合");
 }
 
 function speakOrientationGuide() {
@@ -112,7 +122,8 @@ function startWalkingNarration() {
 }
 
 function toggleWalkPlay() {
-  if (isPlaying) { stopWalkAudio(); return; }
+  if (isPlaying) { pauseWalk(); return; }
+  if (walkTrack) { resumeWalk(); return; }
   runWalkStage(curStage === "ready" ? "walking" : curStage);
 }
 
@@ -129,34 +140,32 @@ function runWalkStage(stage) {
     return;
   }
 
+  rememberWalkStop();
+  const walking = normalized === "walking";
+  const text = walking ? s.intro : s.arrival;
+  walkTrack = createTrack(text, () => {
+    if (walking) { runWalkStage("arrived"); return; }
+    stopWalkAudio();
+    renderWalkView();
+  }, walking ? updateNarrationProgress : undefined, walking ? s.customAudioUrl : null);
   isPlaying = true;
   renderWalkView();
-
-  if (normalized === "walking") {
-    setText("dialogSpeakerTag", s.bgmUrl && bgmEnabled ? "🎧 邊走邊聽（朗讀＋BGM）" : "🎧 邊走邊聽朗讀中");
-    updateNarrationProgress(5, "開始朗讀，請安心邁步前進");
+  if (walking) {
+    updateNarrationProgress(0, "準備朗讀");
     startStopBgm(s, true);
-    typeDqDialog(s.intro);
-    speakAndThen(
-      s.intro,
-      () => { if (isPlaying) runWalkStage("arrived"); },
-      (pct, label) => updateNarrationProgress(pct, label)
-    );
   } else {
     updateNarrationProgress(100, "已抵達定點");
-    setText("dialogSpeakerTag", "抵達定點・右前方場景");
     playDqFanfare();
-    typeDqDialog(s.arrival);
-    speakAndThen(s.arrival, () => {
-      stopWalkAudio();
-      setText("walkPlayBtn", "↻");
-    });
   }
+  typeDqDialog(text);
+  playTrack(walkTrack);
 }
 
 function forceArriveNow() { runWalkStage("arrived"); }
 
 function syncAfterStopSwitch() {
+  rememberWalkStop();
+  mapStopIdx = curStopIdx;
   const s = questStops[curStopIdx];
   if ($("inlineCurrStopTitleInput") && s) $("inlineCurrStopTitleInput").value = s.title || "";
   renderWalkView();
@@ -172,8 +181,10 @@ function changeStop(delta) {
 }
 
 function jumpStop(idx) {
+  idx = Number(idx);
+  if (!Number.isInteger(idx) || !questStops[idx]) return;
   stopWalkAudio();
-  curStopIdx = parseInt(idx, 10) || 0;
+  curStopIdx = idx;
   curStage = "ready";
   syncAfterStopSwitch();
 }

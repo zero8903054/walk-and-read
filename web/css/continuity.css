@@ -1,0 +1,70 @@
+/* 走讀站號、上次站點與跨頁播放器 */
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-mint); outline-offset: 3px; }
+.hidden { display: none !important; }
+#walkBookTag { min-width: 0; margin-right: .4rem; }
+.station-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .28rem;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 18px;
+  background: rgb(168 213 186 / 9%);
+  border: 1px solid rgb(168 213 186 / 32%);
+  color: var(--accent-mint);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.station-chip:hover { background: rgb(168 213 186 / 18%); }
+#miniPlay { width: 66px; min-height: 38px; }
+.resume-row {
+  background: linear-gradient(105deg, #182e2d, #141f29);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px 12px 15px;
+  border: 1px solid rgb(168 213 186 / 32%);
+}
+.resume-row button:first-child { overflow: hidden; }
+.sheet-panel.station-panel {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.station-ticket, .station-field {
+  width: 100%;
+  padding: 18px 12px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #142b2e, #101823 75%);
+  border: 1px solid rgb(168 213 186 / 26%);
+}
+#stationDigits, .station-field {
+  text-align: center;
+  font-weight: 700;
+  font-size: 44px;
+  letter-spacing: .24em;
+  text-indent: .24em;
+  line-height: 1.4;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+.station-field { margin-top: 12px; }
+#stationSheet p:empty { display: none; }
+#walkWindowTag { white-space: normal; overflow-wrap: anywhere; }
+#dqMapPins { position: relative; }
+#mapPinCard-shimokita { max-width: 31%; display: flex; justify-content: center; }
+#mapPinTitle-shimokita { font-size: clamp(9px, 2.85vw, 11px); }
+#miniPlayer img { flex-shrink: 0; }
+#walkCoordTag, #walkBookTag { text-overflow: ellipsis; }
+#dqChatInput { min-width: 0; }
+@media (max-width: 365px) {
+  #view-walk .seg-btn { padding-inline: 3px; }
+  #view-walk .app-card { padding-inline: 12px; }
+  #mapPinCard-shimokita, #mapPinCard-kaga { padding-inline: 5px; }
+}
+@media (min-width: 640px) {
+  .sheet-panel.station-panel { margin: 0 auto; }
+}

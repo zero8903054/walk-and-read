@@ -23,6 +23,7 @@ function buildEmojiRegex() {
 }
 
 function getIconUrl(key) {
+  if (window.WALK_PACK?.icons[key]) return window.WALK_PACK.icons[key];
   return (ICON_DATA.basePath || "assets/icons/") + key + (ICON_DATA.ext || ".png");
 }
 
@@ -55,6 +56,7 @@ function hydrateStaticIcons() {
 }
 
 async function fetchWithRetry(url, mode = "json", retries = 2) {
+  if (window.WALK_PACK) return window.WALK_PACK.data[url];
   let lastErr;
   for (let i = 0; i <= retries; i++) {
     try {

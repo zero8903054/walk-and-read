@@ -247,9 +247,10 @@ function uploadDqPhoto(e) {
 
 function leavePubToNextStop() {
   if (curStopIdx < questStops.length - 1) {
-    curStopIdx++; curStage = "ready"; curStep = 0;
-    switchMainTab("walk");
+    startQuestFrom(curStopIdx + 1);
   } else {
+    stopWalkAudio();
+    forgetWalkStop();
     openVictoryCard();
   }
 }

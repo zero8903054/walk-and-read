@@ -2,18 +2,16 @@
 // js/views-features.js — Spotify 走讀頁、Google Maps 地圖頁、LINE 討論頁與抽屜
 // ============================================================================
 function buildFeatureViewsHtml() {
-  const mapZoom = APP_CONFIG.map?.zoom || 17;
-  const mapLang = APP_CONFIG.map?.lang || "zh-TW";
   const ui = APP_CONFIG.ui || {};
   return `
     <!-- 【Tab 1：數拍走讀 view-walk — Spotify 沉浸播放頁】 -->
     <section id="view-walk" class="space-y-3 hidden">
       <!-- 頂部精簡站點切換列 -->
       <div class="flex items-center gap-1.5">
-        <button id="btnPrevStop" onclick="changeStop(-1)" class="w-9 h-9 rounded-full bg-[#141923] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0">‹</button>
-        <select id="questStopSelect" onchange="jumpStop(this.value)" class="min-w-0 flex-1 bg-[#141923] text-[#e6d8a8] text-xs font-semibold py-2 px-3 border border-white/10 rounded-full focus:outline-none truncate"></select>
+        <button id="btnPrevStop" aria-label="上一站" onclick="changeStop(-1)" class="w-9 h-9 rounded-full bg-[#141923] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0">‹</button>
+        <select id="questStopSelect" aria-label="選擇走讀站點" onchange="jumpStop(this.value)" class="min-w-0 flex-1 bg-[#141923] text-[#e6d8a8] text-xs font-semibold py-2 px-3 border border-white/10 rounded-full focus:outline-none truncate"></select>
         <input id="inlineCurrStopTitleInput" type="text" oninput="updateCurrentStopTitleInline(this.value)" class="hidden min-w-0 flex-1 bg-[#1d2432] text-[#e6d8a8] text-xs font-semibold py-2 px-3 border border-[#a8d5ba] rounded-full focus:outline-none" placeholder="直接輸入本站名稱..." />
-        <button id="btnNextStop" onclick="changeStop(1)" class="w-9 h-9 rounded-full bg-[#141923] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0">›</button>
+        <button id="btnNextStop" aria-label="下一站" onclick="changeStop(1)" class="w-9 h-9 rounded-full bg-[#141923] border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0">›</button>
       </div>
       <div id="inlineAllStopsEditorBox" class="hidden app-card p-3 space-y-1.5 text-xs">
         <div class="text-[#a8d5ba] font-semibold">✏️ 快速修改各站名稱（自動儲存）</div>
@@ -27,11 +25,14 @@ function buildFeatureViewsHtml() {
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-2">
               <span id="walkBookTag" class="text-[11px] font-semibold text-[#a8c8e0] truncate"></span>
-              <span id="statStopIdx" class="font-num text-[11px] text-slate-400 shrink-0">1/8</span>
+              <button id="stationShare" data-no-inline-edit="true" onclick="showStationCode()" class="station-chip shrink-0" title="讓同行者加入本站">
+                <span id="stationCodeLabel"></span><span aria-hidden="true"> ↗</span>
+              </button>
             </div>
             <div id="walkWindowTag" class="text-base font-bold text-white leading-snug truncate mt-0.5">第 1 站</div>
             <div class="flex items-center justify-between text-[11px] text-slate-400 mt-0.5">
-              <span id="walkCoordTag" class="truncate"></span>
+              <span id="statStopIdx" class="font-num shrink-0 mr-1.5">1/8</span>
+              <span id="walkCoordTag" class="truncate flex-1"></span>
               <span id="customAudioStatusBadge" class="text-[#a8d5ba] shrink-0 ml-2">🎙️ 自然人聲</span>
             </div>
           </div>
@@ -58,9 +59,9 @@ function buildFeatureViewsHtml() {
         </div>
 
         <!-- 邊走邊聽時的單行方向備忘 -->
-        <div id="walkCompactDirBar" data-no-inline-edit="true" onclick="runWalkStage('ready')" class="hidden px-3 py-2 rounded-xl bg-[#0e131d] border border-white/10 text-[11px] text-[#a8d5ba] flex items-center justify-between gap-2 cursor-pointer">
+        <div id="walkCompactDirBar" data-no-inline-edit="true" onclick="toggleOrientationDetails()" class="hidden px-3 py-2 rounded-xl bg-[#0e131d] border border-white/10 text-[11px] text-[#a8d5ba] flex items-center justify-between gap-2 cursor-pointer">
           <span class="truncate">🧭 <span id="walkCompactDirText"></span></span>
-          <span class="text-slate-500 shrink-0">看定位</span>
+          <span id="orientationToggle" class="text-slate-300 shrink-0">看定位</span>
         </div>
 
         <!-- 邊走邊聽字幕與朗讀進度 -->
@@ -136,7 +137,7 @@ function buildFeatureViewsHtml() {
 
       <!-- 大面積圓角 Google Maps -->
       <div class="w-full rounded-2xl border border-white/10 bg-[#0b1020] overflow-hidden shadow-lg" style="height: 300px;">
-        <iframe id="googleMapIframe" class="w-full h-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=%E4%B8%8B%E5%8C%97%E6%B2%A2%E9%A7%85%E6%9D%B1%E5%8F%A3&t=m&z=${mapZoom}&output=embed&hl=${mapLang}"></iframe>
+        <iframe id="googleMapIframe" title="本站 Google 地圖" class="w-full h-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
 
       <!-- 目前選中站點精簡浮卡 -->
@@ -222,6 +223,7 @@ function buildFeatureViewsHtml() {
 
 function buildSheetsHtml() {
   return `
+    ${stationSheetHtml()}
     <!-- Bottom Sheet 1: 拉之鏡今昔對照與店家營業資訊 -->
     <div id="walkDetailSheet" data-sheet="true" class="sheet-backdrop hidden" onclick="if(event.target===this) closeBottomSheet('walkDetailSheet')">
       <div class="sheet-panel">

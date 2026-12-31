@@ -125,7 +125,7 @@ function createNewDqStop() {
   const defSteps = wc.defaultSteps || 10;
   const defBpm = wc.defaultBpm || 90;
   questStops.push({
-    id: nIdx,
+    id: "local-" + Date.now(),
     gmapQuery: currentArea === "kaga" ? (APP_CONFIG.map?.defaultQuery || "加賀温泉駅") : "下北沢駅",
     title: `第 ${nIdx + 1} 站：新巡禮站點`,
     bookKey: "both",

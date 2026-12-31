@@ -34,6 +34,7 @@
     "customBannerPrefix": "lw_custom_banner_",
     "kagaSharedChannel": "lw_kaga_shared_channel_v1",
     "realVoicePeers": "lw_real_voice_peers_v1",
+    "lastWalkStop": "lw_last_walk_stop_v1",
     "curatorPassword": "lw_curator_password_v1"
   },
   "auth": {
@@ -110,6 +111,18 @@
       "吟遊詩人 Leo (下北沢)",
       "策展人語音祝福"
     ]
+  },
+  "stationCodes": {
+    "0": ["shimokita"],
+    "1": ["station_back", "hakusandai"],
+    "2": ["station_back", "matsugaoka"],
+    "3": ["station_front", "hakusandai"],
+    "4": ["station_front", "matsugaoka"],
+    "5": ["yamanaka"],
+    "6": ["yamashiro"],
+    "7": ["katayamazu"],
+    "8": ["hashitate"],
+    "9": ["daishoji"]
   },
   "kagaRouteKeys": [
     "station_back",

@@ -22,11 +22,19 @@ function buildPortalViewsHtml() {
         </div>
       </div>
 
+      <div id="resumeRow" class="hidden resume-row" data-no-inline-edit="true">
+        <button class="flex-1 min-w-0 text-left" onclick="resumeSavedStop()">
+          <span id="resumeRoute" class="block text-[11px] text-[#a8d5ba] truncate"></span>
+          <span id="resumeTitle" class="block mt-0.5 text-sm font-semibold truncate"></span>
+        </button>
+        <button onclick="forgetWalkStop()" class="shrink-0 w-10 h-10 text-slate-400" aria-label="清除上次站點">✕</button>
+      </div>
+
       <!-- 日本列島互動地圖 -->
       <div class="app-card p-3 space-y-2">
         <div class="flex items-center justify-between px-0.5">
           <span id="homeJapanMapTag" class="text-xs font-semibold text-slate-300">探索日本走讀地區</span>
-          <span class="text-[11px] text-slate-500">點選地區開始</span>
+          <button id="joinStation" data-no-inline-edit="true" class="station-chip" onclick="openStationJoin()">輸入站號加入 ↗</button>
         </div>
         <div class="relative w-full rounded-xl bg-[#060d1c] border border-white/5 overflow-hidden">
           <div id="homeJapanMapSlot"></div>

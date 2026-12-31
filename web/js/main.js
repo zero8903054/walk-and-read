@@ -4,6 +4,7 @@
 async function initDqApp() {
   await loadAllAppData();
   initConfigDerivedState();
+  indexStationCodes();
   initAudioDefaults();
   mountAllTemplates();
   hydrateStaticIcons();
@@ -34,6 +35,8 @@ async function initDqApp() {
   switchArea(APP_CONFIG.app?.defaultArea || "kaga");
   switchKagaRoute(APP_CONFIG.app?.defaultKagaRoute || "station_back");
   goToHomeScreen();
+  followStationLink();
+  window.addEventListener("hashchange", followStationLink);
 }
 
 window.addEventListener("DOMContentLoaded", () => {

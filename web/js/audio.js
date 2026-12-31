@@ -6,7 +6,6 @@ let availableVoices = [];
 let selectedVoiceURI = "";
 let voiceRate = 0.96;
 let voicePitch = 0.98;
-let activeHtmlAudio = null;
 let activeBgmAudio = null;
 let bgmEnabled = true;
 let mediaRecorder = null;
@@ -62,11 +61,10 @@ function play8BitStepBeat() {}
 function toggle8BitAudio() {
   sound8BitOn = !sound8BitOn;
   setText("soundBtn", sound8BitOn ? "🔊" : "🔇");
-  if (!sound8BitOn) {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    if (activeHtmlAudio) activeHtmlAudio.pause();
-    stopStopBgm();
-  }
+  if (isPlaying) pauseWalk();
+  else cancelPlayback();
+  if (!sound8BitOn) stopStopBgm();
+  if (walkTrack) walkTrack.remaining = null;
 }
 
 // ---------- BGM 雙軌背景音樂控制（預留每站獨立配樂 + 朗讀自動降音） ----------
@@ -98,7 +96,7 @@ function stopStopBgm() {
 function toggleStopBgm() {
   bgmEnabled = !bgmEnabled;
   const s = questStops[curStopIdx];
-  if (bgmEnabled && isPlaying && s?.bgmUrl) startStopBgm(s, true);
+  if (bgmEnabled && isPlaying && curStage === "walking" && s?.bgmUrl) startStopBgm(s, true);
   else if (!bgmEnabled) stopStopBgm();
   updateBgmUiBadge();
 }
@@ -117,6 +115,7 @@ function updateBgmUiBadge() {
 function uploadCustomStopBgm(e) {
   const file = e.target.files?.[0];
   if (!file || !questStops[curStopIdx]) return;
+  stopStopBgm();
   questStops[curStopIdx].bgmUrl = URL.createObjectURL(file);
   updateBgmUiBadge();
   playDqFanfare();
@@ -179,6 +178,7 @@ function testNaturalVoice() {
 }
 
 function openVoiceModal() {
+  pauseWalk();
   initNaturalVoices();
   const s = questStops[curStopIdx];
   if (s) {
@@ -189,7 +189,7 @@ function openVoiceModal() {
   toggleHidden("voiceModal", false);
 }
 
-function closeVoiceModal() { toggleHidden("voiceModal", true); }
+function closeVoiceModal() { if (!isPlaying) cancelPlayback(); toggleHidden("voiceModal", true); }
 
 function updateCustomAudioBadge() {
   const s = questStops[curStopIdx];
@@ -200,10 +200,19 @@ function updateCustomAudioBadge() {
   updateBgmUiBadge();
 }
 
+function replaceNarrationAudio(stop, url) {
+  if (stop === questStops[curStopIdx] && curStage === "walking" && walkTrack) {
+    stopWalkAudio();
+    curStage = "ready";
+    renderWalkView();
+  }
+  stop.customAudioUrl = url;
+}
+
 function uploadCustomStopAudio(e) {
   const file = e.target.files?.[0];
   if (!file) return;
-  questStops[curStopIdx].customAudioUrl = URL.createObjectURL(file);
+  replaceNarrationAudio(questStops[curStopIdx], URL.createObjectURL(file));
   toggleHidden("customAudioClearBox", false);
   updateCustomAudioBadge();
   playDqFanfare();
@@ -211,7 +220,7 @@ function uploadCustomStopAudio(e) {
 }
 
 function clearCustomStopAudio() {
-  questStops[curStopIdx].customAudioUrl = null;
+  replaceNarrationAudio(questStops[curStopIdx], null);
   toggleHidden("customAudioClearBox", true);
   updateCustomAudioBadge();
 }
@@ -220,12 +229,13 @@ async function toggleRecordStopNarration() {
   const btn = $("liveRecStopBtn");
   if (!isRecordingNarration) {
     try {
+      const stop = questStops[curStopIdx];
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       recordedChunks = [];
       mediaRecorder = new MediaRecorder(stream);
       mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) recordedChunks.push(ev.data); };
       mediaRecorder.onstop = () => {
-        questStops[curStopIdx].customAudioUrl = URL.createObjectURL(new Blob(recordedChunks, { type: "audio/webm" }));
+        replaceNarrationAudio(stop, URL.createObjectURL(new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" })));
         stream.getTracks().forEach(t => t.stop());
         toggleHidden("customAudioClearBox", false);
         updateCustomAudioBadge();
@@ -242,50 +252,4 @@ async function toggleRecordStopNarration() {
     if (mediaRecorder?.state !== "inactive") mediaRecorder.stop();
     if (btn) btn.textContent = "🎤 錄製旁白";
   }
-}
-
-function speakAndThen(text, callback, onProgress) {
-  if (activeHtmlAudio) { activeHtmlAudio.pause(); activeHtmlAudio = null; }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-
-  const v = APP_CONFIG.voice || {};
-  const s = questStops[curStopIdx];
-  if (curStage === "walking" && s?.customAudioUrl && sound8BitOn) {
-    activeHtmlAudio = new Audio(s.customAudioUrl);
-    activeHtmlAudio.ontimeupdate = () => {
-      if (activeHtmlAudio?.duration) {
-        const pct = Math.round((activeHtmlAudio.currentTime / activeHtmlAudio.duration) * 100);
-        onProgress?.(pct, `${Math.floor(activeHtmlAudio.currentTime)}s / ${Math.floor(activeHtmlAudio.duration)}s`);
-      }
-    };
-    activeHtmlAudio.onended = () => { onProgress?.(100, "朗讀完成"); callback?.(); };
-    activeHtmlAudio.onerror = () => callback?.();
-    activeHtmlAudio.play();
-    return;
-  }
-
-  if ("speechSynthesis" in window && sound8BitOn) {
-    const sentences = text.replace(/[＊]/g, "").trim().split(/(?<=[。！？\n])/).map(x => x.trim()).filter(Boolean);
-    const total = Math.max(1, sentences.length);
-    let idx = 0;
-    const next = () => {
-      if (!isPlaying && curTab === "walk" && curStage === "walking" && total > 1) return;
-      if (idx >= sentences.length) { onProgress?.(100, "朗讀完成"); callback?.(); return; }
-      onProgress?.(Math.round((idx / total) * 100), `朗讀中 ${idx + 1} / ${total} 句`);
-      const u = new SpeechSynthesisUtterance(sentences[idx]);
-      const matched = availableVoices.find(item => item.voiceURI === selectedVoiceURI);
-      if (matched) { u.voice = matched; u.lang = matched.lang; } else { u.lang = v.defaultLang || "zh-TW"; }
-      u.rate = voiceRate;
-      u.pitch = voicePitch;
-      u.onend = () => { idx++; setTimeout(next, v.sentencePauseMs ?? 220); };
-      u.onerror = () => { idx++; next(); };
-      window.speechSynthesis.speak(u);
-    };
-    next();
-    return;
-  }
-
-  clearTimeout(stepTimer);
-  onProgress?.(50, "靜音字幕播放中");
-  stepTimer = setTimeout(() => { onProgress?.(100, "朗讀完成"); callback?.(); }, v.fallbackDurationMs ?? 3200);
 }

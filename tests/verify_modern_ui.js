@@ -6,7 +6,7 @@ const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
 
-const rootDir = "/Users/zero305/.gemini/antigravity/scratch/小說裡的風景";
+const rootDir = path.resolve(__dirname, "..");
 const webDir = path.join(rootDir, "web");
 const stageArg = process.argv.find(a => a.startsWith("--stage="));
 const targetStage = stageArg ? parseInt(stageArg.split("=")[1], 10) : 99;
@@ -192,7 +192,8 @@ async function runFullSuite() {
 
   const indexHtml = fs.readFileSync(path.join(webDir, "index.html"), "utf8");
   const scriptOrder = [...indexHtml.matchAll(/<script src="(js\/[^"?]+)(?:\?[^"]*)?"><\/script>/g)].map(m => m[1]);
-  assert.strictEqual(scriptOrder.length, 17, `Expected 17 scripts including sheet.js, found ${scriptOrder.length}`);
+  assert.deepStrictEqual([...scriptOrder].sort(), codeFiles.filter(f => f.startsWith("js/")).sort(),
+    "Each JS module must be loaded exactly once in index.html");
 
   const env = createMockDomEnv();
   env.registerFromHtml(indexHtml);

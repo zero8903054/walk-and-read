@@ -10,7 +10,6 @@ let curTab = "walk";
 let curStopIdx = 0;
 let curStage = "ready";
 let isPlaying = false;
-let stepTimer = null;
 let typeTimer = null;
 let curStep = 0;
 let totalStepsWalked = 0;
@@ -110,6 +109,7 @@ function syncStopDropdowns() {
 }
 
 function refreshActiveRouteViews() {
+  mapStopIdx = curStopIdx;
   loadSavedCustomizations();
   syncStopDropdowns();
   renderWalkView();
@@ -169,8 +169,7 @@ function switchKagaRoute(routeKey) {
 function switchKagaStationStart(startKey) {
   stopWalkAudio();
   currentKagaStartKey = startKey;
-  ["startPointBtn-hakusandai", "hubStartBtn-hakusandai"].forEach(id => toggleActive(id, startKey === "hakusandai"));
-  ["startPointBtn-matsugaoka", "hubStartBtn-matsugaoka"].forEach(id => toggleActive(id, startKey === "matsugaoka"));
+  syncStartSelection();
   rebuildKagaStationStops();
 
   if (currentArea === "kaga" && isKagaStationRoute(currentKagaRoute)) {
@@ -181,6 +180,15 @@ function switchKagaStationStart(startKey) {
     refreshActiveRouteViews();
   }
   renderRoutesScreen();
+  if (FEATURE_TABS.includes(curTab) && currentViewId === "view-" + curTab && isKagaStationRoute(currentKagaRoute)) {
+    rememberWalkStop();
+  }
   syncHeaderStartPill();
   playDqTextBlip();
+}
+
+function syncStartSelection() {
+  const startKey = currentKagaStartKey;
+  ["startPointBtn-hakusandai", "hubStartBtn-hakusandai"].forEach(id => toggleActive(id, startKey === "hakusandai"));
+  ["startPointBtn-matsugaoka", "hubStartBtn-matsugaoka"].forEach(id => toggleActive(id, startKey === "matsugaoka"));
 }

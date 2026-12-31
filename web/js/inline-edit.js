@@ -12,7 +12,7 @@ document.addEventListener("click", e => {
 
 function convertMainButtonsToEditableDivs() {
   document.querySelectorAll?.("#mainViewport button:not([data-no-inline-edit='true'])").forEach(btn => {
-    if (btn.closest("#view-studio, #bottomTabBar")) return;
+    if (btn.closest("#view-studio, #bottomTabBar, [data-no-inline-edit='true']")) return;
     const div = document.createElement("div");
     div.setAttribute("role", "button");
     ["id", "class", "style", "title", "onclick"].forEach(a => {
@@ -29,7 +29,7 @@ function updateCurrentStopTitleInline(newTitle) {
   const s = questStops[curStopIdx];
   if (!s) return;
   s.title = newTitle;
-  setText("walkWindowTag", s.title.split("（")[0]);
+  setText("walkWindowTag", shortStopName(s));
   setText("pubStopName", `📍 ${s.title.split("（")[0]}`);
   syncStopDropdowns();
   persistCurrentStops();
@@ -53,7 +53,7 @@ function renderInlineAllStopsEditor() {
       questStops[idx].title = val;
       if (idx === curStopIdx) {
         if ($("inlineCurrStopTitleInput")) $("inlineCurrStopTitleInput").value = val;
-        setText("walkWindowTag", val.split("（")[0]);
+        setText("walkWindowTag", shortStopName(questStops[idx]));
         setText("pubStopName", `📍 ${val.split("（")[0]}`);
       }
       syncStopDropdowns();
@@ -151,6 +151,10 @@ function applyInlineEditState() {
 
 function toggleInlineEditMode() {
   if (!isCuratorUnlocked) { openCuratorAuthModal("inline"); return; }
+  if (!inlineEditEnabled) {
+    stopWalkAudio();
+    curStage = "ready";
+  }
   inlineEditEnabled = !inlineEditEnabled;
   document.body.classList.toggle("inline-edit-mode", inlineEditEnabled);
   if (inlineEditEnabled && currentViewId === "view-studio") goToHubScreen();

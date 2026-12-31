@@ -21,6 +21,8 @@ function toggleQuickKagaStart() {
 function showOnlySection(secId) {
   closeAllBottomSheets();
   currentViewId = secId;
+  if (secId === "view-home") renderResumeCard();
+  syncPlaybackControls();
   VIEW_IDS.forEach(id => toggleHidden(id, id !== secId));
 
   const app = APP_CONFIG.app || {};
@@ -173,8 +175,9 @@ function renderHubScreen() {
 }
 
 function openFeaturePage(featureKey) {
-  stopWalkAudio();
   if (featureKey === "studio") {
+    stopWalkAudio();
+    curStage = "ready";
     if (!isCuratorUnlocked) { openCuratorAuthModal("studio"); return; }
     populateStudioFields(curStopIdx);
     showOnlySection("view-studio");
@@ -186,6 +189,12 @@ function openFeaturePage(featureKey) {
 }
 
 function switchMainTab(tab) {
+  if (tab === "discuss") pauseWalk();
+  if (!isPlaying) cancelPlayback();
+  if (tab === "map" && currentViewId !== "view-map") {
+    mapStopIdx = curStopIdx;
+    if ($("dqMapFilter")) $("dqMapFilter").value = "all";
+  }
   curTab = tab;
   showOnlySection("view-" + tab);
   if (tab === "walk") renderWalkView();
@@ -194,6 +203,9 @@ function switchMainTab(tab) {
 }
 
 function startQuestFrom(idx) {
-  curStopIdx = idx; curStage = "ready"; curStep = 0;
+  if (idx !== curStopIdx || !walkTrack) {
+    jumpStop(idx);
+    curStep = 0;
+  }
   openFeaturePage("walk");
 }
