@@ -1,25 +1,54 @@
-name: Deploy web/ to GitHub Pages
+name: Check WalkRead and deploy GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["**"]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      publish: ${{ steps.changes.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm test
+      - name: Check whether this update changes the site
+        id: changes
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git diff --quiet "$BEFORE" HEAD -- web/; then
+            echo "Checks only. The site is unchanged."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: test
+    if: needs.test.outputs.publish == 'true'
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload web artifact
@@ -29,11 +58,27 @@ jobs:
 
   deploy:
     needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check that the tested site is still current
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tested=$(gh api "repos/$GITHUB_REPOSITORY/contents/web?ref=$GITHUB_SHA" --jq 'map([.name,.sha])|sort')
+          current=$(gh api "repos/$GITHUB_REPOSITORY/contents/web?ref=main" --jq 'map([.name,.sha])|sort')
+          if [ "$current" = "$tested" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; fi
       - name: Deploy to GitHub Pages
+        if: steps.current.outputs.ok == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

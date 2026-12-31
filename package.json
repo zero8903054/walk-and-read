@@ -1,0 +1,13 @@
+{
+  "name": "walk-and-read",
+  "private": true,
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "test": "node scripts/preview.js --check",
+    "test:watch": "node scripts/watch-tests.js",
+    "preview": "node scripts/preview.js"
+  },
+  "devDependencies": {
+    "jsdom": "27.4.0"
+  }
+}
