@@ -1,0 +1,221 @@
+/* Handheld walk reader */
+:root { --book: "Songti TC","Hiragino Mincho ProN","Noto Serif TC","Yu Mincho",serif; }
+body { line-height: 1.55; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+button, select, summary, [role="button"] { touch-action: manipulation; }
+html { scroll-padding-block: 112px 92px; }
+.app-shell { width: 100%; max-width: 430px; }
+#mainViewport { min-width: 0; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+#topBar {
+  padding: max(6px,env(safe-area-inset-top)) 14px 4px;
+  box-shadow: 0 2px 9px var(--shade);
+}
+.reader-toolbar, .reader-tools, .reader-sky, #skyControl, .area-heading, .atlas-head, .reader-head {
+  display: flex; align-items: center;
+}
+.reader-toolbar { min-height: 50px; gap: 6px; }
+.reader-brand { min-width: 0; flex: 1; }
+#headerRegionTitle { font: 700 18px/1.3 var(--book); letter-spacing: .03em; overflow-wrap: anywhere; }
+[data-level="home"] #headerRegionTitle { font-size: 22px; letter-spacing: .08em; }
+#headerRegionSub {
+  color: var(--text-muted); font: 600 9px/1.6 system-ui,sans-serif; letter-spacing: .11em;
+  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+[data-level="feature"] #headerRegionSub { display: none; }
+.reader-tools { flex: none; gap: 2px; }
+.reader-tools button, #btnBackHierarchy {
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  min-height: 46px; width: 44px; border-radius: 12px; font-size: 16px; gap: 3px; color: var(--action);
+}
+.reader-tools button:hover, #btnBackHierarchy:hover, .reader-close:hover { background: var(--wash); }
+.reader-tools button span, .play-label span { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.reader-tools button img { margin: 0; height: 20px; width: 20px; }
+#soundBtn[aria-pressed="false"] { background: var(--wash); color: var(--warning); }
+#btnBackHierarchy { width: 36px; margin-left: -8px; font: 32px/1 system-ui; padding-bottom: 5px; }
+.reader-sky {
+  gap: 6px; color: var(--action); font-size: 13px; font-weight: 600;
+  font-variant-numeric: tabular-nums; padding-top: 3px;
+}
+#skyControl, #headerStartPill {
+  min-height: 40px; border-radius: 12px; gap: 6px; padding: 7px 10px;
+  background: var(--wash); color: var(--action); line-height: 1.4;
+}
+#skyControl { flex: 1; min-width: 0; }
+#skyIcon, #skyControl > span:last-child { flex: none; }
+#skyAction { margin-left: auto; font-size: 12px; white-space: nowrap; }
+#headerStartPill { background: transparent; border: 1px solid var(--border-strong); }
+#skyControl:hover, .area-list .app-card:hover, #routesCardsContainer .app-card:hover { outline: 1px solid var(--action); }
+#miniPlayer { padding-top: 5px; margin-top: 5px; }
+#miniPlayer img { height: 28px; width: 28px; }
+#miniStatus { font-size: 12px; }
+#miniTitle { font-size: 14px; }
+
+#view-home > :not(:last-child) { margin-bottom: 14px; }
+.reader-hero { box-shadow: 0 4px 12px var(--shade); border-radius: 18px; }
+#homeHeroBannerImg { height: clamp(170px,45vw,196px) !important; }
+#homeHeroBadge { font-size: 12px; letter-spacing: .22em; }
+#homeHeroMainHeading { margin: 5px 0 0; font: 700 clamp(19px,5.3vw,23px)/1.45 var(--book); }
+#beginHelp { min-height: 40px; font-size: 13px; line-height: 1.4; font-weight: 600; }
+#beginHelp span { padding-left: 4px; font: 20px/1 system-ui; vertical-align: -1px; }
+#view-home .area-heading { justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+.area-heading h2, #routesPageTitleTag, .reader-head h2 {
+  font: 700 19px/1.4 var(--book); color: var(--text-primary);
+}
+.area-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+.area-list .app-card { padding: 15px 14px; gap: 12px; }
+.area-list .app-card > img, #routesCardsContainer .app-card > img { background: var(--wash); border: none; }
+.area-list .app-card > span, #routesCardsContainer .app-card .text-slate-500 { font: 24px/1 system-ui; color: var(--action); }
+.area-list [id^="homeCardTitle-"], .route-name { font-size: 16px; white-space: normal; line-height: 1.45; }
+.area-list [id^="homeCardBadge-"], [id^="routeCardCount-"] { font-size: 12px; padding: 3px 8px; }
+.area-list [id^="homeCardSub-"], .route-about {
+  white-space: normal; font-size: 13px; line-height: 1.55; margin-top: 4px; color: var(--text-muted);
+}
+.area-list .app-card > div > div:first-child { flex-wrap: wrap; gap: 5px; }
+.atlas-head { padding: 5px 1px 10px; font-weight: 600; font-size: 14px; gap: 12px; }
+.atlas-head::before { content:""; order: 1; flex: 1; height: 1px; background: var(--border-subtle); }
+.atlas-head span:last-child { order: 2; font-size: 11px; color: var(--text-muted); }
+#mapPinCard-kaga, #mapPinCard-shimokita {
+  display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 7px;
+}
+#mapPinTitle-kaga, #mapPinTitle-shimokita { font-size: clamp(11px,3.25vw,13px); }
+#resumeRow { padding-block: 10px; }
+#resumeRoute { font-size: 13px; }
+
+#routesPageSubtitle, #routesKagaStartPrompt, .plan-panel, .plan-preview, #walkPlan { font-size: 14px; }
+#routesKagaStartPrompt { padding: 3px 0; }
+#routesCardsContainer > .app-card { gap: 10px; }
+#routesCardsContainer > .plan-preview { padding-inline: 12px; margin-bottom: 14px; }
+#routesCardsContainer > .app-card:has(+ .plan-preview) { margin-bottom: 0; }
+[data-palette="night"] .route-about { color: var(--route-accent); }
+#planTime { font-size: 14px; padding-inline: 6px; }
+#planMeal { flex: 1; min-width: 0; text-overflow: ellipsis; }
+#planNow, .plan-links a, .plan-links button, .reader-link, .plan-item button, .plan-skip,
+#btnExpandDialog, #btnExpandStageDesc, #btnExpandQuote, #btnSpeakOrientation, [data-sheet-close] { min-height: 40px; }
+.plan-panel summary, .plan-preview summary, .stop-caption summary, .reader-extra summary, #helpSteps summary {
+  line-height: 1.65; font-weight: 600; cursor: pointer; padding-block: 10px; color: var(--action);
+}
+.plan-panel .plan-item button, .plan-preview .plan-item button { font-size: 14px; }
+.plan-preview .plan-item .plan-skip { font-size: 13px; }
+.plan-links { gap: 4px 12px; }
+.plan-links a { display: inline-flex; align-items: center; }
+.plan-links a, .reader-link, .reader-source a, #plannerControls a, #dqMapDetailBox p a {
+  text-decoration: underline; text-underline-offset: .22em;
+}
+#walkPlan { padding-bottom: 0; }
+.stop-caption summary { padding-block: 6px; }
+.plan-note:empty { display: none; }
+.reader-tip, .reader-note { font-size: 14px; line-height: 1.65; color: var(--text-muted); }
+.reader-tip { border-left: 3px solid var(--action); padding-left: 10px; }
+#walkHint { margin-block: 0 8px; font-size: 13px; }
+#view-walk > .app-card > :not(:last-child) { margin-bottom: 10px; }
+#walkWindowTag { font-size: 19px; }
+#walkBookTag, #walkCoordTag { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+#walkBookTag, #walkCoordTag, #customAudioStatusBadge, #statStopIdx, #walkProgressLabel { font-size: 12px; }
+#stationShare { padding-inline: 8px; min-height: 38px; }
+#walkOrientationCard { padding: 10px 12px; }
+#walkOrientationCard .text-xs, #walkCompactDirBar, #guideStageDesc, #guideBooksBody p, #dqMapDetailBox p,
+#pubQuestionText, #walkDetailSheet .text-xs, #mapSpotDirectoryList p, #voiceModal .text-xs { font-size: 14px; }
+#walkOrientationCard .leading-relaxed, #guideStageDesc, #dqDialogText { line-height: 1.8; }
+#dqDialogText { font-size: 16px; }
+#walkCompactDirBar { min-height: 44px; }
+#walkCompactDirBar[aria-expanded=true] .truncate { white-space: normal; }
+#walkStartBtn, #walkArrivedNextBtn { min-height: 50px; font-size: 16px; }
+#btnPrevStop, #btnNextStop { width: 44px; height: 44px; font-size: 24px; }
+#questStopSelect { min-height: 44px; font-size: 14px; }
+.seg-btn { font-size: 14px; min-height: 42px; padding: 10px 5px; }
+.seg-btn.active { font-weight: 700; }
+.play-label { display: grid; justify-items: center; gap: 6px; color: var(--action); }
+#bottomTabBar { gap: 4px; }
+.tab-item span { font-size: 13px; }
+.tab-item.active { border-radius: 12px; color: var(--action); background: var(--wash); }
+.tab-item:not(.active) img { filter: grayscale(.8) opacity(.85); }
+#dqMapPins { padding-block: 3px; }
+#dqMapFilter { min-height: 40px; }
+#dqMapDetailBox .grid > *, #view-guide .pill-primary, #btnLeavePub, #dqMicBtn {
+  min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+#dqMapDetailBox .truncate { white-space: normal; }
+#dqMapDetailBox .pill-primary { color: var(--on-action) !important; }
+#view-map iframe { color-scheme: light; }
+#view-walk > .app-card > .flex:first-child .flex:has(> #statStopIdx) { flex-wrap: wrap; row-gap: 3px; }
+#walkCoordTag { min-width: 65px; }
+#voiceModal label[for="ttsVoiceSelect"] { display: block; }
+#voiceParams input[type="range"] { min-height: 36px; }
+#voiceParams select { min-height: 44px; font-size: 16px; }
+#pubTabTextBtn, #pubTabVoiceBtn { min-width: 0; }
+#view-discuss #recCrystalBtn { padding-block: 10px; }
+#view-walk .seg-btn { white-space: normal; overflow: visible; }
+#view-walk .seg-btn, #view-discuss .seg-btn { line-height: 1.45; }
+#mainViewport .reader-tip { text-wrap: pretty; }
+#dqChatInput { font-size: 16px; }
+#btnSendChat { min-height: 42px; }
+#view-discuss [class~="text-[11px]"], #view-map [class~="text-[11px]"],
+#walkActiveControls [class~="text-[11px]"], #walkNarrationBox [class~="text-[11px]"] { font-size: 13px; }
+#voiceModal .dq-btn, .reader-extra label { min-height: 42px; }
+.reader-extra > * + * { margin-top: 12px; }
+[data-sheet-close], #voiceModal [aria-label="關閉"] { width: 40px; height: 40px; }
+.reader-dialog {
+  margin: auto auto 0; width: min(100%,430px); max-width: 100%; max-height: 86vh; max-height: 86dvh;
+  background: var(--bg-card); color: var(--text-primary); padding: 0; border: none; border-radius: 24px 24px 0 0;
+  overflow: auto; overscroll-behavior: contain; box-shadow: 0 -10px 44px #0003;
+}
+.reader-dialog::backdrop { background: rgb(5 13 22 / .52); backdrop-filter: blur(4px); }
+.reader-head {
+  position: sticky; top: 0; z-index: 1; justify-content: space-between; padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--border-subtle); background: var(--bg-card);
+}
+.reader-close { width: 44px; height: 44px; border-radius: 50%; }
+.reader-content { padding: 16px 20px max(22px,env(safe-area-inset-bottom)); font-size: 15px; }
+.reader-content p { line-height: 1.7; }
+.reader-done { min-height: 48px; display: block; width: 100%; margin-top: 18px; }
+.reader-link, .reader-source a { color: var(--action); }
+#skySummary { font-weight: 600; }
+#skyHours, .reader-source { font-size: 13px; color: var(--text-muted); }
+.reader-source { margin-top: 6px; }
+.palette-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 16px 0; }
+.palette-grid button {
+  display: flex; align-items: center; gap: 9px; border: 1px solid var(--border-strong); border-radius: 14px;
+  min-height: 56px; padding: 8px 10px; text-align: left; font-size: 15px; font-weight: 600;
+}
+.palette-grid button:first-child { grid-column: 1/-1; }
+.palette-grid button[aria-pressed=true] { color: var(--action); background: var(--wash); border: 2px solid var(--action); }
+.palette-grid button[aria-pressed=true]::after { content:"✓"; font-size: 16px; margin-left: auto; }
+.sample {
+  background: var(--wash); color: var(--action); border: 1px solid var(--border-strong);
+  border-radius: 50%; height: 36px; width: 36px; display: grid; place-items: center; flex: none;
+}
+#autoChoice { display: block; font-weight: 400; font-size: 13px; }
+#helpSteps li { display: flex; gap: 12px; padding: 0 0 18px; }
+#helpSteps h3 { font-weight: 700; margin-bottom: 3px; font-size: 16px; }
+#helpSteps p { color: var(--text-secondary); }
+#helpSteps li > span {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  color: var(--action); background: var(--wash); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+#helpSteps details { border-top: 1px solid var(--border-subtle); }
+#helpSteps details p { padding-bottom: 12px; }
+body:has(dialog[open], .sheet-open, #modalRoot > div:not(.hidden)) { overflow: hidden; }
+@media (max-width: 370px) {
+  #topBar { padding-inline: 10px; }
+  .reader-toolbar { gap: 3px; }
+  #headerRegionTitle, .area-heading h2 { font-size: 16px; }
+  [data-level="home"] #headerRegionTitle { font-size: 19px; }
+  #headerRegionSub { font-size: 8px; letter-spacing: .06em; }
+  #skyControl, #headerStartPill { gap: 4px; padding-inline: 6px; font-size: 12px; }
+  .area-list .app-card { gap: 8px; padding: 12px 10px; }
+  .seg-btn { font-size: 13px; padding-inline: 3px; }
+  #walkHeroIcon { width: 38px; height: 38px; padding: 4px; }
+  #walkOrientationCard { padding: 8px; }
+  #walkCoordTag { font-size: 11px; }
+  #mapPinCard-kaga, #mapPinCard-shimokita { padding-inline: 4px; }
+  .reader-content { padding-inline: 14px; }
+  .palette-grid button { padding-inline: 6px; font-size: 14px; gap: 6px; }
+  .plan-links { gap: 0 7px; font-size: 13px; }
+}
+@media (max-height: 550px) {
+  #topBar { position: static; }
+  #headerRegionSub { display: none; }
+}
+@media (min-width: 640px) {
+  .reader-dialog { margin: auto; border-radius: 24px; }
+  .app-shell { border: 1px solid var(--border-strong); }
+}

@@ -38,6 +38,10 @@ function buildFeatureViewsHtml() {
           </div>
         </div>
 
+        <div id="walkAccess" data-no-inline-edit="true" class="hidden"></div>
+        <div id="storyHeading" data-no-inline-edit="true" class="hidden">
+          <span id="storyName"></span><b id="storyChapter"></b>
+        </div>
         <!-- 三階段 Segmented Pills：出發定位 ➔ 邊走邊聽 ➔ 抵達 -->
         <div class="seg-ctrl grid grid-cols-3 gap-1 text-center">
           <button id="cmdStage-ready" data-no-inline-edit="true" onclick="runWalkStage('ready')" class="seg-btn active truncate">1. 出發指引</button>
@@ -45,12 +49,14 @@ function buildFeatureViewsHtml() {
           <button id="cmdStage-arrived" data-no-inline-edit="true" onclick="runWalkStage('arrived')" class="seg-btn truncate">3. 抵達</button>
         </div>
 
+        <p id="walkHint" role="status" class="reader-tip" data-no-inline-edit="true"></p>
         <!-- 出發前定位三指引（看到的地點 / 站的地點 / 走的方向） -->
         <div id="walkOrientationCard" class="rounded-2xl bg-[#0e131d] border border-[#e6d8a8]/25 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-[#e6d8a8]">出發前現場定位</span>
-            <button id="btnSpeakOrientation" data-no-inline-edit="true" onclick="speakOrientationGuide()" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-[#a8d5ba]">🔊 播報指引</button>
+            <span class="text-xs font-bold text-[#e6d8a8]">對照眼前的風景</span>
+            <button id="btnSpeakOrientation" data-no-inline-edit="true" onclick="speakOrientationGuide()" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-[#a8d5ba]">🔊 聽指引</button>
           </div>
+          <div id="walkPlan" class="hidden" data-no-inline-edit="true"></div>
           <div class="space-y-2 text-xs">
             <div class="flex items-start gap-2"><span class="text-[#e6d8a8] font-semibold shrink-0">👀 看到</span><span id="walkSeePoint" class="text-slate-100 leading-relaxed flex-1"></span></div>
             <div class="flex items-start gap-2"><span class="text-[#a8c8e0] font-semibold shrink-0">📍 站位</span><span id="walkStandPoint" class="text-slate-200 leading-relaxed flex-1"></span></div>
@@ -59,7 +65,7 @@ function buildFeatureViewsHtml() {
         </div>
 
         <!-- 邊走邊聽時的單行方向備忘 -->
-        <div id="walkCompactDirBar" data-no-inline-edit="true" onclick="toggleOrientationDetails()" class="hidden px-3 py-2 rounded-xl bg-[#0e131d] border border-white/10 text-[11px] text-[#a8d5ba] flex items-center justify-between gap-2 cursor-pointer">
+        <div id="walkCompactDirBar" role="button" tabindex="0" aria-controls="walkOrientationCard" aria-expanded="false" data-no-inline-edit="true" onclick="toggleOrientationDetails()" class="hidden px-3 py-2 rounded-xl bg-[#0e131d] border border-white/10 text-[11px] text-[#a8d5ba] flex items-center justify-between gap-2 cursor-pointer">
           <span class="truncate">🧭 <span id="walkCompactDirText"></span></span>
           <span id="orientationToggle" class="text-slate-300 shrink-0">看定位</span>
         </div>
@@ -74,6 +80,7 @@ function buildFeatureViewsHtml() {
                 <span id="rightFrontAlert" class="hidden px-2 py-0.5 rounded-full bg-[#e6d8a8] text-[#0b0e14] font-bold text-[10px]">✓ 已抵達</span>
               </div>
             </div>
+            <div id="storySentence" data-no-inline-edit="true"></div>
             <div id="dqDialogText" data-expandable="clamp" data-clamp-class="line-clamp-4" data-toggle-btn="btnExpandDialog" class="text-[13px] leading-relaxed text-slate-100 whitespace-pre-line line-clamp-4"></div>
             <button id="btnExpandDialog" data-no-inline-edit="true" onclick="toggleExpandBlock('dqDialogText','btnExpandDialog')" class="text-[11px] font-semibold text-slate-400 hover:text-[#e6d8a8]">${ui.expandMoreText || "展開閱讀 ▾"}</button>
           </div>
@@ -95,12 +102,12 @@ function buildFeatureViewsHtml() {
           <div class="flex items-center justify-center gap-6">
             <button data-no-inline-edit="true" onclick="openVoiceModal()" class="flex flex-col items-center gap-1 text-[11px] text-slate-400 hover:text-white">
               <span class="w-11 h-11 rounded-full bg-[#1d2432] border border-white/10 flex items-center justify-center text-base">🎙️</span>
-              <span>聲線/BGM</span>
+              <span>旁白設定</span>
             </button>
-            <button id="walkPlayBtn" data-no-inline-edit="true" onclick="toggleWalkPlay()" aria-label="播放或暫停" class="play-hero-btn">▶</button>
+            <div class="play-label"><button id="walkPlayBtn" data-no-inline-edit="true" onclick="toggleWalkPlay()" aria-label="播放或暫停" class="play-hero-btn">▶</button><span id="walkPlayLabel"></span></div>
             <button id="btnForceArrive" data-no-inline-edit="true" onclick="forceArriveNow()" class="flex flex-col items-center gap-1 text-[11px] text-slate-400 hover:text-[#e6d8a8]">
               <span class="w-11 h-11 rounded-full bg-[#1d2432] border border-white/10 flex items-center justify-center text-base">✓</span>
-              <span>已抵達</span>
+              <span id="stageDoneLabel">已抵達</span>
             </button>
           </div>
           <button id="walkArrivedNextBtn" data-no-inline-edit="true" onclick="leavePubToNextStop()" class="hidden w-full pill-primary py-2.5 px-4 text-xs text-center">▶ 前往下一站走讀</button>
@@ -132,6 +139,7 @@ function buildFeatureViewsHtml() {
         </div>
       </div>
 
+      <p class="reader-tip">左右滑動站名，點一下預覽。按「從這站走讀」才會換站。</p>
       <!-- 橫向滑動站點膠囊列 -->
       <div id="dqMapPins" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
 
@@ -145,7 +153,7 @@ function buildFeatureViewsHtml() {
 
       <!-- 完整店家圖鑑改由底部抽屜開啟 -->
       <button data-no-inline-edit="true" onclick="openBottomSheet('mapDirectorySheet')" class="w-full dq-btn py-3 px-4 text-xs text-center text-[#a8c8e0] rounded-2xl flex items-center justify-center gap-1.5">
-        <span>📋 查看全 <span id="mapDirectoryCount" class="font-num font-bold">8</span> 站店家圖鑑與詳細營業資訊</span>
+        <span>📋 查看全部 <span id="mapDirectoryCount" class="font-num font-bold">8</span> 站與營業資訊</span>
       </button>
     </section>
 
@@ -162,6 +170,7 @@ function buildFeatureViewsHtml() {
         </button>
       </div>
 
+      <p class="reader-tip">紀錄只留在這個瀏覽器。進入討論會暫停旁白，回「走讀」可繼續。</p>
       <!-- 精簡思考題卡（金句收合） -->
       <div class="app-card p-3.5 space-y-2">
         <div id="pubStopName" class="text-[11px] font-semibold text-slate-400 truncate"></div>
@@ -174,34 +183,34 @@ function buildFeatureViewsHtml() {
 
       <!-- 雙頁籤 Segmented Control -->
       <div class="seg-ctrl grid grid-cols-2 gap-1">
-        <button id="pubTabVoiceBtn" onclick="switchPubMode('voice')" class="seg-btn active flex items-center justify-center gap-1">
-          <img id="pubIcon-mic" class="hidden" alt="" /><span id="pubTabVoiceLabel">🎙️ 語音與回音</span>
+        <button id="pubTabVoiceBtn" aria-pressed="false" onclick="switchPubMode('voice')" class="seg-btn flex items-center justify-center gap-1">
+          <img id="pubIcon-mic" class="hidden" alt="" /><span id="pubTabVoiceLabel">🎙️ 語音示範</span>
         </button>
-        <button id="pubTabTextBtn" onclick="switchPubMode('text')" class="seg-btn flex items-center justify-center gap-1">
+        <button id="pubTabTextBtn" aria-pressed="true" onclick="switchPubMode('text')" class="seg-btn active flex items-center justify-center gap-1">
           <img id="pubIcon-book" class="hidden" alt="" /><span id="pubTabTextLabel">💬 文字與打卡</span>
         </button>
       </div>
 
-      <div id="pubVoiceBox" class="space-y-3">
+      <div id="pubVoiceBox" class="space-y-3 hidden">
         <div class="app-card p-3.5 space-y-2.5">
           <div id="pubVoiceRoomTag" class="text-xs font-bold text-white">即時語音頻道</div>
           <p id="pubVoiceRoomDesc" class="text-[11px] text-slate-400 leading-relaxed"></p>
           <div id="voicePeersContainer" class="space-y-2 text-xs"></div>
           <div id="dqMicBtn" role="button" onclick="toggleDqMic()" class="w-full pill-primary py-2.5 px-4 text-xs text-center flex items-center justify-center gap-1.5 cursor-pointer">
-            <img id="micCallIcon" class="hidden" alt="" /><span id="dqMicBtnLabel">🎙️ 語音聊天（點擊進入頻道開麥）</span>
+            <img id="micCallIcon" class="hidden" alt="" /><span id="dqMicBtnLabel">加入示範頻道</span>
           </div>
         </div>
         <div class="app-card p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span id="pubCrystalRoomTag" class="text-xs font-bold text-white">時空回音結晶</span>
-            <div id="recCrystalBtn" role="button" onclick="toggleRecordCrystal()" class="px-2.5 py-1 rounded-full bg-[#deb3c8]/15 border border-[#deb3c8]/40 text-[11px] font-semibold text-[#deb3c8] cursor-pointer">● 錄15秒</div>
+            <span id="pubCrystalRoomTag" class="text-xs font-bold text-white">回音示範</span>
+            <div id="recCrystalBtn" role="button" onclick="toggleRecordCrystal()" class="px-2.5 py-1 rounded-full bg-[#deb3c8]/15 border border-[#deb3c8]/40 text-[11px] font-semibold text-[#deb3c8] cursor-pointer">建立範例</div>
           </div>
           <span id="pubCrystalRoomDesc" class="hidden"></span><img id="crystalHeaderIcon" class="hidden" alt="" />
           <div id="crystalVoiceList" class="space-y-2"></div>
         </div>
       </div>
 
-      <div id="pubTextBox" class="space-y-3 hidden">
+      <div id="pubTextBox" class="space-y-3">
         <div class="app-card p-3.5 space-y-3">
           <div id="pubTextRoomTag" class="text-xs font-bold text-white">旅人留言與實景打卡</div>
           <div id="dqTextChatList" class="space-y-2.5 max-h-[240px] overflow-y-auto pr-1"></div>
@@ -210,13 +219,13 @@ function buildFeatureViewsHtml() {
               <span id="btnUploadPhotoLabel">📷</span>
               <input type="file" accept="image/*" class="hidden" onchange="uploadDqPhoto(event)" />
             </label>
-            <input id="dqChatInput" type="text" placeholder="寫下心得與同伴交流..." onkeydown="if(event.key==='Enter') postDqComment()" class="flex-1 bg-[#0e131d] border border-white/10 rounded-full px-3.5 py-2 text-xs text-white focus:border-[#e6d8a8]/60 focus:outline-none" />
+            <input id="dqChatInput" aria-label="散步心得" type="text" placeholder="寫下眼前的風景…" onkeydown="if(event.key==='Enter') postDqComment()" class="flex-1 bg-[#0e131d] border border-white/10 rounded-full px-3.5 py-2 text-xs text-white focus:border-[#e6d8a8]/60 focus:outline-none" />
             <button id="btnSendChat" onclick="postDqComment()" class="pill-primary px-3.5 py-2 text-xs shrink-0">送出</button>
           </div>
         </div>
       </div>
 
-      <button id="btnLeavePub" onclick="leavePubToNextStop()" class="w-full dq-btn py-2.5 px-4 text-xs text-center text-[#a8d5ba] rounded-2xl">前往下一站繼續走讀 →</button>
+      <button id="btnLeavePub" data-no-inline-edit="true" onclick="leavePubToNextStop()" class="w-full dq-btn py-2.5 px-4 text-xs text-center text-[#a8d5ba] rounded-2xl">前往下一站繼續走讀 →</button>
     </section>
   `;
 }
@@ -224,13 +233,14 @@ function buildFeatureViewsHtml() {
 function buildSheetsHtml() {
   return `
     ${stationSheetHtml()}
+    ${readerDialogs()}
     <!-- Bottom Sheet 1: 拉之鏡今昔對照與店家營業資訊 -->
     <div id="walkDetailSheet" data-sheet="true" class="sheet-backdrop hidden" onclick="if(event.target===this) closeBottomSheet('walkDetailSheet')">
       <div class="sheet-panel">
         <div class="sheet-handle"></div>
         <div class="px-4 py-2 flex items-center justify-between border-b border-white/10">
           <span class="text-sm font-bold text-white">🪞 今昔風景與營業資訊</span>
-          <button data-sheet-close="true" data-no-inline-edit="true" onclick="closeBottomSheet('walkDetailSheet')" class="w-7 h-7 rounded-full bg-white/10 text-xs text-slate-300">✕</button>
+          <button data-sheet-close="true" data-no-inline-edit="true" onclick="closeBottomSheet('walkDetailSheet')" aria-label="關閉" class="w-7 h-7 rounded-full bg-white/10 text-xs text-slate-300">✕</button>
         </div>
         <div class="p-4 space-y-3.5 overflow-y-auto">
           <div class="seg-ctrl grid grid-cols-2 gap-1">
@@ -259,7 +269,7 @@ function buildSheetsHtml() {
         <div class="sheet-handle"></div>
         <div class="px-4 py-2 flex items-center justify-between border-b border-white/10">
           <span id="mapSpotDirectoryTag" class="text-sm font-bold text-white">📋 本路線站點與店家圖鑑</span>
-          <button data-sheet-close="true" data-no-inline-edit="true" onclick="closeBottomSheet('mapDirectorySheet')" class="w-7 h-7 rounded-full bg-white/10 text-xs text-slate-300">✕</button>
+          <button data-sheet-close="true" data-no-inline-edit="true" onclick="closeBottomSheet('mapDirectorySheet')" aria-label="關閉" class="w-7 h-7 rounded-full bg-white/10 text-xs text-slate-300">✕</button>
         </div>
         <div id="mapSpotDirectoryList" class="p-4 space-y-2.5 text-xs overflow-y-auto"></div>
       </div>

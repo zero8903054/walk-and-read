@@ -77,13 +77,15 @@ async function loadAllAppData() {
     fetchWithRetry("data/icons.json", "json"),
     fetchWithRetry("data/shimokitazawa.json", "json")
   ]);
-  const [kagaStation, kagaOnsen, mapSvg] = await Promise.all([
+  const [kagaStation, kagaOnsen, mapSvg, stories] = await Promise.all([
     fetchWithRetry("data/kaga-station.json", "json"),
     fetchWithRetry("data/kaga-onsen.json", "json"),
-    fetchWithRetry("assets/japan-map.svg", "text")
+    fetchWithRetry("assets/japan-map.svg", "text"),
+    fetchWithRetry("data/kaga-stories.json", "json")
   ]);
 
   APP_CONFIG = cfg;
+  kagaStories = stories;
   ICON_DATA = icons;
   JAPAN_MAP_SVG = mapSvg;
   buildEmojiRegex();

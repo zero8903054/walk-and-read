@@ -72,6 +72,7 @@ function saveStudioChanges() {
   const wc = APP_CONFIG.walk || {};
   s.title = $("stTitle").value;
   s.bookName = $("stBookName").value || "走讀站點";
+  if (s.gmapQuery !== $("stGmapQuery").value) delete s.gmapLatLng;
   s.gmapQuery = $("stGmapQuery").value;
   s.coord = s.gmapQuery;
   s.seePoint = $("stSeePoint")?.value || "";

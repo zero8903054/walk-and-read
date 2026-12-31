@@ -7,13 +7,14 @@ function buildPortalViewsHtml() {
   return `
     <!-- 【第 1 層：首頁 view-home — 極簡探索】 -->
     <section id="view-home" class="space-y-4">
-      <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#141923] shadow-lg">
+      <div class="reader-hero relative rounded-2xl overflow-hidden border border-white/10 bg-[#141923] shadow-lg">
         <img id="homeHeroBannerImg" src="${banner}" alt="首頁走讀主視覺" class="w-full object-cover" style="height: 152px;" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/35 to-transparent"></div>
         <div class="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
           <div>
-            <div id="homeHeroBadge" class="text-[10px] font-semibold text-[#e6d8a8] tracking-widest uppercase">LITERARY SOUND WALK</div>
+            <div id="homeHeroBadge" class="text-[10px] font-semibold text-[#e6d8a8] tracking-widest uppercase">日本聲音走讀</div>
             <div id="homeHeroMainHeading" class="text-base font-bold text-white leading-snug">戴上耳機，走進故事現場</div>
+            <button id="beginHelp" data-no-inline-edit="true" onclick="showReader('helpDialog')">第一次走讀？看操作說明 <span>›</span></button>
           </div>
           <label id="homeBannerUploadLabel" data-no-inline-edit="true" class="hidden px-2.5 py-1 rounded-full bg-black/70 border border-[#a8d5ba]/50 text-[11px] text-[#a8d5ba] cursor-pointer shrink-0">
             🖼️ 換首圖
@@ -30,49 +31,50 @@ function buildPortalViewsHtml() {
         <button onclick="forgetWalkStop()" class="shrink-0 w-10 h-10 text-slate-400" aria-label="清除上次站點">✕</button>
       </div>
 
-      <!-- 日本列島互動地圖 -->
-      <div class="app-card p-3 space-y-2">
-        <div class="flex items-center justify-between px-0.5">
-          <span id="homeJapanMapTag" class="text-xs font-semibold text-slate-300">探索日本走讀地區</span>
-          <button id="joinStation" data-no-inline-edit="true" class="station-chip" onclick="openStationJoin()">輸入站號加入 ↗</button>
-        </div>
-        <div class="relative w-full rounded-xl bg-[#060d1c] border border-white/5 overflow-hidden">
-          <div id="homeJapanMapSlot"></div>
-          <div id="mapPinCard-kaga" onclick="enterAreaRoutes('kaga')" style="left: 32%; top: 41%; transform: translate(-100%, -50%);" class="absolute rounded-full bg-[#0b0e14]/95 border border-[#e6d8a8]/80 px-2.5 py-1 cursor-pointer shadow-lg whitespace-nowrap">
-            <span id="mapPinTitle-kaga" class="text-[11px] font-bold text-[#e6d8a8]">♨️ 石川加賀</span>
-          </div>
-          <div id="mapPinCard-shimokita" onclick="enterAreaRoutes('shimokita')" style="left: 69%; top: 75%; transform: translate(0, -50%);" class="absolute rounded-full bg-[#0b0e14]/95 border border-[#a8d5ba]/80 px-2.5 py-1 cursor-pointer shadow-lg whitespace-nowrap">
-            <span id="mapPinTitle-shimokita" class="text-[11px] font-bold text-[#a8d5ba]">📍 東京下北澤</span>
-          </div>
-        </div>
+      <div class="area-heading">
+        <h2>想去哪裡散步？</h2>
+        <button id="joinStation" data-no-inline-edit="true" class="station-chip" onclick="openStationJoin()">輸入站號加入 ›</button>
       </div>
-
       <!-- 2 張精簡地區列表卡 -->
-      <div class="space-y-2.5">
-        <div onclick="enterAreaRoutes('kaga')" class="app-card p-3.5 hover:bg-[#1a2130] transition cursor-pointer flex items-center gap-3.5">
+      <div class="area-list">
+        <div role="button" tabindex="0" onclick="enterAreaRoutes('kaga')" class="app-card p-3.5 hover:bg-[#1a2130] transition cursor-pointer flex items-center gap-3.5">
           <img id="homeCardIcon-kaga" class="always-color w-12 h-12 rounded-xl bg-[#0e1420] border border-white/10 p-1.5 shrink-0" alt="石川加賀" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <div id="homeCardTitle-kaga" class="text-sm font-bold text-white truncate">石川・加賀溫泉鄉</div>
-              <span id="homeCardBadge-kaga" class="px-2 py-0.5 rounded-full bg-[#e6d8a8]/15 text-[#e6d8a8] font-semibold text-[10px] shrink-0">7 路線</span>
+              <span id="homeCardBadge-kaga" class="px-2 py-0.5 rounded-full bg-[#e6d8a8]/15 text-[#e6d8a8] font-semibold text-[10px] shrink-0">7 條路線</span>
             </div>
-            <div id="homeCardSub-kaga" class="text-xs text-slate-400 truncate mt-0.5">雙民宿出發・前後站與五大溫泉地</div>
+            <div id="homeCardSub-kaga" class="text-xs text-slate-400 truncate mt-0.5">跟著東京裏物語，走一條路聽一個故事</div>
           </div>
           <span class="text-slate-500 text-lg leading-none">›</span>
         </div>
 
-        <div onclick="enterAreaRoutes('shimokita')" class="app-card p-3.5 hover:bg-[#1a2130] transition cursor-pointer flex items-center gap-3.5">
+        <div role="button" tabindex="0" onclick="enterAreaRoutes('shimokita')" class="app-card p-3.5 hover:bg-[#1a2130] transition cursor-pointer flex items-center gap-3.5">
           <img id="homeCardIcon-shimokita" class="always-color w-12 h-12 rounded-xl bg-[#161124] border border-white/10 p-1.5 shrink-0" alt="東京下北澤" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <div id="homeCardTitle-shimokita" class="text-sm font-bold text-white truncate">東京・下北澤</div>
               <span id="homeCardBadge-shimokita" class="px-2 py-0.5 rounded-full bg-[#a8d5ba]/15 text-[#a8d5ba] font-semibold text-[10px] shrink-0">5 站</span>
             </div>
-            <div id="homeCardSub-shimokita" class="text-xs text-slate-400 truncate mt-0.5">搖滾推理 × 平交道的幽靈巡禮</div>
+            <div id="homeCardSub-shimokita" class="text-xs text-slate-400 truncate mt-0.5">跟著兩本推理小說，尋找消失的平交道</div>
           </div>
           <span class="text-slate-500 text-lg leading-none">›</span>
         </div>
       </div>
+      <!-- 日本列島互動地圖 -->
+      <div class="atlas">
+        <div class="atlas-head"><span id="homeJapanMapTag">從地圖選地區</span><span aria-hidden="true">J A P A N</span></div>
+        <div class="relative w-full rounded-xl bg-[#060d1c] border border-white/5 overflow-hidden">
+          <div id="homeJapanMapSlot"></div>
+          <div role="button" tabindex="0" id="mapPinCard-kaga" onclick="enterAreaRoutes('kaga')" style="left: 32%; top: 41%; transform: translate(-100%, -50%);" class="absolute rounded-full bg-[#0b0e14]/95 border border-[#e6d8a8]/80 px-2.5 py-1 cursor-pointer shadow-lg whitespace-nowrap">
+            <span id="mapPinTitle-kaga" class="text-[11px] font-bold text-[#e6d8a8]">♨️ 石川加賀</span>
+          </div>
+          <div role="button" tabindex="0" id="mapPinCard-shimokita" onclick="enterAreaRoutes('shimokita')" style="left: 69%; top: 75%; transform: translate(0, -50%);" class="absolute rounded-full bg-[#0b0e14]/95 border border-[#a8d5ba]/80 px-2.5 py-1 cursor-pointer shadow-lg whitespace-nowrap">
+            <span id="mapPinTitle-shimokita" class="text-[11px] font-bold text-[#a8d5ba]">📍 東京下北澤</span>
+          </div>
+        </div>
+      </div>
+
     </section>
 
     <!-- 【第 2 層：路徑選擇頁 view-routes — 精簡清單】 -->
@@ -83,19 +85,21 @@ function buildPortalViewsHtml() {
           <p id="routesPageSubtitle" class="text-xs text-slate-400 mt-0.5">點選任一條路線直接開始耳機走讀</p>
         </div>
         <div id="routesKagaStartBox" class="space-y-1.5">
-          <div id="routesKagaStartPrompt" class="text-[11px] font-semibold text-[#e6d8a8] px-0.5">🏠 選擇民宿出發起點（前後站適用）</div>
+          <div id="routesKagaStartPrompt" class="text-[11px] font-semibold text-[#e6d8a8] px-0.5">從哪間民宿出發？</div>
           <div class="seg-ctrl grid grid-cols-2 gap-1">
-            <div id="startPointBtn-hakusandai" role="button" onclick="switchKagaStationStart('hakusandai')" class="seg-btn active text-center truncate">A. 白山台民宿</div>
-            <div id="startPointBtn-matsugaoka" role="button" onclick="switchKagaStationStart('matsugaoka')" class="seg-btn text-center truncate">B. 松が丘民宿</div>
+            <div id="startPointBtn-hakusandai" aria-pressed="true" role="button" onclick="switchKagaStationStart('hakusandai')" class="seg-btn active text-center truncate">白山台民宿</div>
+            <div id="startPointBtn-matsugaoka" aria-pressed="false" role="button" onclick="switchKagaStationStart('matsugaoka')" class="seg-btn text-center truncate">松が丘民宿</div>
           </div>
         </div>
       </div>
+      <div id="plannerControls" class="hidden app-card plan-panel" data-no-inline-edit="true"></div>
       <div id="routesCardsContainer" class="space-y-2.5"></div>
+      <div id="sideTrips" class="hidden"></div>
     </section>
 
     <!-- 【第 3 層 — Tab 3：走讀手冊 view-guide（精簡導覽＋摺疊）】 -->
     <section id="view-guide" class="space-y-3.5 hidden">
-      <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#141923]">
+      <div class="reader-hero relative rounded-2xl overflow-hidden border border-white/10 bg-[#141923]">
         <img id="guideBannerImg" src="${banner}" alt="舞台街景主視覺" class="w-full object-cover" style="height: 150px;" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#0b0e14] via-[#0b0e14]/25 to-transparent"></div>
         <div class="absolute bottom-3 left-3.5 right-3.5">
@@ -103,6 +107,9 @@ function buildPortalViewsHtml() {
         </div>
       </div>
 
+      <div id="guideAccess" data-no-inline-edit="true"></div>
+      <p class="reader-tip" id="guideTip">點下方標題展開導讀，播放時也可以閱讀。</p>
+      <div id="guidePlan" class="hidden app-card plan-panel" data-no-inline-edit="true"></div>
       <div class="app-card p-4 space-y-2">
         <p id="guideStageDesc" data-expandable="clamp" data-clamp-class="line-clamp-3" data-toggle-btn="btnExpandStageDesc" class="text-xs leading-relaxed text-slate-200 line-clamp-3"></p>
         <button id="btnExpandStageDesc" data-no-inline-edit="true" onclick="toggleExpandBlock('guideStageDesc','btnExpandStageDesc')" class="text-xs font-semibold text-[#e6d8a8]">${ui.expandMoreText || "展開閱讀 ▾"}</button>

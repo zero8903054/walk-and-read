@@ -1,0 +1,130 @@
+/* One set of reader tokens for the live page and the small colour samples. */
+[data-palette] {
+  color-scheme: light;
+  --bg-card: #fff;
+  --text-primary: #192e32;
+  --text-secondary: #324749;
+  --text-muted: #475e60;
+  --accent-mint: #175e51;
+  --accent-sky: #28597b;
+  --accent-rose: #903b5d;
+  --warning: #8c411d;
+  --on-action: #fff;
+  --border-subtle: rgb(31 58 64 / .16);
+  --border-strong: rgb(31 58 64 / .34);
+  --shade: rgb(32 48 61 / .06);
+  --accent-gold: var(--action);
+  --bg-elevated: var(--wash);
+  --bg-hover: var(--wash);
+  --atlas-grid: color-mix(in srgb, var(--action) 18%, var(--wash));
+  --atlas-land: color-mix(in srgb, var(--action) 25%, var(--bg-card));
+  --atlas-sea: var(--wash);
+}
+[data-palette="day"], [data-palette="auto"] {
+  --bg-canvas: #f6f3e9; --bg-card: #fffefa; --wash: #e7efe8;
+  --action: #155947; --accent-gold: #874811;
+}
+[data-palette="sun"] {
+  --bg-canvas: #fffdf3; --bg-card: #fff; --wash: #fff0bd;
+  --action: #162f36; --accent-gold: #603500; --accent-mint: #004939;
+  --text-primary: #091918; --text-secondary: #142c2e; --text-muted: #2f3e3d;
+  --border-subtle: #788783; --border-strong: #394c47;
+}
+[data-palette="cloud"] {
+  --bg-canvas: #e7eeec; --bg-card: #fcfefd; --wash: #dee9e7;
+  --action: #355657; --accent-gold: #67472c;
+}
+[data-palette="rain"] {
+  --bg-canvas: #deeaf5; --bg-card: #f9fcff; --wash: #e3edf9;
+  --action: #1f507c; --accent-gold: #244e74; --accent-mint: #005e69;
+  --text-primary: #142b45; --text-secondary: #263e57; --text-muted: #415972;
+}
+[data-palette="snow"] {
+  --bg-canvas: #ebeaf6; --bg-card: #fff; --wash: #eeedfa;
+  --action: #514280; --accent-mint: #334f7a;
+  --text-primary: #231e3b; --text-secondary: #3e3859; --text-muted: #595472;
+}
+[data-palette="dusk"] {
+  --bg-canvas: #f6e4d6; --bg-card: #fffbf6; --wash: #f9e8d9;
+  --action: #863925; --accent-gold: #813e21; --accent-mint: #67452b;
+  --text-primary: #3c211f; --text-secondary: #513a34; --text-muted: #705347;
+}
+[data-palette="night"] {
+  color-scheme: dark;
+  --bg-canvas: #0f1825; --bg-card: #182536; --wash: #223247;
+  --action: #f1d49d; --on-action: #1b2026; --accent-gold: #f1d49d;
+  --text-primary: #f5f3ed; --text-secondary: #d5dfed; --text-muted: #afc0d7;
+  --accent-mint: #a7ddc6; --accent-sky: #b8d8fa; --accent-rose: #f8bbcd; --warning: #ffc097;
+  --border-subtle: rgb(195 216 240 / .18); --border-strong: rgb(195 216 240 / .42);
+  --shade: rgb(0 0 0 / .18);
+  --atlas-land: #284364; --atlas-sea: #121f32;
+}
+:root[data-light="night"][data-sky="rain"] {
+  --action: #a8ddff; --bg-canvas: #091828; --bg-card: #112b42; --wash: #1a3a54;
+}
+:root[data-light="night"][data-sky="snow"] {
+  --action: #d6d0ff; --bg-canvas: #171829; --bg-card: #24273f; --wash: #302f50;
+}
+:root[data-light="night"][data-sky="cloud"] { --action: #b9d8cf; --wash: #25363d; }
+:root[data-light="dusk"][data-sky="rain"] { --action: #544277; --bg-canvas: #e9e0ed; --wash: #ede3ed; }
+:root[data-light="dusk"][data-sky="snow"] { --action: #713c5d; --bg-canvas: #f4e3e9; --wash: #f4e7ee; }
+
+/* Tailwind utilities in original templates and stored guide fragments use literal colors. */
+body { background: var(--bg-canvas); color: var(--text-primary); }
+.app-shell { background: var(--bg-canvas); box-shadow: 0 18px 46px var(--shade); }
+.glass-bar, .bottom-tab-bar, .sheet-panel, .dq-window-gold { background: var(--bg-card); }
+.sheet-handle { background: var(--border-strong); }
+.app-card, .dq-window, .dq-window-gold { box-shadow: 0 3px 12px var(--shade); border-color: var(--border-subtle); }
+.text-white, .text-slate-100, .text-gray-100, .text-gray-200 { color: var(--text-primary); }
+.text-slate-200, .text-slate-300, .text-gray-300 { color: var(--text-secondary); }
+.text-slate-400, .text-slate-500, .text-gray-400, .text-gray-500 { color: var(--text-muted); }
+[class~="text-[#e6d8a8]"] { color: var(--accent-gold); }
+[class~="text-[#a8d5ba]"] { color: var(--accent-mint); }
+[class~="text-[#a8c8e0]"] { color: var(--accent-sky); }
+[class~="text-[#deb3c8]"] { color: var(--accent-rose); }
+[class*="border-white/"] { border-color: var(--border-subtle); }
+[class*="border-[#e6d8a8]"], [class*="border-[#a8d5ba]"], [class*="border-[#deb3c8]"] { border-color: var(--border-strong); }
+[class~="bg-white/5"], [class~="bg-white/10"], [class~="bg-[#141923]"], [class~="bg-[#0e131d]"],
+[class~="bg-[#0e1420]"], [class~="bg-[#1d2432]"], [class~="bg-[#0b0e14]"],
+[class~="bg-[#102418]"], [class~="bg-[#142030]"], [class~="bg-[#161124]"],
+[class~="bg-[#181022]"], [class~="bg-[#0b1020]"], [class~="bg-[#e6d8a8]/15"], [class~="bg-[#a8d5ba]/15"], [class~="bg-[#deb3c8]/15"], .seg-ctrl {
+  background-color: var(--wash);
+}
+[class~="bg-[#e6d8a8]"], [class~="bg-[#a8d5ba]"], .pill-primary, .play-hero-btn,
+.dq-btn.active, .seg-btn.active, .plan-fields button[aria-pressed=true] {
+  background: var(--action); color: var(--on-action) !important; box-shadow: none;
+}
+.dq-btn:hover { background: var(--wash); color: var(--action); }
+.map-chip.active { background: var(--bg-card); color: var(--action); border: 2px solid var(--action); }
+#walkProgressFill { background: linear-gradient(90deg,var(--accent-mint),var(--action)); }
+input, select, textarea { accent-color: var(--action); }
+input::placeholder { color: var(--text-muted); opacity: 1; }
+#ttsVoiceSelect, #questStopSelect, #dqMapFilter, .plan-panel input,
+.plan-panel select, .plan-fields button, #dqChatInput {
+  color-scheme: inherit; background: var(--bg-card); color: var(--text-primary); border-color: var(--border-strong);
+}
+body.inline-edit-mode [data-editable="true"]:focus { background: var(--wash); color: var(--text-primary); }
+#mainViewport .reader-hero .absolute.inset-0 {
+  background: linear-gradient(0deg, rgb(8 16 27 / .95), rgb(8 16 27 / .73) 41%, transparent 95%);
+}
+#homeHeroBadge, #guideStageTag { color: #ffe6ad; }
+#homeHeroMainHeading, #beginHelp { color: #fff; }
+#homeBannerUploadLabel { background: #16252b; color: white; }
+#homeJapanMapSlot rect, .atlas .relative { fill: var(--atlas-sea); background: var(--atlas-sea); }
+#homeJapanMapSlot [stroke="#142544"], #homeJapanMapSlot [stroke="#284b7e"] { stroke: var(--atlas-grid); }
+#homeJapanMapSlot [fill="#0e1e38"], #homeJapanMapSlot [fill="#10203b"],
+#homeJapanMapSlot [fill="#182c4c"], #homeJapanMapSlot [fill="#1e365c"] { fill: var(--atlas-land); }
+#homeJapanMapSlot [fill="#a8c8e0"] { fill: var(--text-primary); opacity: .9; }
+#homeJapanMapSlot [stroke="#a8c8e0"], #homeJapanMapSlot path[stroke="#ffffff"] { stroke: var(--text-muted); }
+#homeJapanMapSlot [fill="#e6d8a8"] { fill: var(--accent-gold); }
+#homeJapanMapSlot [stroke="#e6d8a8"] { stroke: var(--accent-gold); }
+#homeJapanMapSlot [fill="#a8d5ba"] { fill: var(--accent-mint); }
+#homeJapanMapSlot [stroke="#a8d5ba"] { stroke: var(--accent-mint); }
+#mapPinCard-kaga, #mapPinCard-shimokita { background: var(--bg-card); box-shadow: 0 2px 8px var(--shade); }
+#mapPinCard-kaga { border-color: var(--accent-gold); }
+#mapPinCard-shimokita { border-color: var(--accent-mint); }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+.reader-hero :focus-visible { outline-color: white; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

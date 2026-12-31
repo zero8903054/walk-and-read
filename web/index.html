@@ -3,32 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="themeColor" name="theme-color" content="#141923" />
   <title>小說裡的風景：日本聲音走讀（石川・加賀溫泉 × 東京・下北澤）</title>
-  <link rel="stylesheet" href="css/utilities.css?v=20261231a" />
-  <link rel="stylesheet" href="css/continuity.css?v=20261231a" />
-  <link rel="stylesheet" href="css/style.css?v=20261231a" />
+  <link rel="stylesheet" href="css/utilities.css?v=20261231e" />
+  <link rel="stylesheet" href="css/continuity.css?v=20261231e" />
+  <link rel="stylesheet" href="css/style.css?v=20261231e" />
+  <link rel="stylesheet" href="css/palette.css?v=20261231e" />
+  <link rel="stylesheet" href="css/reader.css?v=20261231e" />
+  <link rel="stylesheet" href="css/kaga-stories.css?v=20261231e" />
+  <link rel="stylesheet" href="css/transport.css?v=20261231e" />
 </head>
 <body class="min-h-screen antialiased sm:py-4 px-0 sm:px-3 m-0 flex flex-col items-center justify-start">
 
   <div class="w-full max-w-[430px] min-h-screen sm:min-h-[820px] app-shell sm:rounded-[28px] overflow-x-clip flex flex-col relative">
 
-    <!-- 頂部毛玻璃導覽列（極簡單行） -->
-    <header class="glass-bar sm:rounded-t-[28px] px-3.5 py-2.5 border-b sticky top-0 z-20 shrink-0">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0 flex-1">
-          <div id="btnBackHierarchy" role="button" data-no-inline-edit="true" onclick="handleHierarchyBack()" class="hidden shrink-0 w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-sm text-[#e6d8a8] cursor-pointer" title="返回上一層">‹</div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <div id="headerRegionTitle" class="text-[15px] font-bold text-white truncate">小說裡的風景</div>
-              <div id="headerStartPill" role="button" data-no-inline-edit="true" onclick="toggleQuickKagaStart()" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-[#e6d8a8]/15 border border-[#e6d8a8]/40 text-[10px] font-semibold text-[#e6d8a8] cursor-pointer">🏠 白山台 ▾</div>
-            </div>
-            <div id="headerRegionSub" class="text-[10px] font-medium text-slate-400 tracking-wider truncate">JAPAN LITERARY SOUND WALK</div>
-          </div>
+    <header id="topBar" class="glass-bar sm:rounded-t-[28px] border-b sticky top-0 z-20 shrink-0">
+      <div class="reader-toolbar">
+        <button id="btnBackHierarchy" data-no-inline-edit="true" onclick="handleHierarchyBack()" class="hidden" aria-label="返回上一層">‹</button>
+        <div class="reader-brand">
+          <div id="headerRegionTitle">小說裡的風景</div>
+          <div id="headerRegionSub">JAPAN LITERARY SOUND WALK</div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div id="topVoiceBtn" role="button" data-no-inline-edit="true" onclick="openVoiceModal()" title="人聲與旁白設定" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs text-[#a8d5ba] cursor-pointer">🎙️</div>
-          <button onclick="toggle8BitAudio()" id="soundBtn" data-no-inline-edit="true" title="音效與語音開關" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-xs text-white cursor-pointer">🔊</button>
+        <div class="reader-tools" data-no-inline-edit="true">
+          <button id="topVoiceBtn" data-no-inline-edit="true" onclick="openVoiceModal()" title="調整旁白與語速">🎙️<span>旁白</span></button>
+          <button id="soundBtn" data-no-inline-edit="true" onclick="toggle8BitAudio()" title="切換聲音">🔊<span>有聲</span></button>
+          <button id="readerHelp" onclick="showReader('helpDialog')" aria-haspopup="dialog">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5.9-1.5 2.2M12 17v.15"/>
+            </svg><span>說明</span>
+          </button>
         </div>
+      </div>
+      <div class="reader-sky" data-no-inline-edit="true">
+        <button id="skyControl" onclick="showReader('paletteDialog')" aria-haspopup="dialog">
+          <span id="skyIcon"></span><span id="skyLabel"></span><span id="skyAction">自動配色</span><span aria-hidden="true">⌄</span>
+        </button>
+        <button id="headerStartPill" data-no-inline-edit="true" class="hidden" onclick="showReader('originDialog')" aria-haspopup="dialog">白山台 ▾</button>
       </div>
 
       <!-- 策展人點字編輯模式提示列 -->
@@ -86,7 +96,7 @@
     </main>
 
     <!-- 固定底部 4 格毛玻璃 Tab Bar（進入路線後自動顯示） -->
-    <nav id="bottomTabBar" data-no-inline-edit="true" class="hidden bottom-tab-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 grid grid-cols-4 pt-2 px-2">
+    <nav aria-label="走讀功能" id="bottomTabBar" data-no-inline-edit="true" class="hidden bottom-tab-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 grid grid-cols-4 pt-2 px-2">
       <div id="tabBtn-walk" role="button" onclick="openFeaturePage('walk')" class="tab-item active flex flex-col items-center gap-0.5 py-1">
         <img id="navIcon-walk" class="w-6 h-6" alt="" />
         <span id="navLabel-walk" class="text-[11px] font-semibold">走讀</span>
@@ -111,24 +121,30 @@
   </div>
 
   <!-- 模組化腳本（嚴格單一職責 ≤ 300 行） -->
-  <script src="js/dom.js?v=20261231a"></script>
-  <script src="js/sheet.js?v=20261231a"></script>
-  <script src="js/data-loader.js?v=20261231a"></script>
-  <script src="js/views-portal.js?v=20261231a"></script>
-  <script src="js/views-features.js?v=20261231a"></script>
-  <script src="js/views-studio.js?v=20261231a"></script>
-  <script src="js/storage.js?v=20261231a"></script>
-  <script src="js/state.js?v=20261231a"></script>
-  <script src="js/audio.js?v=20261231a"></script>
-  <script src="js/narration.js?v=20261231a"></script>
-  <script src="js/stations.js?v=20261231a"></script>
-  <script src="js/navigation.js?v=20261231a"></script>
-  <script src="js/walk.js?v=20261231a"></script>
-  <script src="js/map.js?v=20261231a"></script>
-  <script src="js/discuss.js?v=20261231a"></script>
-  <script src="js/auth.js?v=20261231a"></script>
-  <script src="js/inline-edit.js?v=20261231a"></script>
-  <script src="js/studio.js?v=20261231a"></script>
-  <script src="js/main.js?v=20261231a"></script>
+  <script src="js/dom.js?v=20261231e"></script>
+  <script src="js/sheet.js?v=20261231e"></script>
+  <script src="js/data-loader.js?v=20261231e"></script>
+  <script src="js/views-portal.js?v=20261231e"></script>
+  <script src="js/views-features.js?v=20261231e"></script>
+  <script src="js/views-studio.js?v=20261231e"></script>
+  <script src="js/storage.js?v=20261231e"></script>
+  <script src="js/planner.js?v=20261231f"></script>
+  <script src="js/plan-view.js?v=20261231f"></script>
+  <script src="js/transport.js?v=20261231e"></script>
+  <script src="js/kaga-stories.js?v=20261231f"></script>
+  <script src="js/state.js?v=20261231f"></script>
+  <script src="js/audio.js?v=20261231e"></script>
+  <script src="js/narration.js?v=20261231f"></script>
+  <script src="js/stations.js?v=20261231f"></script>
+  <script src="js/navigation.js?v=20261231f"></script>
+  <script src="js/walk.js?v=20261231f"></script>
+  <script src="js/map.js?v=20261231e"></script>
+  <script src="js/discuss.js?v=20261231f"></script>
+  <script src="js/auth.js?v=20261231e"></script>
+  <script src="js/inline-edit.js?v=20261231e"></script>
+  <script src="js/studio.js?v=20261231e"></script>
+  <script src="js/appearance.js?v=20261231e"></script>
+  <script src="js/reader.js?v=20261231f"></script>
+  <script src="js/main.js?v=20261231e"></script>
 </body>
 </html>

@@ -36,6 +36,9 @@ async function initDqApp() {
   switchKagaRoute(APP_CONFIG.app?.defaultKagaRoute || "station_back");
   goToHomeScreen();
   followStationLink();
+  initAppearance();
+  enableReaderKeys();
+  syncSoundButton();
   window.addEventListener("hashchange", followStationLink);
 }
 

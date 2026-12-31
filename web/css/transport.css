@@ -1,0 +1,45 @@
+/* Reader palettes supply the colours for the compact travel guide. */
+.access-open {
+  display:flex; align-items:center; flex-wrap:wrap; column-gap:10px; width:100%; min-width:0;
+  padding:10px 12px; min-height:46px; border:1px solid var(--border-subtle); border-radius:12px;
+  background:var(--wash); color:var(--action); font-size:14px; text-align:left; line-height:1.55;
+}
+.access-open:hover { border-color:var(--action); }
+.access-open b { font-weight:700; }
+.access-open span { flex:1 1 130px; min-width:0; color:var(--text-secondary); }
+.access-open i { margin-left:auto; font:22px/1 system-ui,sans-serif; }
+.plan-preview > .access-open { flex:1 0 100%; margin-top:8px; }
+#routesCardsContainer > .access-open { margin-top:8px; }
+#accessBody { font-size:15px; line-height:1.65; overflow-wrap:anywhere; }
+#accessBody h3 { font-weight:700; font-size:16px; line-height:1.5; color:var(--text-primary); }
+.access-summary { background:var(--wash); border-radius:14px; padding:12px 14px; }
+.access-route { color:var(--action); font-weight:700; font-size:17px; margin-block:3px 6px; }
+.access-summary small, #accessBody .access-foot, .access-time p { color:var(--text-muted); font-size:13px; }
+.access-summary small { display:block; margin-bottom:4px; }
+.access-summary .access-warning { color:var(--warning); margin-top:6px; }
+#accessBody ol { counter-reset:way; list-style:none; padding:0; margin:18px 0; }
+#accessBody li { display:flex; align-items:flex-start; gap:10px; position:relative; counter-increment:way; }
+#accessBody li:not(:last-child) { padding-bottom:19px; }
+#accessBody li::before {
+  content:counter(way); display:grid; place-items:center; flex:0 0 28px; height:28px;
+  color:var(--on-action); background:var(--action); border-radius:50%; font-weight:700;
+}
+#accessBody li:not(:last-child)::after {
+  content:""; position:absolute; left:13px; top:33px; bottom:5px; border-left:2px solid var(--border-subtle);
+}
+#accessBody li > div { flex:1; min-width:0; }
+#accessBody li p, #accessBody details p { color:var(--text-secondary); margin-top:4px; }
+#accessBody details { border-top:1px solid var(--border-subtle); }
+#accessBody details[open] { padding-bottom:12px; }
+#accessBody summary { cursor:pointer; padding:12px 0; color:var(--action); font-weight:650; }
+.access-links { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:3px; }
+.access-links a { color:var(--accent-sky); min-height:40px; font-size:14px; display:inline-flex; align-items:center; text-decoration:underline; text-underline-offset:4px; }
+#accessBody .access-jp { padding:12px; font-size:18px; background:var(--wash); border-radius:12px; color:var(--text-primary); }
+.access-time { margin-top:10px; padding:14px 0; border-block:1px solid var(--border-subtle); }
+.access-time label { color:var(--text-primary); font-weight:650; }
+.access-time div { margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.access-time input { border:1px solid var(--border-strong); background:var(--bg-card); border-radius:10px; padding:8px; color:var(--text-primary); width:100%; flex:1 1 180px; min-width:0; min-height:44px; }
+.access-time button { padding:9px 12px; min-height:44px; color:var(--on-action); background:var(--action); border-radius:10px; }
+#accessFeedback:not(:empty), .access-foot { margin-top:12px; }
+#accessFeedback { color:var(--accent-mint); }
+@media(max-width:360px) { .access-time button { width:100%; } }

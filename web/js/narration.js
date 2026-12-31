@@ -33,9 +33,14 @@ function playTrack(t) {
   }
   function next() {
     if (activeRun !== run) return;
+    if (t.url && typeof Audio!=="undefined" && t.index>=(t.leadCount || 0)) {
+      playMedia();
+      return;
+    }
     const total = t.lines.length;
     if (t.index >= total) { finish(); return; }
     const line = t.lines[t.index];
+    if (t===walkTrack && storyAtStop()) setText("storySentence",line);
     const pct = Math.round(100 * t.index / total);
     const counter = (t.index + 1) + " / " + total + " 句";
     if (!sound8BitOn || !window.speechSynthesis || t.captions) {
@@ -69,31 +74,36 @@ function playTrack(t) {
       if (activeRun !== run || run.utterance !== u) return;
       run.utterance = null;
       t.captions = true;
+      if (t===walkTrack) updateWalkHints();
       next();
     };
     try { window.speechSynthesis.speak(u); } catch { u.onerror(); }
   }
 
-  if (!t.url || typeof Audio === "undefined") { next(); return; }
+  next();
   function fallback() {
     if (activeRun !== run || !t.url) return;
     cancelPlayback();
     t.audio = t.url = null;
+    if (t===walkTrack) syncPlaybackControls();
     setText("customAudioStatusBadge", "改用系統朗讀");
     playTrack(t);
   }
-  try {
-    const media = t.audio ||= new Audio(t.url);
-    media.muted = !sound8BitOn;
-    media.ontimeupdate = () => {
-      if (activeRun !== run || !Number.isFinite(media.duration) || !media.duration) return;
-      const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-      t.progress?.(100 * media.currentTime / media.duration, clock(media.currentTime) + " / " + clock(media.duration));
-    };
-    media.onended = finish;
-    media.onerror = fallback;
-    media.play()?.catch(fallback);
-  } catch { fallback(); }
+  function playMedia() {
+    if (t.leadCount && t===walkTrack) syncPlaybackControls();
+    try {
+      const media = t.audio ||= new Audio(t.url);
+      media.muted = !sound8BitOn;
+      media.ontimeupdate = () => {
+        if (activeRun !== run || !Number.isFinite(media.duration) || !media.duration) return;
+        const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+        t.progress?.(100 * media.currentTime / media.duration, clock(media.currentTime) + " / " + clock(media.duration));
+      };
+      media.onended = finish;
+      media.onerror = fallback;
+      media.play()?.catch(fallback);
+    } catch { fallback(); }
+  }
 }
 
 function pauseWalk() {
@@ -103,7 +113,7 @@ function pauseWalk() {
   activeBgmAudio?.pause();
   clearInterval(typeTimer);
   // 暫停時可讀完整段落，不受打字動畫限制。
-  setText("dqDialogText", questStops[curStopIdx][curStage === "walking" ? "intro" : "arrival"]);
+  setText("dqDialogText", walkTrack.text ?? questStops[curStopIdx][curStage === "walking" ? "intro" : "arrival"]);
   syncPlaybackControls();
 }
 
@@ -119,14 +129,20 @@ function resumeWalk() {
 }
 
 function syncPlaybackControls() {
+  updateWalkHints();
   const paused = !!walkTrack && !isPlaying;
+  const story = storyAtStop();
+  const live = story && isPlaying && walkTrack && (!walkTrack.url || typeof Audio==="undefined" || walkTrack.index<walkTrack.leadCount);
+  $("walkNarrationBox")?.classList.toggle("story-live",!!live);
+  $("walkNarrationBox")?.classList.toggle("story-full",!!story && !live);
+  if (live) setText("storySentence",walkTrack.lines[walkTrack.index]||"");
   const label = isPlaying ? "暫停" : paused ? "繼續" : "重播";
   setText("walkPlayBtn", isPlaying ? "⏸" : paused ? "▶" : "↻");
   $("walkPlayBtn")?.setAttribute("aria-label", label + "朗讀");
   const onMapOrGuide = ["view-map", "view-guide"].includes(currentViewId);
   toggleHidden("miniPlayer", !onMapOrGuide || !walkTrack);
   if (!walkTrack) return;
-  const stage = curStage === "walking" ? "邊走邊聽" : "抵達定點";
+  const stage = curStage === "walking" ? "邊走邊聽" : atStoryEnd() ? "結局與提問" : "本站收尾";
   const status = paused ? "已暫停" : stage;
   setText("miniPlay", label);
   setText("miniStatus", status + " · 第 " + (curStopIdx + 1) + " 站");

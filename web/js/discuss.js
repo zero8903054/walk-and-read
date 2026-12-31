@@ -83,7 +83,7 @@ function getRealVoicePeersForCurrentChannel() {
   const allMap = lsGet(getStorageKey("realVoicePeers", "lw_real_voice_peers_v1"), {});
   const active = (Array.isArray(allMap[roomKey]) ? allMap[roomKey] : []).filter(p => p?.id && now - (p.ts || 0) < ttl);
   if (micActive) {
-    const me = { id: myVoicePeerId, name: "你 (巡禮旅人)", loc: getCurrentUserLocationBadge(), status: "● 通話中", ts: now };
+    const me = { id: myVoicePeerId, name: "你 (巡禮旅人)", loc: getCurrentUserLocationBadge(), status: "示範中", ts: now };
     const idx = active.findIndex(p => p.id === myVoicePeerId);
     idx >= 0 ? (active[idx] = me) : active.push(me);
   }
@@ -100,7 +100,7 @@ function setMyVoicePresence(isOnline) {
   });
   if (isOnline) {
     const rk = getActiveVoiceRoomKey();
-    (allMap[rk] = allMap[rk] || []).push({ id: myVoicePeerId, name: "旅人連線中", loc: getCurrentUserLocationBadge(), status: "● 通話中", ts: now });
+    (allMap[rk] = allMap[rk] || []).push({ id: myVoicePeerId, name: "旅人連線中", loc: getCurrentUserLocationBadge(), status: "示範中", ts: now });
   }
   lsSet(peerKey, allMap);
   notifyDiscussBus();
@@ -112,16 +112,16 @@ function renderVoicePeers() {
   const box = $("voicePeersContainer");
   if (!box) return;
   if (peers.length === 0) {
-    box.innerHTML = `<div class="p-3 rounded-xl bg-[#0e131d] border border-white/5 text-center text-xs text-slate-400">目前尚無在線語音旅人，點擊下方即可開麥進入頻道</div>`;
+    box.innerHTML = `<div class="p-3 rounded-xl bg-[#0e131d] border border-white/5 text-center text-xs text-slate-400">點下方按鈕試試加入及離開頻道。</div>`;
     return;
   }
   box.innerHTML = replaceEmojisWithIcons(`<div class="space-y-2">${peers.map(p => `
     <div class="p-2.5 rounded-xl bg-[#102418] border border-[#a8d5ba]/35 flex items-center justify-between gap-2">
       <div class="min-w-0">
-        <div class="font-semibold text-white truncate">${p.id === myVoicePeerId ? "🎙️ 你（已進入語音）" : "🎙️ " + p.name}</div>
+        <div class="font-semibold text-white truncate">${p.id === myVoicePeerId ? "🎙️ 你（示範中）" : "🎙️ " + p.name}</div>
         <div class="text-[11px] text-[#e6d8a8] truncate">${p.loc || getCurrentUserLocationBadge()}</div>
       </div>
-      <span class="text-[11px] text-[#a8d5ba] font-semibold shrink-0">${p.status || "● 通話中"}</span>
+      <span class="text-[11px] text-[#a8d5ba] font-semibold shrink-0">${p.status || "示範中"}</span>
     </div>
   `).join("")}</div>`);
 }
@@ -132,19 +132,19 @@ function renderPubView() {
   const isKaga = currentArea === "kaga";
   const badge = $("pubChannelScopeBadge");
 
-  setText("pubStopName", isKaga ? `目前站點：${s.title.split("（")[0]}` : `📍 ${s.title.split("（")[0]}`);
+  setText("pubStopName", isKaga ? `第 ${curStopIdx+1} 站：${shortStopName(s)}` : `📍 ${s.title.split("（")[0]}`);
   if (badge) {
     badge.textContent = isKaga ? "♨️ 加賀全7路線共通頻道" : "📍 下北澤本站頻道";
     badge.className = isKaga
       ? "px-2.5 py-1 rounded-full bg-[#e6d8a8]/15 border border-[#e6d8a8]/35 text-[11px] text-[#e6d8a8] font-bold truncate"
       : "px-2.5 py-1 rounded-full bg-[#a8d5ba]/15 border border-[#a8d5ba]/35 text-[11px] text-[#a8d5ba] font-bold truncate";
   }
-  setText("pubVoiceRoomTag", isKaga ? "加賀全路線共通語音" : "本站即時語音");
-  setText("pubVoiceRoomDesc", isKaga ? "不管在加賀哪一條路線，都能進入同一個語音頻道聊天。" : "與此刻同在本站的線上讀者語音交流。");
-  setText("pubCrystalRoomTag", isKaga ? "加賀共通回音結晶" : "本站語音回音結晶");
+  setText("pubVoiceRoomTag", "語音頻道示範");
+  setText("pubVoiceRoomDesc", "這裡可以試操作，不會開啟麥克風、錄音或連線通話。");
+  setText("pubCrystalRoomTag", "試聽本站回音");
   setText("pubTextRoomTag", isKaga ? "加賀全路線共通聊天與打卡" : "本站聊天與實景打卡");
   setText("pubQuoteText", s.quote);
-  setText("pubQuestionText", "💡 " + s.question);
+  setText("pubQuestionText", "💡 " + (atStoryEnd() ? storyAtStop().question : s.question));
 
   renderVoicePeers();
   const ch = getActiveDiscussChannel();
@@ -152,7 +152,7 @@ function renderPubView() {
   const chats = ch.chats || [];
 
   setHtml("crystalVoiceList", crystals.length === 0
-    ? `<div class="text-xs text-slate-500 text-center py-2">尚無語音回音，按右上角錄下第一段吧</div>`
+    ? `<div class="text-xs text-slate-500 text-center py-2">按「建立範例」，再按「完成」即可聽系統朗讀。</div>`
     : crystals.map(c => `
       <div class="p-2.5 rounded-xl bg-[#0e131d] border border-white/5 flex items-center justify-between gap-2.5">
         <div class="min-w-0 flex-1 space-y-0.5">
@@ -167,7 +167,7 @@ function renderPubView() {
     : chats.map(c => `
       <div class="p-3 rounded-2xl bg-[#0e131d] border border-white/5 space-y-1">
         <div class="flex justify-between text-[11px]"><span class="font-semibold text-[#e6d8a8]">${c.user}</span><span class="text-slate-500">${c.time}</span></div>
-        <p class="text-xs text-slate-100 leading-relaxed">${c.text}</p>
+        <p class="text-xs text-slate-100 leading-relaxed">${safeText(c.text)}</p>
         ${c.img ? `<img src="${c.img}" class="w-full h-32 object-cover rounded-xl border border-white/10 mt-1.5" alt="" />` : ""}
       </div>`).join(""));
 
@@ -178,6 +178,8 @@ function renderPubView() {
 
 function switchPubMode(mode) {
   pubMode = mode;
+  $("pubTabVoiceBtn")?.setAttribute("aria-pressed",String(mode==="voice"));
+  $("pubTabTextBtn")?.setAttribute("aria-pressed",String(mode==="text"));
   toggleActive("pubTabVoiceBtn", mode === "voice");
   toggleActive("pubTabTextBtn", mode === "text");
   toggleHidden("pubVoiceBox", mode !== "voice");
@@ -187,7 +189,7 @@ function switchPubMode(mode) {
 function toggleDqMic() {
   micActive = !micActive;
   setMyVoicePresence(micActive);
-  setText("dqMicBtnLabel", micActive ? "🔴 通話連線中（點擊離開語音）" : "🎙️ 語音聊天（點擊進入頻道開麥）");
+  setText("dqMicBtnLabel", micActive ? "離開示範頻道" : "加入示範頻道");
   if (micActive) playDqFanfare();
   renderVoicePeers();
 }
@@ -195,16 +197,16 @@ function toggleDqMic() {
 function toggleRecordCrystal() {
   if (!recCrystalActive) {
     recCrystalActive = true;
-    setText("recCrystalBtn", "⏹ 完成封印");
+    setText("recCrystalBtn", "完成");
     return;
   }
   recCrystalActive = false;
-  setText("recCrystalBtn", "● 錄15秒");
+  setText("recCrystalBtn", "建立範例");
   const s = questStops[curStopIdx];
   getActiveDiscussChannel().crystals.unshift({
     user: currentArea === "kaga" ? `你 (${getCurrentUserLocationBadge()})` : "你 (下北澤巡禮者)",
     dur: APP_CONFIG.discuss?.defaultCrystalDur || "12s",
-    text: `我在「${s.title.split("（")[0]}」留下的現場語音回音結晶！`
+    text: `這是我在「${s.title.split("（")[0]}」留下的回音範例。`
   });
   persistActiveDiscussChannel();
   playDqFanfare();
@@ -245,11 +247,22 @@ function uploadDqPhoto(e) {
   r.readAsDataURL(f);
 }
 
-function leavePubToNextStop() {
+function leavePubToNextStop(confirmed=false) {
   if (curStopIdx < questStops.length - 1) {
     startQuestFrom(curStopIdx + 1);
+  } else if (atStoryEnd() && !activePlan.finalHeard && !confirmed) {
+    pauseWalk();
+    const s=questStops[curStopIdx], part=storyScript(s);
+    const text=storyJoin(part.before,s.intro,s.arrival,part.after);
+    setHtml("finishStory",'<p style="white-space:pre-line">'+safeText(text)+'</p>'+storyFinalHtml(storyAtStop()));
+    showReader("finishDialog");
   } else {
     stopWalkAudio();
+    if (confirmed && atStoryEnd()) {
+      activePlan.finalHeard=true;
+      curStage="arrived";
+      renderWalkView();
+    }
     forgetWalkStop();
     openVictoryCard();
   }
@@ -264,10 +277,12 @@ function openVictoryCard() {
     : `東京・下北澤（下北沢）全 ${questStops.length} 站`;
   const titleLabel = currentArea === "kaga" ? "【加賀溫泉鄉聲音走讀旅人】" : "【下北澤時空巡禮讀者】";
   setText("victoryHeadline", `恭喜完成「${areaLabel.split("全")[0].trim()}」走讀！`);
+  const book=storyAtStop();
   setHtml("victoryStatsBox", `
+    ${book ? '<div class="story-keepsake"><b>'+safeText(book.issue)+'</b><p>'+safeText(book.question)+'</p></div>' : ""}
     <div>▶ 冒險日期：${dateStr}</div>
-    <div>▶ 攻略區域：${areaLabel}</div>
-    <div>▶ 節拍總步數：${Math.max(totalStepsWalked, totalRuleSteps)} STEP</div>
+    <div>▶ ${book?"規劃路線":"攻略區域"}：${safeText(areaLabel)}</div>
+    <div>▶ ${currentArea==="kaga" && activePlan ? `預估步行 ${activePlan.walking} 分鐘` : `節拍總步數：${Math.max(totalStepsWalked, totalRuleSteps)} STEP`}</div>
     <div>▶ 獲得稱號：${titleLabel}</div>
   `);
   toggleHidden("victoryModal", false);

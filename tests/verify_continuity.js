@@ -41,7 +41,9 @@ async function boot(url, saved = {}) {
   assert.equal(Object.keys(w.WALK_PACK.icons).length, 76);
   assert.equal(w.document.querySelectorAll("img:not([src^='data:image/'])").length, 0);
   assert.ok(select("#homeJapanMapSlot svg"));
-  assert.equal(w.document.styleSheets.length, 3);
+  const linkedStyles = fs.readFileSync(path.join(__dirname,"../web/index.html"),"utf8").match(/<link rel="stylesheet"/g);
+  assert.equal(w.document.styleSheets.length, linkedStyles.length);
+  assert.ok([...w.document.styleSheets].every(s=>s.cssRules.length));
   return {w, select, byId, click, visible, txt, spoken, media};
 }
 
@@ -68,7 +70,7 @@ async function testCodes() {
     select("#stationSheet [data-sheet-close]").click();
     const expected = ["lm0","kaga_home_a","kaga_home_b","kaga_home_a","kaga_home_b","kaga_yamanaka_yu",
       "kaga_kosoyu","kaga_ukimido","kaga_kitamaebune","kaga_hyakumeizan"];
-    const counts = [5,8,8,9,9,2,2,2,2,2];
+    const counts = [5,10,10,11,11,7,6,5,5,6];
     let visited = 0;
     for (const [prefix, count] of counts.entries()) {
       for (let i = 1; i <= count; i++) {
@@ -78,8 +80,10 @@ async function testCodes() {
         byId("stationInput").value = code;
         click("stationSubmit");
         assert.equal(w.activeStationCode(),code);
-        assert.equal(txt("statStopIdx"), i + "/" + count);
-        assert.equal(byId("questStopSelect").value,String(i-1));
+        const pos = Number(byId("questStopSelect").value);
+        assert.equal(txt("statStopIdx"), (pos+1) + "/" + count);
+        assert.equal(w.eval("questStops[curStopIdx].id"),i-1);
+        if (!prefix) assert.equal(pos,i-1);
         assert.ok(visible("walkOrientationCard") && visible("walkReadyCtaWrap"));
         assert.ok(!visible("walkActiveControls") && !visible("miniPlayer"));
         assert.ok(txt("walkWindowTag").length > 0 && txt("walkDirection").length > 0);
@@ -88,7 +92,7 @@ async function testCodes() {
         visited++;
       }
     }
-    assert.equal(visited, 49);
+    assert.equal(visited, 76);
     const custom = [...w.WALK_PACK.data["data/shimokitazawa.json"].stops].reverse();
     custom[3] = {...custom[3], title:"我改過的站名"};
     w.localStorage.setItem("lw_custom_stops_v3_shimokita", JSON.stringify(custom));
@@ -105,7 +109,7 @@ async function testCodes() {
     assert.match(txt("joinMessage"),/移除/);
     assert.equal(spoken.length, 0);
     assert.deepEqual(errors, []);
-    console.log("JOIN_OK 49 station codes, 8 routes, 2 origins, invalid and full-width input, safe link");
+    console.log("JOIN_OK 76 station codes, 8 routes, 2 origins, invalid and full-width input, safe link");
   } finally { w.close(); }
 }
 
@@ -231,7 +235,114 @@ async function testResume() {
   } finally {file.w.close();}
 }
 
+async function testPlanner() {
+  const {w,byId,click,select,visible,txt}=await boot(base);
+  try {
+    const at="2027-01-08T11:00";
+    const setDate=v=>{
+      byId("planTime").value=v;
+      byId("planTime").dispatchEvent(new w.Event("change",{bubbles:true}));
+    };
+    const back=()=>w.buildPlan("station_back");
+    const front=()=>w.buildPlan("station_front");
+    const ids=p=>Array.from(p.rows,r=>r.stop.id);
+    const find=(p,id)=>p.rows.find(r=>r.stop.id===id);
+    const reason=(p,id)=>p.skipped.find(r=>r.stop.id===id)?.reason;
+    const check=(s,ymd,stay=5)=>w.availability(s,new w.Date(ymd+":00Z"),stay);
+    w.Date.now=()=>Date.parse("2026-12-31T03:15:00Z");
+    w.enterAreaRoutes("kaga");
+    assert.equal(byId("planTime").value,"2026-12-31T12:15");
+    assert.match(reason(back(),8),/公告/);
+    assert.match(reason(front(),6),/公告/);
+    assert.match(reason(front(),7),/結束/);
+    assert.match(reason(front(),10),/年末/);
+    assert.equal(find(front(),4).last,"15:00");
+    assert.ok(find(w.buildPlan("yamanaka"),6));
+    assert.equal(w.buildPlan("hashitate","2027-01-16T22:30").rows.length,0);
+    setDate("2027-01-01T12:00");
+    assert.match(reason(front(),8),/公告/);
+    assert.match(reason(back(),8),/待確認/);
+    setDate(at);
+    assert.ok(find(back(),8));
+    const shop=find(back(),8).stop;
+    assert.equal(check(shop,"2027-01-08T11:00",30).reason,undefined);
+    assert.equal(check(shop,"2027-01-08T16:30",30).reason,undefined);
+    assert.match(check(shop,"2027-01-08T16:31",30).reason,/不足/);
+    assert.match(check(shop,"2027-01-08T17:00",30).reason,/結束/);
+    assert.match(check(shop,"2027-01-10T12:00").reason,/週日/);
+    assert.match(check(shop,"2027-01-11T12:00").reason,/週一/);
+    const meals=w.buildPlan("station_back",at,true);
+    assert.ok(!check(find(meals,7).stop,"2027-01-08T23:59").reason);
+    assert.match(check(find(meals,6).stop,"2027-01-08T15:00").reason,/午休/);
+    const museum=find(w.buildPlan("station_front",at,true),10).stop;
+    assert.match(check(museum,"2027-01-12T11:00").reason,/公休/);
+    assert.ok(!check(museum,"2027-02-23T11:00").reason);
+    assert.match(check(museum,"2027-02-23T17:31").reason,/最後/);
+    assert.ok(find(w.buildPlan("station_back","2027-01-08T10:55"),8));
+    assert.match(reason(w.buildPlan("station_back","2027-01-08T16:25"),8),/不足/);
+    assert.deepEqual(ids(meals),[0,2,1,3,4,8,5,7,6,9]);
+    assert.deepEqual(ids(w.buildPlan("station_front",at,true)),[0,9,5,2,7,6,8,4,10,1,3]);
+    const time=front().elapsed;
+    byId("planMeal").value="station_front-5";
+    byId("planMeal").dispatchEvent(new w.Event("change"));
+    assert.ok(front().elapsed>time);
+    click("startPointBtn-matsugaoka");
+    assert.deepEqual(ids(w.buildPlan("station_back",at,true)),[0,3,4,8,5,1,2,7,6,9]);
+    const detail='details[data-plan="station_back"]';
+    select(detail+" summary").click();
+    const before=back();
+    select(detail+' [onclick*="adjustPlanStop"][onclick*=",8)"]').click();
+    assert.ok(!find(back(),8));
+    assert.match(reason(back(),8),/手動/);
+    assert.equal(before.elapsed-back().elapsed,36);
+    assert.ok(select(detail).open);
+    select(detail+' [onclick*="adjustPlanStop"][onclick*=",8)"]').click();
+    Array.from(w.document.querySelectorAll(detail+" .plan-item button")).find(b=>b.textContent.includes("ほおずき")).click();
+    assert.equal(w.activeStationCode(),"209");
+    assert.match(txt("walkPlan"),/山ん中/);
+    assert.match(txt("walkDirection"),/中央公園/);
+    assert.match(select("#walkPlan .plan-links a:last-of-type").href,/travelmode=walking/);
+    w.openFeaturePage("guide");
+    assert.match(txt("guidePlan"),/ほおずき/);
+    w.goToRoutesScreen();
+    setDate("2027-01-10T11:00");
+    w.selectRouteAndOpenHub("station_back");
+    assert.doesNotMatch(txt("questStopSelect"),/ほおずき/);
+    assert.doesNotMatch(txt("walkDirection"),/ほおずき/);
+    assert.match(txt("guidePlan"),/週日公休/);
+    w.goToRoutesScreen();
+    click("planMode");
+    assert.equal(ids(back()).length,10);
+    click("planNow");
+    assert.equal(byId("planTime").value,"2026-12-31T12:15");
+    w.Date.now=()=>Date.parse("2026-12-31T15:15:00Z");
+    w.refreshOpenPlans();
+    assert.equal(byId("planTime").value,"2027-01-01T00:15");
+    w.enterAreaRoutes("shimokita");
+    assert.equal(visible("plannerControls"),false);
+    w.enterAreaRoutes("kaga");
+    for (const key of w.WALK_PACK.data["data/config.json"].kagaRouteKeys) {
+      for (const day of ["2026-12-31","2027-01-01","2027-01-08","2027-01-10","2027-04-12","2027-05-04"]) {
+        for(let hour=0;hour<24;hour++) {
+          const stamp=day+"T"+String(hour).padStart(2,"0")+":15";
+          const plan=w.buildPlan(key,stamp,false);
+          for (const [i,r] of plan.rows.entries()) {
+            assert(!r.reason && !isNaN(r.leg) && r.stop.nowDesc && r.stop.standPoint);
+            const next=plan.rows[i+1];
+            if(next) assert(w.onward(plan,i).includes(w.shortStopName(next.stop)));
+          }
+          assert.equal(plan.elapsed,plan.rows.reduce((t,r)=>t+r.leg+r.stay,0));
+        }
+      }
+    }
+    assert.deepEqual(errors,[]);
+    console.log("PLANNER_OK JST, special dates, meals, last entry, skipped detours, manual overrides, origins, 1008 route/time combinations");
+  } finally { w.close(); }
+}
+
+
 (async () => {
+  await testPlanner();
   await testCodes();
   await testNarration();
   await testResume();

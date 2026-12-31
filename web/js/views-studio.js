@@ -126,22 +126,28 @@ function buildModalsHtml() {
     </div>
 
     <!-- MODAL 2: 自然人聲＆真人配音設定 -->
-    <div id="voiceModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center hidden z-50">
+    <div role="dialog" aria-label="旁白設定" aria-modal="true" id="voiceModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center hidden z-50">
       <div class="w-full max-w-[385px] dq-window-gold p-5 space-y-4 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-white">🎙️ 人聲與旁白設定</span>
-          <button onclick="closeVoiceModal()" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+          <span class="text-sm font-bold text-white">旁白設定</span>
+          <button aria-label="關閉" onclick="closeVoiceModal()" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
         </div>
         <div class="space-y-2.5 text-xs">
-          <div class="font-semibold text-[#a8d5ba]">系統自然人聲</div>
-          <select id="ttsVoiceSelect" onchange="changeSelectedVoice(this.value)" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-3 py-2 text-xs text-[#e6d8a8]"></select>
+          <p id="soundNote" class="reader-tip"></p>
+          <button id="voiceUnmute" class="reader-link hidden" onclick="toggle8BitAudio()">開啟聲音</button>
+          <div id="voiceParams" class="space-y-2.5">
+          <label for="ttsVoiceSelect" class="font-semibold text-[#a8d5ba]">朗讀聲音</label>
+          <select id="ttsVoiceSelect" onchange="changeSelectedVoice(this.value)" class="w-full bg-[#0b0e14] border border-white/15 rounded-xl px-3 py-2 text-xs text-[#e6d8a8]"><option value="">系統預設聲音</option></select>
           <div class="grid grid-cols-2 gap-3 pt-1">
-            <div><label class="block text-slate-400 mb-1">語速 <span id="rateValLabel" class="text-white font-num">${defRate}</span>x</label><input id="ttsRateSlider" type="range" min="${rr.min}" max="${rr.max}" step="${rr.step}" value="${defRate}" oninput="updateVoiceParams()" class="w-full accent-[#e6d8a8]" /></div>
-            <div><label class="block text-slate-400 mb-1">音調 <span id="pitchValLabel" class="text-white font-num">${defPitch}</span></label><input id="ttsPitchSlider" type="range" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${defPitch}" oninput="updateVoiceParams()" class="w-full accent-[#e6d8a8]" /></div>
+            <div><label for="ttsRateSlider" class="block text-slate-400 mb-1">語速 <span id="rateValLabel" class="text-white font-num">${defRate}</span>x</label><input id="ttsRateSlider" type="range" min="${rr.min}" max="${rr.max}" step="${rr.step}" value="${defRate}" oninput="updateVoiceParams()" class="w-full accent-[#e6d8a8]" /></div>
+            <div><label for="ttsPitchSlider" class="block text-slate-400 mb-1">音調 <span id="pitchValLabel" class="text-white font-num">${defPitch}</span></label><input id="ttsPitchSlider" type="range" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${defPitch}" oninput="updateVoiceParams()" class="w-full accent-[#e6d8a8]" /></div>
           </div>
-          <button onclick="testNaturalVoice()" class="w-full dq-btn py-2 text-center rounded-full text-[#e6d8a8]">🔊 試聽朗讀效果</button>
+          </div>
+          <button id="voicePreview" onclick="testNaturalVoice()" class="w-full dq-btn py-2 text-center rounded-full text-[#e6d8a8]">🔊 試聽朗讀效果</button>
         </div>
-        <div class="p-3.5 rounded-2xl bg-[#0e131d] border border-white/10 space-y-2.5 text-xs">
+        <details class="reader-extra" id="voiceExtras">
+          <summary>自己錄旁白或加入背景音樂</summary>
+          <p class="reader-note">這些音檔只供本站暫時使用，重開網頁後需重新加入。</p>
           <div class="font-semibold text-[#a8c8e0]">單站真人旁白（目前：<span id="voiceModalStopName" class="text-[#e6d8a8]">第 1 站</span>）</div>
           <div class="grid grid-cols-2 gap-2">
             <button id="liveRecStopBtn" onclick="toggleRecordStopNarration()" class="dq-btn py-2 text-center text-[#deb3c8] rounded-full">🎤 錄製旁白</button>
@@ -157,7 +163,7 @@ function buildModalsHtml() {
               <span>✅ 已掛載本站 BGM</span><button onclick="clearCustomStopBgm()" class="underline text-slate-400">移除 BGM</button>
             </div>
           </div>
-        </div>
+        </details>
         <button onclick="closeVoiceModal()" class="w-full pill-primary py-2.5 text-xs text-center">完成設定</button>
       </div>
     </div>

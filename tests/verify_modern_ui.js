@@ -226,6 +226,8 @@ async function runFullSuite() {
   // Stage 3: 3-layer navigation + bottomTabBar + Kaga quick start pill + sheet auto-close
   assert(env.elementsById.get("bottomTabBar").classList.contains("hidden"), "Home must hide bottomTabBar");
   vm.runInContext('enterAreaRoutes("kaga")', ctx);
+  // Exercise both route headers during opening hours, even when CI runs overnight in Japan.
+  vm.runInContext('changeDeparture("2027-01-08T11:00")', ctx);
   assert(env.elementsById.get("bottomTabBar").classList.contains("hidden"), "Routes must hide bottomTabBar");
   assert(!env.elementsById.get("routesCardsContainer").innerHTML.includes("途經站點："), "Route card must NOT dump long stop list");
 

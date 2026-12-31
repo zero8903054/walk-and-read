@@ -2,6 +2,7 @@
 // js/storage.js — localStorage 封裝與全站客製化文案持久化（完全相容既有鍵名）
 // ============================================================================
 const PROTECTED_RUNTIME_IDS = new Set([
+  "walkArrivedNextBtn", "btnLeavePub", "soundBtn", "pubTabVoiceLabel",
   "topVoiceBtn", "startQuestBtnLabel", "walkPlayBtn", "btnForceArrive",
   "walkStartBtn", "btnSpeakOrientation", "walkBgmToggleBtn", "walkProgressLabel",
   "dqMicBtnLabel", "recCrystalBtn", "mirrorNowBtn", "mirrorPastBtn",
@@ -132,6 +133,11 @@ function persistCurrentGuideAndTitles() {
 }
 
 function persistCurrentStops() {
+  if (currentArea==="kaga" && activePlan && !activePlan.all) return;
+  if (currentArea==="kaga" && activePlan?.all) {
+    kagaRoutesConfig[currentKagaRoute].stops=questStops;
+    activePlan=buildPlan(currentKagaRoute,activePlan.at,true);
+  }
   lsSet(getStorageKey("customStopsPrefix", "lw_custom_stops_v3_") + getActiveRouteKeyId(), questStops);
 }
 
@@ -163,6 +169,6 @@ function loadSavedCustomizations() {
     if (g.booksContent) setHtml("guideBooksContent", g.booksContent);
     if (g.startBtnLabel) setText("startQuestBtnLabel", g.startBtnLabel);
   }
-  applySavedStopsToRouteArray(rk, questStops);
+  if (currentArea!=="kaga") applySavedStopsToRouteArray(rk, questStops);
   loadContextSpecificCustomizations();
 }

@@ -15,7 +15,8 @@ function convertMainButtonsToEditableDivs() {
     if (btn.closest("#view-studio, #bottomTabBar, [data-no-inline-edit='true']")) return;
     const div = document.createElement("div");
     div.setAttribute("role", "button");
-    ["id", "class", "style", "title", "onclick"].forEach(a => {
+    div.tabIndex=0;
+    ["id", "class", "style", "title", "onclick", "aria-label", "aria-pressed"].forEach(a => {
       const v = btn.getAttribute?.(a);
       if (v) div.setAttribute(a, v);
     });
@@ -90,7 +91,7 @@ function syncInlineEditsToState(id, el) {
 }
 
 function applyInlineEditState() {
-  convertMainButtonsToEditableDivs();
+  if (inlineEditEnabled) convertMainButtonsToEditableDivs();
   setAllExpandBlocksForEdit(inlineEditEnabled);
   toggleHidden("questStopSelect", inlineEditEnabled);
   toggleHidden("inlineCurrStopTitleInput", !inlineEditEnabled);
@@ -154,6 +155,7 @@ function toggleInlineEditMode() {
   if (!inlineEditEnabled) {
     stopWalkAudio();
     curStage = "ready";
+    prepareKagaEditor();
   }
   inlineEditEnabled = !inlineEditEnabled;
   document.body.classList.toggle("inline-edit-mode", inlineEditEnabled);

@@ -60,7 +60,7 @@ function play8BitStepBeat() {}
 
 function toggle8BitAudio() {
   sound8BitOn = !sound8BitOn;
-  setText("soundBtn", sound8BitOn ? "🔊" : "🔇");
+  syncSoundButton();
   if (isPlaying) pauseWalk();
   else cancelPlayback();
   if (!sound8BitOn) stopStopBgm();
@@ -157,10 +157,8 @@ function initNaturalVoices() {
     opt.textContent = `${isHigh ? "✨ [高自然人聲] " : "🎙️ "}${v.name} (${v.lang})`;
     sel.appendChild(opt);
   });
-  if (!selectedVoiceURI && pool.length) {
-    selectedVoiceURI = pool[0].voiceURI;
-    sel.value = selectedVoiceURI;
-  }
+  if (pool.length && !pool.some(v=>v.voiceURI===selectedVoiceURI)) selectedVoiceURI=pool[0].voiceURI;
+  sel.value = selectedVoiceURI;
 }
 
 function changeSelectedVoice(uri) { selectedVoiceURI = uri; }
@@ -174,12 +172,15 @@ function updateVoiceParams() {
 }
 
 function testNaturalVoice() {
+  if (!sound8BitOn) return;
   speakAndThen(APP_CONFIG.voice?.sampleText || "這是一段文學走讀的自然人聲試聽。");
 }
 
 function openVoiceModal() {
   pauseWalk();
   initNaturalVoices();
+  toggleHidden("voiceExtras", !FEATURE_TABS.includes(currentViewId.replace("view-","")));
+  syncSoundButton();
   const s = questStops[curStopIdx];
   if (s) {
     setText("voiceModalStopName", s.title.split("（")[0]);

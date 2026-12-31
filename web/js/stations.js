@@ -44,8 +44,17 @@ function rememberWalkStop() {
   if (inlineEditEnabled || !questStops[curStopIdx]) return;
   const route = currentArea === "kaga" ? currentKagaRoute : "shimokita";
   const s = questStops[curStopIdx];
+  const p = currentArea==="kaga" ? activePlan : null;
+  const heard = p && kagaRoutesConfig[route].stops[p.heardThrough];
+  // 只保存識別碼及規劃條件，重開時仍使用最新版的故事與景點資料。
+  const itinerary = p && !p.direct ? {
+    at:p.at, all:p.all, meal:p.meal,
+    manual:p.skipped.filter(r=>r.manual).map(r=>stopIdentity(r.stop)),
+    order:p.rows.map(r=>stopIdentity(r.stop))
+  } : undefined;
   lsSet(lastStopKey(), { route, start: currentKagaStartKey, key: stopIdentity(s),
-    title: shortStopName(s), number: curStopIdx + 1 });
+    title: shortStopName(s), number: curStopIdx + 1, itinerary,
+    heard: heard ? stopIdentity(heard) : undefined, finalHeard: !!p?.finalHeard });
 }
 
 function forgetWalkStop() {
@@ -73,7 +82,7 @@ function renderResumeCard() {
 function resumeSavedStop() {
   if (!goToStation(lsGet(lastStopKey()))) {
     forgetWalkStop();
-    openStationJoin("上次的站點已變更，請重新選站。");
+    openStationJoin("上次的行程已變更，請重新選站，或關閉後重排路線。");
   }
 }
 
@@ -86,7 +95,18 @@ function goToStation(st) {
     currentArea = "kaga";
     currentKagaStartKey = start;
     syncStartSelection();
-    switchKagaRoute(st.route);
+    const it = st.itinerary;
+    if (it && (typeof it.at!=="string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(it.at) ||
+        !Number.isFinite(Date.parse(it.at+":00Z")) || typeof it.all!=="boolean" ||
+        typeof it.meal!=="string" || !Array.isArray(it.manual) || !Array.isArray(it.order))) return false;
+    // 舊書籤與同行站號仍然可以直達全部景點。
+    if (!switchKagaRoute(st.route, it ? it.all : true, it ? "" : st.key, it)) {
+      goToHomeScreen();
+      return false;
+    }
+    const full = kagaRoutesConfig[st.route].stops;
+    activePlan.heardThrough = full.findIndex(s=>stopIdentity(s)===st.heard);
+    activePlan.finalHeard = st.finalHeard===true && activePlan.heardThrough>=0;
   }
   const index = questStops.findIndex(s => stopIdentity(s) === st.key);
   if (index < 0) { goToHomeScreen(); return false; }
@@ -172,7 +192,7 @@ function stationSheetHtml() {
           <button data-sheet-close="true" aria-label="關閉" class="w-10 h-10" onclick="closeBottomSheet('stationSheet')">✕</button>
         </div>
         <div id="stationEntry" class="px-5 pt-2 space-y-3">
-          <label for="stationInput" class="text-[13px] text-slate-300">輸入同行者走讀畫面右上角的三位數站號。</label>
+          <label for="stationInput" class="text-[13px] text-slate-300">輸入同行者走讀畫面上的三位數站號。自己散步不用站號，關閉後選地區就好。</label>
           <input id="stationInput" onkeydown="if(event.key==='Enter') joinStation()" class="station-field" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off" />
           <p id="joinMessage" role="status" class="text-sm text-[#deb3c8]"></p>
           <button id="stationSubmit" onclick="joinStation()" class="pill-primary py-3 text-sm w-full">前往這一站</button>

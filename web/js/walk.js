@@ -14,7 +14,7 @@ function getStopOrientation(s) {
   return {
     see: s?.seePoint || s?.nowDesc || s?.title?.split("（")[0] || "眼前地標",
     stand: s?.standPoint || s?.coord || "目前所在站點",
-    dir: s?.walkDirection || "面向前方道路緩步前進"
+    dir: (currentArea==="kaga" && activePlan ? onward(activePlan,curStopIdx) : s?.walkDirection) || "面向前方道路緩步前進"
   };
 }
 
@@ -32,6 +32,7 @@ function renderWalkView() {
   setText("walkWindowTag", shortStopName(s));
   updateStationButton();
   setText("walkBookTag", s.bookName);
+  displayPlanStop(s);
   setText("walkCoordTag", s.coord);
   setText("walkSeePoint", ori.see);
   setText("walkStandPoint", ori.stand);
@@ -45,8 +46,9 @@ function renderWalkView() {
   const isArrived = curStage === "arrived";
 
   toggleHidden("walkOrientationCard", !isReady && !inlineEditEnabled);
-  toggleHidden("btnSpeakOrientation", !isReady);
-  setText("orientationToggle", "看定位");
+  toggleHidden("btnSpeakOrientation", !isReady || !window.speechSynthesis);
+  setText("orientationToggle", "看指引 ▾");
+  $("walkCompactDirBar")?.setAttribute("aria-expanded","false");
   toggleHidden("walkCompactDirBar", !isWalking);
   toggleHidden("walkNarrationBox", isReady && !inlineEditEnabled);
   toggleHidden("walkReadyCtaWrap", !isReady);
@@ -58,17 +60,18 @@ function renderWalkView() {
   renderMirrorCard();
 
   if (!walkTrack) {
+    const script=storyScript(s);
     if (isReady) {
       updateNarrationProgress(0, "確認站位與方向後即可出發");
       setText("dialogSpeakerTag", "邊走邊聽朗讀內容");
-      setText("dqDialogText", s.intro);
+      setText("dqDialogText", script.intro);
     } else if (isWalking) {
       setText("dialogSpeakerTag", "邊走邊聽朗讀中");
-      setText("dqDialogText", s.intro);
+      setText("dqDialogText", script.intro);
     } else {
-      updateNarrationProgress(100, "已抵達本站目的地");
-      setText("dialogSpeakerTag", "抵達定點・右前方場景");
-      setText("dqDialogText", s.arrival);
+      updateNarrationProgress(100, "本站朗讀結束");
+      setText("dialogSpeakerTag", currentArea==="kaga" ? "回頭想一想" : "抵達定點・右前方場景");
+      setText("dqDialogText", script.arrival);
     }
   }
 }
@@ -105,10 +108,12 @@ function stopWalkAudio() {
 
 function toggleOrientationDetails() {
   const collapsed = $("walkOrientationCard").classList.toggle("hidden");
-  setText("orientationToggle", collapsed ? "看定位" : "收合");
+  setText("orientationToggle", collapsed ? "看指引 ▾" : "收合 ▴");
+  $("walkCompactDirBar")?.setAttribute("aria-expanded",String(!collapsed));
 }
 
 function speakOrientationGuide() {
+  if (!sound8BitOn) toggle8BitAudio();
   const s = questStops[curStopIdx];
   if (!s) return;
   stopWalkAudio();
@@ -142,22 +147,34 @@ function runWalkStage(stage) {
 
   rememberWalkStop();
   const walking = normalized === "walking";
-  const text = walking ? s.intro : s.arrival;
+  const script=storyScript(s);
+  const text = walking ? script.intro : script.arrival;
   walkTrack = createTrack(text, () => {
-    if (walking) { runWalkStage("arrived"); return; }
+    if (walking) {
+      // 補述已播完；此時切站或關閉頁面，只需補上本站尚未完成的章節。
+      if (script.before) finishStorySection({pos:script.pos-1});
+      runWalkStage("arrived");
+      return;
+    }
+    finishStorySection(script);
     stopWalkAudio();
     renderWalkView();
-  }, walking ? updateNarrationProgress : undefined, walking ? s.customAudioUrl : null);
+  }, walking ? updateNarrationProgress : storyAtStop() ? (_,label)=>updateNarrationProgress(100,label) : undefined,
+    walking ? s.customAudioUrl : null);
+  // 真人錄音只取代本站導覽，跳站補述仍由系統朗讀或顯示字幕。
+  if (walkTrack.url && script.before) walkTrack.leadCount=createTrack(script.before).lines.length;
+  walkTrack.text=text;
   isPlaying = true;
   renderWalkView();
   if (walking) {
     updateNarrationProgress(0, "準備朗讀");
     startStopBgm(s, true);
   } else {
-    updateNarrationProgress(100, "已抵達定點");
-    playDqFanfare();
+    updateNarrationProgress(100, atStoryEnd() ? "結局與提問" : "本站收尾");
+    if (!storyAtStop()) playDqFanfare();
   }
-  typeDqDialog(text);
+  if (storyAtStop()) setText("dqDialogText",text);
+  else typeDqDialog(text);
   playTrack(walkTrack);
 }
 
@@ -174,6 +191,7 @@ function syncAfterStopSwitch() {
 }
 
 function changeStop(delta) {
+  if (delta===1 && atStoryEnd()) { leavePubToNextStop(); return; }
   stopWalkAudio();
   curStopIdx = (curStopIdx + delta + questStops.length) % questStops.length;
   curStage = "ready";
@@ -200,7 +218,9 @@ function renderMirrorCard() {
   const s = questStops[curStopIdx];
   if (!s) return;
   const wc = APP_CONFIG.walk || {};
-  setText("mirrorEraLabel", mirrorMode === "now" ? "【眼前實景與店家介紹】" : "【昔日記憶／作品背景對照】");
+  setText("mirrorPastBtn",storyAtStop() ? "故事回顧" : "昔日／小說對照");
+  setText("mirrorEraLabel",mirrorMode==="now" ? "【眼前實景與店家介紹】" :
+    storyAtStop() ? s.chapter || "故事回顧" : "【昔日記憶／作品背景對照】");
   const spriteEl = $("mirrorBigSprite");
   if (spriteEl) spriteEl.src = mirrorMode === "now" ? sfcLandmarkUrls[s.lmKey || "lm0"] : sfcLandmarkUrls.mirror;
   setText("mirrorDescText", mirrorMode === "now" ? s.nowDesc : s.pastDesc);

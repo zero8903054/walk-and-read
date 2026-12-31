@@ -1,0 +1,54 @@
+/* Story text follows the same weather and daylight palette as the route. */
+.route-story, .story-open, #storyName, .story-finale small, .story-section small {
+  color:var(--action); font-weight:650; line-height:1.55;
+}
+.route-story { font-size:15px; margin-top:3px; }
+.story-open { min-height:44px; text-align:left; font-size:14px; }
+#routesCardsContainer .plan-preview {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; justify-content:space-between;
+}
+.plan-preview > details { min-width:0; flex:1 1 175px; }
+.plan-preview > details[open] { flex-basis:100%; }
+.plan-preview > .story-open { flex:none; }
+#guidePlan .story-open { display:block; width:100%; border-bottom:1px solid var(--border-subtle); }
+#storyHeading { display:flex; align-items:baseline; justify-content:space-between; gap:3px 12px; flex-wrap:wrap; }
+#storyName { font-size:15px; }
+#storyChapter { font-size:13px; font-weight:500; color:var(--text-muted); }
+#storySentence { display:none; line-height:1.85; font-size:17px; min-height:5.55em; text-wrap:pretty; }
+.story-live:has(.line-clamp-4) #storySentence { display:block; }
+.story-live #dqDialogText.line-clamp-4, .story-full #btnExpandDialog { display:none; }
+.story-full #dqDialogText { display:block; overflow:visible; }
+#storyDialog { width:min(100%,560px); }
+#storyDialog .reader-head { min-height:64px; z-index:3; }
+#storyDialogTitle { font-size:17px; line-height:1.45; font-weight:700; }
+#storyDialog .reader-content { padding-top:0; }
+#storyToolbar {
+  position:sticky; top:65px; background:var(--bg-card); padding:8px 0;
+  display:flex; gap:0 10px; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--border-subtle);
+}
+#storyToolbar button { font-size:14px; padding:7px 12px; min-height:42px; font-weight:600; }
+#storyVoiceNote { font-size:12px; color:var(--text-muted); }
+#storyPages { padding:18px 0; }
+#storyPages .story-byline, #storyPages .story-context, #walkPlan .story-catchup, .story-references p {
+  font-size:13px; color:var(--text-muted); line-height:1.7;
+}
+#storyPages .story-hook { font-size:18px; line-height:1.75; font-weight:600; margin:10px 0; }
+.story-section, .story-references { margin-top:22px; border-top:1px solid var(--border-subtle); padding-top:20px; }
+.story-section small, .story-finale small { font-size:13px; }
+.story-section h3, .story-finale h3, .story-references h3 { margin:5px 0 10px; font-size:18px; font-weight:700; }
+#storyPages p:not([class]), #walkPlan .story-excerpt p {
+  margin:8px 0; white-space:pre-line; font-size:16px; line-height:1.85; color:var(--text-primary);
+}
+#storyPages .story-question, #walkPlan .story-excerpt .story-question {
+  margin:12px 0 0; padding-left:12px; border-left:3px solid var(--action);
+  font-size:15px; font-weight:600; color:var(--action); line-height:1.75;
+}
+.story-keepsake,.story-finale { padding:15px; border-radius:14px; background:var(--wash); margin:20px 0; }
+.story-keepsake p { margin-top:6px; font-size:15px; line-height:1.7; }
+#storyPages .story-finale { padding:18px; margin:25px -4px 0; }
+#storyPages .story-finale p:not([class]) { white-space:pre-line; }
+.story-references a { display:block; line-height:1.6; padding:10px 0; text-decoration:underline; color:var(--action); }
+@media (max-width:370px) {
+  #storyToolbar button { padding-inline:9px; }
+  #storyDialogTitle { font-size:16px; }
+}

@@ -14,7 +14,7 @@ module.exports = function verify(html, before) {
       .filter(name => /^verify_.*\.js$/.test(name)).sort();
     const required = ["verify_modern_ui.js", "verify_continuity.js", "verify_site.js"];
     if (fs.existsSync(path.join(root, "web/js/reader.js"))) required.push("verify_reader.js");
-    if (fs.existsSync(path.join(root, "web/js/kaga-stories.js"))) required.push("verify_stories.js");
+    if (fs.existsSync(path.join(root, "web/js/kaga-stories.js"))) required.push("verify_stories.js", "verify_journey.js");
     for (const name of required) {
       if (!tests.includes(name)) throw Error("Missing required test: " + name);
     }

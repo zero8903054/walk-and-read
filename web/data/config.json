@@ -15,6 +15,38 @@
     "shimokitaRoutesPageSubtitle": "串聯《下北澤搖滾推理事件簿》與《平交道的幽靈》兩部推理小說場景的文學走讀路線：",
     "defaultBannerPath": "assets/stage_banner.jpg"
   },
+  "appearance": {
+    "endpoint": "https://api.open-meteo.com/v1/forecast",
+    "refreshMinutes": 15,
+    "retryMinutes": 5,
+    "maxAgeMinutes": 45,
+    "timeoutMs": 7000,
+    "twilightMinutes": 35,
+    "highSunWatts": 500,
+    "mutedSunWatts": 120,
+    "regions": {
+      "kaga": {
+        "label": "加賀",
+        "latitude": 36.32,
+        "longitude": 136.35
+      },
+      "shimokita": {
+        "label": "下北澤",
+        "latitude": 35.66,
+        "longitude": 139.67
+      }
+    },
+    "palettes": {
+      "auto": "自動配色",
+      "sun": "強光",
+      "day": "白晝",
+      "cloud": "陰天",
+      "rain": "雨天",
+      "snow": "雪天",
+      "dusk": "晨昏",
+      "night": "夜讀"
+    }
+  },
   "ui": {
     "defaultRouteTab": "walk",
     "expandMoreText": "展開閱讀 ▾",
@@ -134,8 +166,8 @@
     "daishoji"
   ],
   "kagaRouteCards": [
-    { "key": "station_back", "iconKey": "kaga_studio", "accent": "#e6d8a8", "badge": "雙民宿出發・後站8站" },
-    { "key": "station_front", "iconKey": "kaga_abiocity", "accent": "#a8c8e0", "badge": "雙民宿出發・前站9站" },
+    { "key": "station_back", "iconKey": "kaga_studio", "accent": "#e6d8a8", "badge": "松が丘・ほおずき・中央公園" },
+    { "key": "station_front", "iconKey": "kaga_abiocity", "accent": "#a8c8e0", "badge": "南口・作見町・美術館" },
     { "key": "yamanaka", "iconKey": "kaga_yamanaka_yu", "accent": "#a8d5ba", "badge": "鶴仙溪谷與總湯" },
     { "key": "yamashiro", "iconKey": "kaga_kosoyu", "accent": "#deb3c8", "badge": "古總湯與魯山人" },
     { "key": "katayamazu", "iconKey": "kaga_ukimido", "accent": "#a8c8e0", "badge": "柴山潟湖畔與雪科學" },
@@ -184,5 +216,83 @@
       "pubChannelScopeBadge", "pubVoiceRoomTag", "pubVoiceRoomDesc",
       "pubCrystalRoomTag", "pubCrystalRoomDesc", "pubTextRoomTag"
     ]
+  },
+  "kagaExcursions": [
+    [
+      "加佐岬",
+      "加佐ノ岬駐車場",
+      "從停車場看沿岸地形。岬端部分步道封閉，請遵守圍欄與現場公告。",
+      "https://www.tabimati.net/spot/detail_169.html"
+    ],
+    [
+      "月兔之里",
+      "月うさぎの里",
+      "到兔子廣場觀察兔子，餵食請依現場規定。",
+      "https://www.tsukiusaginosato.com/facility"
+    ],
+    [
+      "加賀水果樂園",
+      "加賀フルーツランド",
+      "果園隨季節更換採果品項，先查當日場次與預約。",
+      "https://www.tabimati.net/gourmet/detail_17.html"
+    ],
+    [
+      "加賀市鴨池觀察館",
+      "加賀市鴨池観察館",
+      "冬季從館內望向片野鴨池，觀察越冬的雁鴨。",
+      "https://www.tabimati.net/spot/detail_265.html"
+    ],
+    [
+      "栢野大杉",
+      "栢野大杉",
+      "在菅原神社參道仰望大杉，走木棧道保護樹根。",
+      "https://www.tabimati.net/spot/detail_183.html"
+    ]
+  ],
+  "kagaLegacy": {
+    "station_back": {
+      "[0,\"kaga_home_a\"]": {"title":3711219858,"intro":73264079,"arrival":3041428481,"nowDesc":4079315183,"pastDesc":3251454352,"question":13579623,"quote":298409720,"seePoint":896057124,"standPoint":2874723822,"walkDirection":916766586,"gmapQuery":3268964417,"coord":3268964417},
+      "[0,\"kaga_home_b\"]": {"title":3036308777,"intro":3469419158,"arrival":1347644804,"nowDesc":3733020583,"pastDesc":1718966243,"question":2900716451,"quote":1910202372,"seePoint":3767798665,"standPoint":196442452,"walkDirection":2475491835,"gmapQuery":1163592275,"coord":1088605801},
+      "[1,\"kaga_home_b\"]": {"title":1136004979,"intro":4043016988,"arrival":3885348959,"nowDesc":920569097,"pastDesc":349392188,"question":2402366544,"quote":4125148032,"seePoint":2601643571,"standPoint":2612645869,"walkDirection":1141531793,"gmapQuery":1163592275,"coord":1088605801},
+      "[1,\"kaga_home_a\"]": {"title":4137102311,"intro":911691833,"arrival":2695769751,"nowDesc":721414381,"pastDesc":1324323900,"question":1896287568,"quote":4125148032,"seePoint":3927244107,"standPoint":1638595765,"walkDirection":2950598546,"gmapQuery":3268964417,"coord":3268964417},
+      "[2,\"kaga_studio\"]": {"title":3146784858,"intro":4233470715,"arrival":2629707392,"nowDesc":1932579673,"pastDesc":2701170827,"question":2140375013,"quote":43542047,"seePoint":2684696161,"standPoint":963479159,"walkDirection":1113569760,"gmapQuery":3269258731,"coord":3269258731},
+      "[3,\"kaga_zenpei\"]": {"title":1331114654,"intro":2328969609,"arrival":728100451,"nowDesc":3657029803,"pastDesc":426203695,"question":1250764037,"quote":4172938463,"seePoint":3964012179,"standPoint":3976875935,"walkDirection":2301359344,"gmapQuery":1870249637,"coord":1712456201},
+      "[4,\"kaga_sweetom\"]": {"title":842194368,"intro":3929161643,"arrival":1740093068,"nowDesc":482336831,"pastDesc":2107795564,"question":2485274866,"quote":92770499,"seePoint":883100504,"standPoint":3835189935,"walkDirection":1118148281,"gmapQuery":1873687883,"coord":1192222381},
+      "[5,\"kaga_park\"]": {"title":278522622,"intro":4256238192,"arrival":4093232138,"nowDesc":893694504,"pastDesc":3971487,"question":1000967439,"quote":1924796088,"seePoint":1144772333,"standPoint":3815283026,"walkDirection":1304405428,"gmapQuery":2196112039,"coord":1606712777},
+      "[6,\"kaga_tezukaya\"]": {"title":2535748700,"intro":2797034015,"arrival":4212296864,"nowDesc":2102705132,"pastDesc":2336649170,"question":3942341385,"quote":659703092,"seePoint":2657919412,"standPoint":3253436964,"walkDirection":338653006,"gmapQuery":773891134,"coord":1702372751},
+      "[7,\"kaga_lawson\"]": {"title":128595144,"intro":985593150,"arrival":4196569978,"nowDesc":3685741076,"pastDesc":1779586256,"question":1538304322,"quote":2310813693,"seePoint":2234852571,"standPoint":2621388869,"walkDirection":1220295552,"gmapQuery":2156587884,"coord":3781038620}
+    },
+    "station_front": {
+      "[0,\"kaga_home_a\"]": {"title":2750476243,"intro":1344999911,"arrival":3079536076,"nowDesc":1454252381,"pastDesc":3395162323,"question":3347429041,"quote":3734574438,"seePoint":3112160110,"standPoint":1208176161,"walkDirection":217014947,"gmapQuery":3268964417,"coord":3268964417},
+      "[0,\"kaga_home_b\"]": {"title":3318027784,"intro":284641309,"arrival":51106747,"nowDesc":239675623,"pastDesc":1811755790,"question":1916214526,"quote":2979106487,"seePoint":2266669959,"standPoint":1149970077,"walkDirection":3186197057,"gmapQuery":1163592275,"coord":1088605801},
+      "[1,\"kaga_abiocity\"]": {"title":1129053311,"intro":265198696,"arrival":2795630019,"nowDesc":1188032709,"pastDesc":1459784193,"question":1685485744,"quote":1924214600,"seePoint":2509713592,"standPoint":2429007488,"walkDirection":1319642508,"gmapQuery":323624021,"coord":1698705575},
+      "[2,\"kaga_seria\"]": {"title":3023393619,"intro":4059539597,"arrival":1769966992,"nowDesc":2537314576,"pastDesc":3459635178,"question":230096590,"quote":3439621487,"seePoint":1148110340,"standPoint":2047699935,"walkDirection":4207405115,"gmapQuery":1072756676,"coord":113792127},
+      "[3,\"kaga_cafe\"]": {"title":2391500936,"intro":12522035,"arrival":863703224,"nowDesc":2432531067,"pastDesc":282444215,"question":350730328,"quote":2245130389,"seePoint":2779105786,"standPoint":606305066,"walkDirection":3654198418,"gmapQuery":2746198847,"coord":3826691063},
+      "[4,\"kaga_cocos\"]": {"title":1973959840,"intro":2986989477,"arrival":2213403662,"nowDesc":1817999033,"pastDesc":2177033718,"question":3644102392,"quote":619522022,"seePoint":1823972232,"standPoint":761928589,"walkDirection":2476940803,"gmapQuery":2460074245,"coord":1698702692},
+      "[5,\"kaga_cocoichi\"]": {"title":2645635646,"intro":373901907,"arrival":3600671834,"nowDesc":2526267711,"pastDesc":594654047,"question":4104633213,"quote":1690416216,"seePoint":2563593463,"standPoint":624376974,"walkDirection":2272108035,"gmapQuery":1905929150,"coord":1669331651},
+      "[6,\"kaga_chancurry\"]": {"title":212615080,"intro":3967889857,"arrival":3935160506,"nowDesc":3939363506,"pastDesc":596491199,"question":1257082189,"quote":2825513067,"seePoint":3943135667,"standPoint":3778809510,"walkDirection":3116087211,"gmapQuery":1836576203,"coord":1669213446},
+      "[7,\"kaga_genkimura\"]": {"title":4117423808,"intro":3538133866,"arrival":2504280682,"nowDesc":580403717,"pastDesc":617098328,"question":2706957933,"quote":810802423,"seePoint":1987311760,"standPoint":164856314,"walkDirection":2203359634,"gmapQuery":1790424964,"coord":1683894643},
+      "[8,\"kaga_welcia\"]": {"title":444570757,"intro":2374818527,"arrival":1306461374,"nowDesc":273652387,"pastDesc":1524330744,"question":4039293936,"quote":1820859180,"seePoint":565597238,"standPoint":4103137931,"walkDirection":3881930192,"gmapQuery":2834652497,"coord":1669240354}
+    },
+    "yamanaka": {
+      "[0,\"kaga_yamanaka_yu\"]": {"title":2713671264,"intro":3337626214,"arrival":1954961994,"nowDesc":342908361,"pastDesc":401046113,"question":3922063167,"quote":3848286926,"seePoint":360541981,"standPoint":435554935,"walkDirection":2679950057,"gmapQuery":857317276,"coord":4073394776},
+      "[1,\"kaga_korogi_bridge\"]": {"title":593293038,"intro":1345550765,"arrival":294998228,"nowDesc":775077850,"pastDesc":1947851044,"question":2479001568,"quote":3094573162,"seePoint":3428688575,"standPoint":1038591266,"walkDirection":1177288918,"gmapQuery":974258596,"coord":2671982674}
+    },
+    "yamashiro": {
+      "[0,\"kaga_kosoyu\"]": {"title":1707367696,"intro":4226061708,"arrival":3428988232,"nowDesc":4106886229,"pastDesc":187901268,"question":1515585096,"quote":1750078121,"seePoint":294680662,"standPoint":1030738291,"walkDirection":690056413,"gmapQuery":3458027563,"coord":2127508855},
+      "[1,\"kaga_rosanjin\"]": {"title":3007939510,"intro":2719660209,"arrival":4076291395,"nowDesc":195103319,"pastDesc":1916169437,"question":976368124,"quote":4157056466,"seePoint":159828423,"standPoint":3259470576,"walkDirection":3684917302,"gmapQuery":1966400382,"coord":902833844}
+    },
+    "katayamazu": {
+      "[0,\"kaga_ukimido\"]": {"title":3573369685,"intro":168309377,"arrival":735244139,"nowDesc":1978768716,"pastDesc":957031323,"question":3873292131,"quote":3704325180,"seePoint":2684408725,"standPoint":1854879735,"walkDirection":2412771381,"gmapQuery":2912433584,"coord":392564496},
+      "[1,\"kaga_snow\"]": {"title":758600673,"intro":2014838145,"arrival":3338003112,"nowDesc":200725107,"pastDesc":3257762629,"question":3488568308,"quote":1630109360,"seePoint":3321636570,"standPoint":2893302912,"walkDirection":228768861,"gmapQuery":1341560774,"coord":367683470}
+    },
+    "hashitate": {
+      "[0,\"kaga_kitamaebune\"]": {"title":1838022040,"intro":3126139534,"arrival":3541178685,"nowDesc":184806997,"pastDesc":3701271482,"question":202797032,"quote":589580579,"seePoint":1837860155,"standPoint":71026618,"walkDirection":1891037780,"gmapQuery":622929109,"coord":1797883756},
+      "[1,\"kaga_crab\"]": {"title":1192665286,"intro":1364560465,"arrival":1497060840,"nowDesc":2517602932,"pastDesc":3271164921,"question":3283425875,"quote":364692057,"seePoint":291422516,"standPoint":4277939761,"walkDirection":2401878819,"gmapQuery":841761070,"coord":129120815}
+    },
+    "daishoji": {
+      "[0,\"kaga_hyakumeizan\"]": {"title":3131829323,"intro":757775140,"arrival":3442920244,"nowDesc":3098987535,"pastDesc":2252080572,"question":2969137346,"quote":3937908103,"seePoint":641255438,"standPoint":2421621094,"walkDirection":1094048623,"gmapQuery":222473629,"coord":1693774063},
+      "[1,\"kaga_choryutei\"]": {"title":3781397340,"intro":4083919813,"arrival":344738629,"nowDesc":67623624,"pastDesc":2193094463,"question":3500006799,"quote":1215880378,"seePoint":2838786146,"standPoint":286694609,"walkDirection":3927230948,"gmapQuery":1328754517,"coord":1968676046}
+    }
   }
 }

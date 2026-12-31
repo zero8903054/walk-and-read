@@ -8,26 +8,26 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: .28rem;
-  min-height: 32px;
+  min-height: 40px;
   padding: 5px 11px;
   border-radius: 18px;
-  background: rgb(168 213 186 / 9%);
-  border: 1px solid rgb(168 213 186 / 32%);
+  background: var(--wash);
+  border: 1px solid var(--border-strong);
   color: var(--accent-mint);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.station-chip:hover { background: rgb(168 213 186 / 18%); }
+.station-chip:hover { background: var(--bg-card); }
 #miniPlay { width: 66px; min-height: 38px; }
 .resume-row {
-  background: linear-gradient(105deg, #182e2d, #141f29);
+  background: var(--wash);
   border-radius: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 12px 6px 12px 15px;
-  border: 1px solid rgb(168 213 186 / 32%);
+  border: 1px solid var(--border-strong);
 }
 .resume-row button:first-child { overflow: hidden; }
 .sheet-panel.station-panel {
@@ -38,8 +38,8 @@ button { cursor: pointer; }
   width: 100%;
   padding: 18px 12px;
   border-radius: 16px;
-  background: linear-gradient(115deg, #142b2e, #101823 75%);
-  border: 1px solid rgb(168 213 186 / 26%);
+  background: var(--wash);
+  border: 1px solid var(--border-subtle);
 }
 #stationDigits, .station-field {
   text-align: center;
@@ -68,3 +68,38 @@ button { cursor: pointer; }
 @media (min-width: 640px) {
   .sheet-panel.station-panel { margin: 0 auto; }
 }
+
+/* Compact itinerary and departure picker */
+.plan-panel, .plan-preview, #walkPlan {
+  font-size: 13px; line-height: 1.65; color: var(--text-secondary); font-variant-numeric: tabular-nums;
+}
+.plan-panel { padding: 13px 15px; }
+.plan-head,.plan-fields,.plan-links { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.plan-head b, .plan-item strong { color:var(--accent-gold); }
+.plan-panel input,.plan-panel select,.plan-fields button {
+  color-scheme:inherit; border:1px solid var(--border-strong); min-height:42px; padding:5px 9px;
+  border-radius:10px; font-size:13px; background:var(--bg-card); color:var(--text-primary); min-width:0;
+}
+.plan-fields { margin:6px 0 9px; }
+.plan-fields input { flex:1; width:0; max-width:100%; }
+.plan-head select { max-width:72%; font-size:13px; min-height:40px; }
+.plan-head button, .plan-links button, #walkPlan a, .plan-item a, #plannerControls a { color:var(--accent-mint); }
+.plan-links { flex-wrap:wrap; justify-content:flex-start; gap:14px; margin-top:5px; }
+.plan-links button { margin-left:auto; }
+.plan-fields button[aria-pressed=true] { background:var(--accent-gold); color:var(--on-action); }
+.plan-panel p,.plan-preview p,.plan-note { margin-top:5px; color:var(--text-muted); font-size:13px; }
+.plan-panel summary,.plan-preview summary { color:var(--accent-mint); cursor:pointer; padding:5px 0; }
+#routesCardsContainer > .plan-preview { margin-top:0; padding:0 14px; }
+.plan-item { border-left:1px solid var(--border-strong); padding:6px 0 6px 12px; position:relative; margin-left:4px; }
+.plan-item:before { content:''; width:7px; height:7px; border-radius:50%; position:absolute; top:13px; left:-4px; background:var(--accent-sky); }
+.plan-item button { color:var(--text-primary); text-align:left; line-height:1.8; font-size:13px; }
+.plan-item time { color:var(--accent-gold); margin-right:6px; }
+.plan-item p { margin-top:1px; }
+.plan-warn,.plan-preview h4,.plan-panel h4 { color:var(--warning); }
+.plan-preview h4,.plan-panel h4 { margin:12px 0 3px; font-weight:600; }
+#walkPlan { border-bottom:1px solid var(--border-subtle); padding-bottom:8px; }
+#walkPlan p { color:var(--text-primary); }
+#dqMapDetailBox a { color:var(--accent-mint); }
+.plan-item button.plan-skip { float:right; font-size:13px; color:var(--accent-sky); padding:3px 9px; margin-left:3px; background:var(--wash); border-radius:12px; }
+.plan-item button:not(.plan-skip) { max-width:calc(100% - 52px); }
+#guidePlan button { max-width:100%; }
