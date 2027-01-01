@@ -1,0 +1,150 @@
+/* Every view uses the same foreground/background pair as the current sky. */
+.step-primary, .step-secondary, .step-chip, .area-list .app-card > .step-chip {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  border-radius:14px; font:700 17px/1.35 -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;
+  min-height:52px; padding:10px 15px; box-shadow:0 3px 9px var(--shade);
+  background:var(--action); color:var(--on-action); text-align:center;
+}
+.step-primary { width:100%; }
+.step-secondary, .step-chip.unavailable, #trStamp:not(:disabled) {
+  background:var(--wash); color:var(--action); box-shadow:none; border:1px solid var(--border-strong);
+}
+.step-secondary { min-height:44px; font-size:15px; white-space:nowrap; }
+.step-chip, .area-list .app-card > .step-chip {
+  flex:none; min-height:44px; padding:9px 12px; font-size:15px; border-radius:12px; gap:7px;
+}
+.step-chip::after, .step-forward::after {
+  content:""; display:inline-block; width:9px; height:9px; flex:none; transform:rotate(-45deg);
+  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+}
+.step-primary:active, .step-secondary:active, :active > .step-chip { transform:translateY(1px); }
+.step-primary:focus-visible, [role=button]:focus-visible, summary:focus-visible {
+  outline:3px solid var(--action); outline-offset:2px;
+}
+.fold > summary, #helpSteps .fold > summary {
+  display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:7px;
+  color:var(--action); font-size:14px; font-weight:650; line-height:1.45;
+  cursor:pointer; list-style:none; padding:10px 2px;
+}
+.fold > summary::-webkit-details-marker { display:none; }
+.fold > summary::after {
+  content:""; margin:0 5px 4px auto; display:block; flex:none; width:9px; height:9px;
+  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+.fold[open] > summary::after { transform:rotate(225deg); margin-block:4px 0; }
+.fold[open] > summary { margin-bottom:6px; border-bottom:1px solid var(--border-subtle); }
+.fold[open] { padding-bottom:10px; }
+#helpSteps .fold[open] { padding-bottom:0; }
+#helpSteps .fold > summary { font-size:16px; }
+#helpSteps .fold[open] > summary { border:0; margin:0; }
+
+/* Area and itinerary choices */
+#homeHeroBannerImg { height:clamp(144px,39vw,168px) !important; }
+#view-home .area-list > .app-card { padding:12px; gap:10px; }
+#view-home .area-list [id^="homeCardBadge-"] { display:inline-block; margin-top:4px; }
+#view-home .atlas [id^="homeCardSub-"] { white-space:normal; font-size:14px; margin-bottom:8px; }
+#homeCardSub-kaga::before { content:"加賀　"; font-weight:650; color:var(--action); }
+#homeCardSub-shimokita::before { content:"下北澤　"; font-weight:650; color:var(--action); }
+.area-list > .app-card, #routesCardsContainer > .app-card { background:var(--bg-card); }
+.resume-open { display:flex; min-width:0; flex:1; align-items:center; justify-content:space-between; gap:6px; text-align:left; }
+#resumeRow { border-color:var(--action); gap:3px; }
+#resumeRoute { white-space:normal; line-height:1.4; }
+.atlas { padding-inline:12px; }
+#tripSummary { color:var(--text-primary); font-size:14px; flex:1; font-variant-numeric:tabular-nums; }
+#plannerControls { padding:10px 0 0; border:0; }
+#routesCardsContainer > .app-card:has(+ .plan-preview) {
+  border-radius:16px 16px 0 0; box-shadow:none; margin-block:0; border-bottom:0;
+}
+#routesCardsContainer > .plan-preview {
+  margin-top:0; border:1px solid var(--border-subtle); border-top:0; border-radius:0 0 16px 16px;
+  background:var(--bg-card); box-shadow:0 4px 5px var(--shade); margin-bottom:12px;
+}
+.plan-preview .fold > summary { border-top:1px solid var(--border-subtle); }
+.plan-preview .fold .plan-warn { font-size:12px; font-weight:550; }
+.plan-preview .access-open { margin-block:10px 4px; }
+#routesCardsContainer .route-about { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; }
+#routesCardsContainer [id^="routeCardCount-"] {
+  font-size:13px; padding:1px 6px; background:var(--wash); color:var(--action); border-radius:6px;
+}
+.plan-end { display:flex; gap:8px; padding-top:10px; margin-top:12px; border-top:1px solid var(--border-subtle); }
+.access-next {
+  position:sticky; bottom:0; background:var(--bg-card); padding-block:10px;
+  display:flex; gap:8px; margin-top:14px; border-top:1px solid var(--border-subtle);
+}
+.access-next .step-secondary { order:-1; }
+#accessDialog { scroll-padding-block:70px 80px; }
+
+/* The dock and tabs share one bottom inset, including on iPhones with a home indicator. */
+:root { --tabs-height:calc(62px + max(10px, env(safe-area-inset-bottom,0px))); }
+#bottomTabBar { height:var(--tabs-height); padding-top:5px; }
+#viewsRoot .step-dock {
+  position:fixed; bottom:var(--tabs-height); z-index:29; left:50%; transform:translateX(-50%);
+  width:min(100%,430px); background:var(--bg-card); border-top:1px solid var(--border-subtle);
+  margin:0; padding:9px 14px; box-shadow:0 -5px 14px var(--shade);
+}
+#mainViewport:has(section:not(.hidden) > .step-dock) { padding-bottom:calc(var(--tabs-height) + 94px); }
+html:has(section:not(.hidden) > .step-dock) { scroll-padding-bottom:calc(var(--tabs-height) + 86px); }
+#btnLeavePub { min-height:52px; font-size:17px; }
+#view-walk > .app-card { padding:12px; }
+/* Keep a native station picker, with one readable station name for long stops. */
+.stop-picker {
+  position:relative; flex:1; display:flex; align-items:center; gap:9px; min-width:0;
+  min-height:46px; padding:7px 14px; border-radius:14px; color:var(--action);
+  background:var(--bg-card); border:1px solid var(--border-strong);
+}
+.stop-picker::after {
+  content:""; margin:0 1px 4px auto; flex:none; width:9px; height:9px; transform:rotate(45deg);
+  border:solid currentColor; border-width:0 2px 2px 0;
+}
+.stop-picker:focus-within { outline:3px solid var(--action); }
+.stop-picker:has(#questStopSelect.hidden) { display:none; }
+#questStopSelect { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer; }
+#statStopIdx { font-size:14px; margin-right:0; font-weight:700; }
+#walkWindowTag { white-space:normal; margin:0; font-size:17px; }
+#walkBookTag { flex:1; font-size:13px; }
+#walkCoordTag { font-size:14px; }
+.stop-address { margin-bottom:8px; }
+#walkCompactDirBar[aria-expanded=true] + #walkOrientationCard #directionTitle { display:none; }
+#walkDirections .stop-address, #stageSettings #customAudioStatusBadge { margin-left:0; }
+#view-guide .step-secondary { white-space:normal; }
+#view-guide .step-primary, #guidePlan .story-open { text-wrap:pretty; }
+#walkHint, #walkAlert { font-size:14px; line-height:1.5; }
+#walkAlert { padding:6px 10px; background:var(--wash); border-radius:9px; }
+#walkOrientationCard { padding:0 12px; }
+#standLine { display:flex; align-items:baseline; gap:10px; padding:10px 0; line-height:1.6; font-size:15px; }
+#standLine b, #walkDirections b { color:var(--action); flex:none; font-size:14px; }
+#walkDirections > summary { border-top:1px solid var(--border-subtle); }
+#walkDirections[open] > summary { margin-bottom:0; border-bottom:0; }
+#walkAccess, #stageSettings p, #walkDirections .text-xs { margin-bottom:10px; }
+#walkPlan { padding-top:6px; }
+#walkCompactDirBar[aria-expanded=true] .truncate { white-space:nowrap; }
+#trMore { margin-inline:12px; border-top:1px solid var(--border-subtle); }
+#trMore #trHint, #trMore .tr-tools { padding-inline:0; }
+#stageSettings > summary { padding-bottom:6px; }
+#view-walk > .app-card > .tr-walk { margin-bottom:0; }
+#view-map div:has(> #googleMapIframe) { height:clamp(146px,26svh,260px) !important; }
+#dqMapDetailBox .grid { grid-template-columns:auto minmax(0,1fr); }
+#dqMapDetailBox .grid > .step-primary { font-size:16px; min-height:48px; }
+#dqMapDetailBox .dq-btn { border-radius:14px; }
+#view-discuss #dqChatInput { min-width:0; }
+#view-discuss:has(#dqChatInput:focus) .step-dock { display:none; }
+#victoryModal > div { max-height:90dvh; overflow:auto; }
+#finishReading, #trSave { min-height:52px; font-size:17px; }
+@media (max-width:375px) {
+  #view-home .area-list > .app-card, #routesCardsContainer > .app-card { gap:7px; padding:10px 8px; }
+  .step-chip, .area-list .app-card > .step-chip { padding-inline:9px; gap:4px; font-size:14px; }
+  #view-home .area-list img, #routesCardsContainer .app-card img { width:36px; height:36px; padding:3px; }
+  #routesCardsContainer > .plan-preview { padding-inline:8px; }
+  #view-home .area-heading h2 { font-size:17px; }
+  #joinStation { padding-inline:7px; }
+  #btnLeavePub { font-size:15px; padding-inline:6px; }
+  .plan-preview .fold > summary { flex-wrap:wrap; gap:4px; font-size:13px; }
+}
+@media (max-height:520px) {
+  #topBar { position:static; }
+  :root { --tabs-height:calc(48px + max(10px,env(safe-area-inset-bottom,0px))); }
+  #bottomTabBar .tab-item { flex-direction:row; gap:4px; align-items:center; justify-content:center; }
+  #bottomTabBar .tab-item img { width:18px; height:18px; }
+  #viewsRoot .step-dock { padding-block:5px; }
+  #btnLeavePub { min-height:44px; }
+}

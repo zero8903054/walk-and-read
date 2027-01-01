@@ -154,7 +154,7 @@ function initNaturalVoices() {
     const opt = document.createElement("option");
     opt.value = v.voiceURI;
     const isHigh = /natural|neural|siri|premium|enhanced|google|xiaoxiao|hsiaochen/i.test(v.name);
-    opt.textContent = `${isHigh ? "✨ [高自然人聲] " : "🎙️ "}${v.name} (${v.lang})`;
+    opt.textContent = `${isHigh ? "[高自然人聲] " : ""}${v.name} (${v.lang})`;
     sel.appendChild(opt);
   });
   if (pool.length && !pool.some(v=>v.voiceURI===selectedVoiceURI)) selectedVoiceURI=pool[0].voiceURI;
@@ -196,7 +196,11 @@ function updateCustomAudioBadge() {
   const s = questStops[curStopIdx];
   const badge = $("customAudioStatusBadge");
   if (!badge || !s) return;
-  badge.innerHTML = replaceEmojisWithIcons(s.customAudioUrl ? "<span>🎤 真人旁白</span>" : "<span>🎙️ 自然人聲</span>");
+  const kind = s.customAudioUrl ? "recording" : "synthesis";
+  if (badge.getAttribute("data-voice") !== kind || !badge.querySelector?.("img")) {
+    badge.setAttribute("data-voice",kind);
+    badge.innerHTML = replaceEmojisWithIcons(s.customAudioUrl ? "<span>🎤 真人旁白</span>" : "<span>🎙️ 自然人聲</span>");
+  }
   badge.className = (s.customAudioUrl ? "text-[#e6d8a8] font-bold" : "text-[#a8d5ba]") + " shrink-0 ml-2";
   updateBgmUiBadge();
 }
@@ -227,7 +231,6 @@ function clearCustomStopAudio() {
 }
 
 async function toggleRecordStopNarration() {
-  const btn = $("liveRecStopBtn");
   if (!isRecordingNarration) {
     try {
       const stop = questStops[curStopIdx];
@@ -244,13 +247,13 @@ async function toggleRecordStopNarration() {
       };
       mediaRecorder.start();
       isRecordingNarration = true;
-      if (btn) btn.textContent = "⏹ 錄音中...點擊完成";
+      setTapeKey("liveRecStopBtn","stop","結束錄音");
     } catch {
-      alert("無法開啟麥克風，請確認瀏覽器已允許麥克風權限，或改用「📂 上傳 MP3」。");
+      alert("無法開啟麥克風，請確認瀏覽器已允許麥克風權限，或改用「上傳 MP3」。");
     }
   } else {
     isRecordingNarration = false;
     if (mediaRecorder?.state !== "inactive") mediaRecorder.stop();
-    if (btn) btn.textContent = "🎤 錄製旁白";
+    setTapeKey("liveRecStopBtn","record","錄製旁白");
   }
 }

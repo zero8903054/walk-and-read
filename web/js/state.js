@@ -144,7 +144,8 @@ function refreshActiveRouteViews() {
   loadSavedCustomizations();
   syncStopDropdowns();
   renderWalkView();
-  renderPixelMap();
+  // The map tab renders pins and the directory when opened. A station link only needs the reader.
+  if (currentViewId === "view-map") renderPixelMap();
   renderPubView();
   populateStudioFields(0);
 }
@@ -218,7 +219,7 @@ function switchKagaStationStart(startKey) {
   syncStartSelection();
   rebuildKagaStationStops();
 
-  if (currentArea === "kaga" && isKagaStationRoute(currentKagaRoute)) {
+  if (currentViewId !== "view-departure" && currentArea === "kaga" && isKagaStationRoute(currentKagaRoute)) {
     switchKagaRoute(currentKagaRoute);
   }
   renderRoutesScreen();

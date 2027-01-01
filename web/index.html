@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta id="themeColor" name="theme-color" content="#141923" />
   <title>小說裡的風景：日本聲音走讀（石川・加賀溫泉 × 東京・下北澤）</title>
-  <link rel="stylesheet" href="css/utilities.css?v=20261231e" />
-  <link rel="stylesheet" href="css/continuity.css?v=20261231e" />
-  <link rel="stylesheet" href="css/style.css?v=20261231e" />
-  <link rel="stylesheet" href="css/palette.css?v=20261231e" />
-  <link rel="stylesheet" href="css/reader.css?v=20261231e" />
-  <link rel="stylesheet" href="css/kaga-stories.css?v=20261231e" />
-  <link rel="stylesheet" href="css/transport.css?v=20261231e" />
+  <link rel="stylesheet" href="css/utilities.css?v=20270101m" />
+  <link rel="stylesheet" href="css/continuity.css?v=20270101m" />
+  <link rel="stylesheet" href="css/style.css?v=20270101m" />
+  <link rel="stylesheet" href="css/palette.css?v=20270101m" />
+  <link rel="stylesheet" href="css/reader.css?v=20270101m" />
+  <link rel="stylesheet" href="css/kaga-stories.css?v=20270101m" />
+  <link rel="stylesheet" href="css/transport.css?v=20270101m" />
+  <link rel="stylesheet" href="css/traveler.css?v=20270101m" />
+  <link rel="stylesheet" href="css/steps.css?v=20270101m" />
+  <link rel="stylesheet" href="css/recorder.css?v=20270101m" />
+  <link rel="stylesheet" href="css/departure.css?v=20270101m" />
+  <link rel="stylesheet" href="css/reading.css?v=20270101m" />
+  <link rel="stylesheet" href="css/ink.css?v=20270101m" />
 </head>
 <body class="min-h-screen antialiased sm:py-4 px-0 sm:px-3 m-0 flex flex-col items-center justify-start">
 
@@ -28,15 +34,13 @@
           <button id="topVoiceBtn" data-no-inline-edit="true" onclick="openVoiceModal()" title="調整旁白與語速">🎙️<span>旁白</span></button>
           <button id="soundBtn" data-no-inline-edit="true" onclick="toggle8BitAudio()" title="切換聲音">🔊<span>有聲</span></button>
           <button id="readerHelp" onclick="showReader('helpDialog')" aria-haspopup="dialog">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5.9-1.5 2.2M12 17v.15"/>
-            </svg><span>說明</span>
+            <span>說明</span>
           </button>
         </div>
       </div>
       <div class="reader-sky" data-no-inline-edit="true">
         <button id="skyControl" onclick="showReader('paletteDialog')" aria-haspopup="dialog">
-          <span id="skyIcon"></span><span id="skyLabel"></span><span id="skyAction">自動配色</span><span aria-hidden="true">⌄</span>
+          <span id="skyIcon"></span><span id="skyLabel"></span><span id="skyAction">自動配色</span><span id="skyMenuMark" aria-hidden="true">⌄</span>
         </button>
         <button id="headerStartPill" data-no-inline-edit="true" class="hidden" onclick="showReader('originDialog')" aria-haspopup="dialog">白山台 ▾</button>
       </div>
@@ -63,12 +67,12 @@
         </div>
       </div>
       <div id="miniPlayer" data-no-inline-edit="true" class="hidden mt-2.5 pt-2 border-t border-white/10 flex items-center gap-3">
-        <img class="w-9 h-9 always-color" src="assets/icons/e_headphones.png" alt="" />
+        <img class="w-9 h-9 always-color" src="assets/icons/e_headphones.png?v=ink10" alt="" />
         <button onclick="openFeaturePage('walk')" class="flex-1 min-w-0 text-left" aria-label="返回走讀播放器">
           <span id="miniStatus" class="block text-[11px] text-[#a8d5ba]"></span>
           <span id="miniTitle" class="block text-[13px] font-semibold truncate"></span>
         </button>
-        <button id="miniPlay" class="station-chip px-4 py-2" onclick="toggleWalkPlay()">暫停</button>
+        <button id="miniPlay" class="tape-key" onclick="toggleWalkPlay()">暫停</button>
       </div>
     </header>
 
@@ -121,30 +125,39 @@
   </div>
 
   <!-- 模組化腳本（嚴格單一職責 ≤ 300 行） -->
-  <script src="js/dom.js?v=20261231e"></script>
-  <script src="js/sheet.js?v=20261231e"></script>
-  <script src="js/data-loader.js?v=20261231e"></script>
-  <script src="js/views-portal.js?v=20261231e"></script>
-  <script src="js/views-features.js?v=20261231e"></script>
-  <script src="js/views-studio.js?v=20261231e"></script>
-  <script src="js/storage.js?v=20261231e"></script>
-  <script src="js/planner.js?v=20261231f"></script>
-  <script src="js/plan-view.js?v=20261231f"></script>
-  <script src="js/transport.js?v=20261231e"></script>
-  <script src="js/kaga-stories.js?v=20261231f"></script>
-  <script src="js/state.js?v=20261231f"></script>
-  <script src="js/audio.js?v=20261231e"></script>
-  <script src="js/narration.js?v=20261231f"></script>
-  <script src="js/stations.js?v=20261231f"></script>
-  <script src="js/navigation.js?v=20261231f"></script>
-  <script src="js/walk.js?v=20261231f"></script>
-  <script src="js/map.js?v=20261231e"></script>
-  <script src="js/discuss.js?v=20261231f"></script>
-  <script src="js/auth.js?v=20261231e"></script>
-  <script src="js/inline-edit.js?v=20261231e"></script>
-  <script src="js/studio.js?v=20261231e"></script>
-  <script src="js/appearance.js?v=20261231e"></script>
-  <script src="js/reader.js?v=20261231f"></script>
-  <script src="js/main.js?v=20261231e"></script>
+  <script src="js/ink.js?v=20270101m"></script>
+  <script src="js/recorder.js?v=20270101m"></script>
+  <script src="js/dom.js?v=20270101m"></script>
+  <script src="js/sheet.js?v=20270101m"></script>
+  <script src="js/data-loader.js?v=20270101m"></script>
+  <script src="js/views-portal.js?v=20270101m"></script>
+  <script src="js/views-features.js?v=20270101m"></script>
+  <script src="js/views-studio.js?v=20270101m"></script>
+  <script src="js/storage.js?v=20270101m"></script>
+  <script src="js/planner.js?v=20270101m"></script>
+  <script src="js/plan-view.js?v=20270101m"></script>
+  <script src="js/transport.js?v=20270101m"></script>
+  <script src="js/kaga-stories.js?v=20270101m"></script>
+  <script src="js/state.js?v=20270101m"></script>
+  <script src="js/audio.js?v=20270101m"></script>
+  <script src="js/narration.js?v=20270101m"></script>
+  <script src="js/stations.js?v=20270101m"></script>
+  <script src="js/navigation.js?v=20270101m"></script>
+  <script src="js/walk.js?v=20270101m"></script>
+  <script src="js/map.js?v=20270101m"></script>
+  <script src="js/discuss.js?v=20270101m"></script>
+  <script src="js/auth.js?v=20270101m"></script>
+  <script src="js/inline-edit.js?v=20270101m"></script>
+  <script src="js/studio.js?v=20270101m"></script>
+  <script src="js/appearance.js?v=20270101m"></script>
+  <script src="js/reader.js?v=20270101m"></script>
+  <script src="js/traveler-art.js?v=20270101m"></script>
+  <script src="js/traveler-props.js?v=20270101m"></script>
+  <script src="js/traveler-views.js?v=20270101m"></script>
+  <script src="js/traveler-log.js?v=20270101m"></script>
+  <script src="js/traveler-stage.js?v=20270101m"></script>
+  <script src="js/traveler-gps.js?v=20270101m"></script>
+  <script src="js/traveler.js?v=20270101m"></script>
+  <script src="js/main.js?v=20270101m"></script>
 </body>
 </html>

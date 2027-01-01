@@ -184,7 +184,10 @@ function openAccess(key) {
       ${warning?`<p class="access-warning">${warning}</p>`:""}
     </div><p id="accessFeedback" role="status"></p>${content}${timeHint}
     <p class="access-foot">交通資料核對至 2026/12/31，步行時間為估算。班次和車資以當日公告為準，地圖需連網。</p>
-    <button class="reader-done pill-primary" type="button" onclick="dismissReader('accessDialog')">${list?"回到路線清單":"回到原頁"}</button>`);
+    <div class="access-next">
+      ${list?`<button id="accessContinue" class="step-primary step-forward" onclick="dismissReader('accessDialog');${noStops?"editDeparture()":`selectRouteAndOpenHub('${key}')`}">${noStops?"調整出發時間":"去第一站"}</button>`:""}
+      <button class="${list?"step-secondary":"step-primary"}" type="button" onclick="dismissReader('accessDialog')">${list?"回清單":"回到原頁"}</button>
+    </div>`);
   if (!$("accessDialog").open) showReader("accessDialog");
   else $("accessDialog").scrollTop=0;
 }

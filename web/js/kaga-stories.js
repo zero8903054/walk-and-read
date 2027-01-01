@@ -82,8 +82,6 @@ function renderStoryHeading(s) {
   if (!book) return;
   setText("storyName",book.title);
   setText("storyChapter",curStage==="arrived" && end ? book.issue : s.chapter||shortStopName(s));
-  setText("cmdStage-arrived",end?"3. 結局與提問":"3. 想一想");
-  setText("stageDoneLabel",end?"聽結局":"聽收尾");
   setText("rightFrontAlert",end?"中產階級自救會":"留給你的問題");
 }
 
@@ -119,7 +117,7 @@ function openStory(key) {
     '</p><p class="story-hook">'+safeText(book.hook)+'</p>'+
     '<p class="story-context">收錄全部站點，含本次略過的景點。故事依親身經歷改寫，部分地點借景敘事。</p>'+
     chapters+storyFinalHtml(book)+
-    '<button class="reader-done dq-btn" id="playFinal" onclick="playStoryFinal()">只聽結尾議題</button>'+
+    '<button class="tape-key" id="playFinal" onclick="playStoryFinal()">只聽結尾議題</button>'+
     '<footer class="story-references"><h3>故事出處與延伸閱讀</h3><p>'+
     safeText(book.basis)+'</p>'+book.readings.map(r=>planLink(r.url,safeText(r.label))).join("")+
     '</footer><button class="reader-done pill-primary" onclick="dismissReader(\'storyDialog\')">回到走讀</button>');
@@ -127,7 +125,8 @@ function openStory(key) {
   const available=!!window.speechSynthesis;
   toggleHidden("storySpeak",!available);
   toggleHidden("playFinal",!available);
-  setText("storySpeak",sound8BitOn?"朗讀全篇":"開聲音朗讀");
+  setTapeKey("storySpeak","play",sound8BitOn?"朗讀全篇":"開聲朗讀");
+  setTapeKey("playFinal","forward","聽結尾","只聽結尾議題");
   setText("storyVoiceNote",available?"":"此裝置未提供語音，可直接閱讀全文。");
   showReader("storyDialog");
 }
@@ -146,7 +145,7 @@ function toggleEdition() {
   if (!ed) return;
   if (ed.track && ed.track===activeRun?.track) {
     cancelPlayback();
-    setText("storySpeak","繼續朗讀");
+    setTapeKey("storySpeak","play","繼續朗讀");
     setText("storyVoiceNote","已暫停");
     return;
   }
@@ -157,13 +156,13 @@ function toggleEdition() {
     const text=ed.finalOnly ? finale : storyJoin(...ed.sections,finale);
     const track=ed.track=createTrack(text,()=>{
       if (storyEdition!==ed) return;
-      setText("storySpeak",ed.finalOnly?"朗讀全篇":track.captions?"重試朗讀":"再聽一次");
+      setTapeKey("storySpeak",ed.finalOnly?"play":"replay",ed.finalOnly?"朗讀全篇":track.captions?"重試朗讀":"再聽一次");
       setText("storyVoiceNote",track.captions?"無法朗讀，請閱讀下方全文。":ed.finalOnly?"結尾朗讀結束":"全篇朗讀結束");
       ed.finalOnly=false;
       ed.track=null;
     },(pct,label)=>setText("storyVoiceNote",label));
   }
-  setText("storySpeak","暫停朗讀");
+  setTapeKey("storySpeak","pause","暫停朗讀");
   playTrack(ed.track);
 }
 

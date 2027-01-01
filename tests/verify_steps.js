@@ -1,0 +1,182 @@
+// Verify that a visitor can follow the primary controls without exposing every detail.
+const { JSDOM, VirtualConsole } = require("jsdom");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+async function verify() {
+  const errors=[], vc=new VirtualConsole();
+  for (const event of ["error","jsdomError"]) vc.on(event,e=>errors.push(String(e)));
+  const {window:w}=new JSDOM(fs.readFileSync(process.argv[2] || "WalkRead.html","utf8"),{
+    url:"https://example.test/walk/", runScripts:"dangerously", virtualConsole:vc,
+    beforeParse(win) {
+      win.scrollTo=()=>{};
+      win.Date.now=()=>Date.parse("2027-01-08T02:00:00Z");
+      win.localStorage.setItem("lw_palette_v1", JSON.stringify("rain"));
+    }
+  });
+  const d=w.document, get=id=>d.getElementById(id), find=sel=>d.querySelector(sel);
+  const visible=el=>!!el && !el.closest(".hidden,[hidden],dialog:not([open])") &&
+    (!el.closest("details:not([open])") || !!el.closest("summary"));
+  function click(el) {
+    if (typeof el==="string") el=get(el);
+    assert.ok(visible(el),"Control is not available: "+el?.id);
+    el.click();
+  }
+  function primary(id) {
+    const active=[...d.querySelectorAll("#walkDock .step-primary")].filter(visible);
+    assert.deepEqual(active.map(b=>b.id),[id]);
+  }
+  try {
+    await new Promise(resolve=>w.addEventListener("load",resolve,{once:true}));
+    await new Promise(resolve=>setTimeout(resolve,25));
+    assert.deepEqual(errors,[]);
+    assert.ok(!visible(get("mapPinCard-kaga")));
+    click("homeJapanMapTag");
+    assert.ok(visible(get("mapPinCard-kaga")));
+    click("homeJapanMapTag");
+    click(find(".area-list .step-chip"));
+    assert.ok(visible(get("view-departure")) && visible(get("planTime")));
+    assert.ok(!visible(get("view-routes")) && !visible(get("bottomTabBar")));
+    assert.ok(!visible(get("planMeal")) && !visible(get("tripSettings")));
+    click("btnBackHierarchy");
+    assert.ok(visible(get("view-home")));
+    click("homeCardTitle-kaga");
+    click("startPointBtn-matsugaoka");
+    assert.equal(get("startPointBtn-matsugaoka").getAttribute("aria-pressed"),"true");
+    assert.equal(get("startPointBtn-hakusandai").getAttribute("aria-pressed"),"false");
+    const date=get("planDate"), time=get("planTime");
+    assert.ok(visible(date) && date.type==="date" && time.type==="time");
+    date.value="2027-01-10";
+    date.dispatchEvent(new w.Event("change"));
+    assert.equal(get("planNow").getAttribute("aria-pressed"),"false");
+    assert.match(get("tripSummary").textContent,/01\/10/);
+    date.value="2027-01-08";
+    date.dispatchEvent(new w.Event("change"));
+    time.value="";
+    click("tripDone");
+    assert.ok(visible(get("planTime")));
+    click("planNow");
+    assert.equal(get("planNow").getAttribute("aria-pressed"),"true");
+    time.value="22:25";
+    time.dispatchEvent(new w.Event("input",{bubbles:true}));
+    assert.equal(get("planNow").getAttribute("aria-pressed"),"false");
+    assert.equal(get("planTime"),time);
+    assert.equal(get("planDate"),date);
+    click("tripDone");
+    assert.ok(!visible(date));
+    assert.ok(visible(get("view-routes")) && !visible(get("planTime")) && !find("details[data-plan][open]"));
+    assert.match(get("tripSummary").textContent,/松が丘.*22:25/);
+    click("tripSettings");
+    assert.equal(date.value+"T"+time.value,"2027-01-08T22:25");
+    assert.equal(get("startPointBtn-matsugaoka").getAttribute("aria-pressed"),"true");
+    click("startPointBtn-hakusandai");
+    click("btnBackHierarchy");
+    assert.ok(visible(get("view-routes")));
+    assert.match(get("tripSummary").textContent,/白山台.*22:25/);
+    click(get("routeCardTitle-hashitate"));
+    const unavailable=find("details[data-plan=hashitate]");
+    assert.ok(unavailable.open && visible(get("view-routes")));
+    click(unavailable.querySelector(".step-secondary"));
+    assert.ok(visible(get("planTime")));
+    w.changeDeparture("2027-01-08T11:00");
+    click("tripDone");
+    assert.ok(!visible(get("view-departure")) && !visible(get("planTime")) && visible(get("tripSettings")));
+    const row=find("details[data-plan=station_back]");
+    assert.ok(!visible(row.querySelector("[data-access]")));
+    click(row.querySelector("summary"));
+    click(row.querySelector(".plan-end .step-secondary"));
+    assert.ok(!row.open);
+    click(row.querySelector("summary"));
+    click(row.querySelector(".plan-end .step-primary"));
+    primary("walkStartBtn");
+    click("btnBackHierarchy");
+    const refreshed=find("details[data-plan=station_back]");
+    if (!refreshed.open) click(refreshed.querySelector("summary"));
+    click(refreshed.querySelector("[data-access]"));
+    click("accessContinue");
+    assert.ok(!get("accessDialog").open);
+    primary("walkStartBtn");
+    for (const id of ["walkDirections","stageSettings","trMore"]) assert.ok(!get(id).open);
+    assert.ok(visible(get("walkStandPoint")) && !visible(get("walkDirection")));
+    click("directionTitle");
+    assert.ok(visible(get("walkDirection")));
+    const key=(id,icon,label)=>{
+      assert.ok(visible(get(id)));
+      assert.equal(get(id).dataset.key,icon);
+      assert.ok(get(id).querySelector('svg[aria-hidden=true] path').getAttribute("d"));
+      assert.equal(get(id).querySelector("span").textContent,label);
+      assert.ok(get(id).getAttribute("aria-label"));
+    };
+    key("btnPrevStop","previous","上一站");
+    assert.ok(get("btnPrevStop").disabled);
+    key("walkStartBtn","play","開始走讀");
+    key("btnNextStop","next","下一站");
+    click("btnNextStop");
+    assert.equal(get("questStopSelect").value,"1");
+    assert.ok(!get("btnPrevStop").disabled);
+    click("btnPrevStop");
+    assert.equal(get("questStopSelect").value,"0");
+    click("soundBtn");
+    key("walkStartBtn","play","靜音播放");
+    click("walkStartBtn");
+    key("walkPlayBtn","pause","暫停");
+    click(find("#stageSettings summary"));
+    key("cmdStage-walking","replay","重播本站");
+    click("cmdStage-walking");
+    assert.ok(!get("stageSettings").open);
+    key("walkPlayBtn","pause","暫停");
+    click(find("#stageSettings summary"));
+    key("cmdStage-ready","stop","停止播放");
+    click("cmdStage-ready");
+    primary("walkStartBtn");
+    assert.ok(!get("stageSettings").open);
+    click("walkStartBtn");
+    primary("walkPlayBtn");
+    click("walkPlayBtn");
+    assert.match(get("walkPlayBtn").textContent,/繼續/);
+    key("walkPlayBtn","play","繼續");
+    click("walkCompactDirBar");
+    assert.ok(visible(get("walkDirection")));
+    click("walkCompactDirBar");
+    click("btnExpandDialog");
+    assert.equal(get("btnExpandDialog").getAttribute("aria-expanded"),"true");
+    click("walkPlayBtn");
+    click("btnForceArrive");
+    primary("walkArrivedNextBtn");
+    key("walkArrivedNextBtn","next","下一站");
+    assert.ok(!visible(get("btnNextStop")));
+    assert.ok(!visible(get("btnForceArrive")));
+    click("walkArrivedNextBtn");
+    assert.equal(get("questStopSelect").value,"1");
+    assert.ok(get("dqDialogText").classList.contains("line-clamp-4"));
+    assert.equal(get("btnExpandDialog").getAttribute("aria-expanded"),"false");
+    primary("walkStartBtn");
+    click("tabBtn-guide");
+    assert.ok(!find("#guidePlan details").open);
+    click("guideReturn");
+    assert.equal(get("questStopSelect").value,"1");
+    click("tabBtn-discuss");
+    assert.ok(!get("notesHistory").open);
+    click("btnLeavePub");
+    assert.equal(get("questStopSelect").value,"2");
+    click("btnBackHierarchy");
+    click("btnBackHierarchy");
+    click(find(".resume-open .step-chip"));
+    assert.equal(get("questStopSelect").value,"2");
+    click("btnBackHierarchy"); click("btnBackHierarchy");
+    click("homeCardTitle-shimokita");
+    assert.ok(visible(get("view-routes")) && !visible(get("view-departure")) && !visible(get("tripSettings")));
+    click(find("#routesCardsContainer .step-chip"));
+    primary("walkStartBtn");
+    w.jumpStop(get("questStopSelect").options.length-1);
+    click("walkStartBtn"); click("btnForceArrive");
+    assert.match(get("walkArrivedNextBtn").textContent,/領取紀念書/);
+    click("walkArrivedNextBtn"); click("victoryDone");
+    assert.ok(visible(get("view-home")) && !visible(get("resumeRow")));
+    assert.deepEqual(errors,[]);
+    console.log("STEPS_OK accessible actions, closed route, settings, transit, narration, change station, finish and resume");
+  } finally {
+    w.close();
+  }
+}
+verify().catch(e=>{console.error(e);process.exitCode=1;});

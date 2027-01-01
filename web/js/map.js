@@ -53,7 +53,7 @@ function renderPixelMap() {
     pin.setAttribute("role", "button");
     pin.className = `map-chip shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl border cursor-pointer transition ${isAct ? "active bg-[#e6d8a8]/15 border-[#e6d8a8]/60 text-white" : "bg-[#141923] border-white/10 text-slate-300 hover:bg-[#1d2432]"}`;
     pin.innerHTML = `
-      <img src="${sfcLandmarkUrls[s.lmKey || "lm0"]}" class="w-6 h-6 shrink-0" alt="" />
+      <img src="${stationPicture(s)}" class="w-6 h-6 shrink-0" alt="" />
       <div class="text-left min-w-0">${getTwoLineMapLabel(s, idx)}</div>
     `;
     pin.onclick = () => selectMapStopFromDirectory(idx);
@@ -76,22 +76,23 @@ function renderPixelMap() {
 
   setHtml("dqMapDetailBox", `
     <div class="flex items-start gap-3">
-      <img src="${sfcLandmarkUrls[curr.lmKey || "lm0"]}" class="always-color w-11 h-11 rounded-xl bg-[#0e1420] border border-white/10 p-1.5 shrink-0" alt="" />
+      <img src="${stationPicture(curr)}" class="always-color w-11 h-11 rounded-xl bg-[#0e1420] border border-white/10 p-1.5 shrink-0" alt="" />
       <div class="min-w-0 flex-1 space-y-0.5">
         <div class="text-[13px] font-bold text-white leading-snug truncate">${shortStopName(curr)}</div>
         <div class="text-[11px] text-slate-400">🕒 ${hoursTxt}</div>
       </div>
     </div>
-    ${isShimokita?"":`<p class="text-xs text-slate-300">${safeText(curr.nowDesc)} ${planLink(curr.source,"查公告")}</p>`}
     <div class="grid grid-cols-2 gap-2 pt-0.5">
       <a href="${walkNavUrl}" target="_blank" rel="noopener" class="dq-btn py-2 px-3 text-xs text-center text-[#a8c8e0] rounded-full">🚶 步行導航 ↗</a>
-      <button role="button" data-no-inline-edit="true" onclick="startQuestFrom(${mapStopIdx})" class="pill-primary py-2 px-3 text-xs text-center cursor-pointer">${sameTrack ? "返回播放器" : "從這站走讀"}</button>
+      <button role="button" data-no-inline-edit="true" onclick="startQuestFrom(${mapStopIdx})" class="step-primary step-forward">${sameTrack ? "返回播放器" : "從這站走讀"}</button>
     </div>
+    ${isShimokita?"":`<details class="fold"><summary>景點介紹與公告</summary>
+      <p class="text-xs text-slate-300">${safeText(curr.nowDesc)} ${planLink(curr.source,"查公告")}</p></details>`}
   `);
 
   setHtml("mapSpotDirectoryList", questStops.map((st, i) => `
     <div role="button" tabindex="0" onclick="selectMapStopFromDirectory(${i})" class="p-3 rounded-2xl border ${i === mapStopIdx ? "bg-[#1d2432] border-[#e6d8a8]/45" : "bg-[#0e131d] border-white/10"} flex items-start gap-3 cursor-pointer hover:bg-[#1d2432] transition">
-      <img src="${sfcLandmarkUrls[st.lmKey || "lm0"]}" class="always-color w-10 h-10 rounded-xl bg-[#141923] border border-white/10 p-1.5 shrink-0" alt="" />
+      <img src="${stationPicture(st)}" class="always-color w-10 h-10 rounded-xl bg-[#141923] border border-white/10 p-1.5 shrink-0" alt="" />
       <div class="min-w-0 flex-1 space-y-1">
         <div class="font-bold text-white flex items-center justify-between gap-2">
           <span class="truncate">${shortStopName(st)}</span>

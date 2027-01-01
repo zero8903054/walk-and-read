@@ -19,7 +19,6 @@ button { cursor: pointer; }
   font-variant-numeric: tabular-nums;
 }
 .station-chip:hover { background: var(--bg-card); }
-#miniPlay { width: 66px; min-height: 38px; }
 .resume-row {
   background: var(--wash);
   border-radius: 16px;

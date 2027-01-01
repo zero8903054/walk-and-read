@@ -1,0 +1,84 @@
+/* Departure is a full step, not a drawer on the list of routes. */
+#view-departure { color:var(--text-primary); padding:4px 3px 18px; }
+#departureTitle {
+  font:700 25px/1.5 var(--book); letter-spacing:.055em; margin-bottom:18px; outline:none;
+}
+#view-departure h3, #view-departure #routesKagaStartPrompt { font-size:17px; font-weight:700; }
+.inn-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px; }
+.inn-choice {
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:7px; padding:15px 4px 12px; border-radius:19px; background:var(--bg-card);
+  border:2px solid var(--border-subtle); font-weight:700; box-shadow:0 3px 4px var(--shade);
+}
+.inn-choice::after {
+  content:""; position:absolute; top:9px; right:9px; border:1px solid var(--border-strong);
+  width:21px; height:21px; border-radius:50%; background:var(--bg-card);
+}
+.inn-choice[aria-pressed=true] {
+  border-color:var(--action); background:var(--wash); color:var(--action);
+}
+.inn-choice[aria-pressed=true]::after {
+  background:var(--action); color:var(--on-action); border-color:transparent;
+}
+.inn-choice[aria-pressed=true]::before {
+  content:""; position:absolute; z-index:1; right:15px; top:15px; width:10px; height:6px;
+  border-left:2px solid var(--on-action); border-bottom:2px solid var(--on-action); transform:rotate(-45deg);
+}
+.inn-art { width:64px; height:64px; object-fit:contain; image-rendering:auto; }
+.depart-time { margin-top:21px; }
+.depart-head, #tripSettings { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#planNow, #planMode, #tripSettings strong {
+  color:var(--action); font-size:14px; font-weight:700; padding:8px 10px;
+  background:var(--wash); border:1px solid var(--border-strong); border-radius:12px; white-space:nowrap;
+}
+#planNow, #planMode { min-height:44px; }
+#planNow[aria-pressed=true]::before { content:"✓ "; }
+.depart-fields {
+  display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr); gap:10px; margin:8px 0;
+}
+.depart-fields label {
+  display:flex; align-items:center; min-width:0; min-height:52px; padding-inline:11px 4px; gap:6px;
+  border-radius:13px; border:1px solid var(--border-strong); color:var(--action); background:var(--bg-card);
+}
+.depart-fields svg {
+  width:19px; height:19px; stroke:currentColor; stroke-width:1.85; stroke-linejoin:round;
+  fill:none; stroke-linecap:round; flex-shrink:0; pointer-events:none;
+}
+.depart-fields #planTime, .depart-fields #planDate {
+  display:block; min-width:0; width:100%; min-height:48px; padding:10px 0; line-height:1.65;
+  font-size:16px; font-variant-numeric:tabular-nums; background:transparent; color:var(--text-primary);
+}
+.depart-fields input::-webkit-date-and-time-value { text-align:left; min-height:1.5em; }
+.depart-action {
+  position:sticky; bottom:0; z-index:2; background:var(--bg-canvas); padding:10px 0 max(12px,env(safe-area-inset-bottom));
+}
+#timeHint { font-size:14px; color:var(--text-muted); line-height:1.65; }
+#departExtras { margin:14px 0 5px; border-block:1px solid var(--border-subtle); }
+#departExtras > summary { color:var(--action); font-size:15px; min-height:50px; }
+#departExtras #plannerControls { padding:2px 0 14px; }
+#departExtras .plan-head { padding-block:5px; }
+#departExtras .plan-head:first-child { display:grid; grid-template-columns:1fr; }
+#departExtras #planMeal { max-width:100%; min-width:0; width:100%; min-height:44px; font-size:16px; }
+#view-departure :is(button,input,select,summary):focus-visible, #tripSettings:focus-visible {
+  outline:3px solid var(--action); outline-offset:3px;
+}
+#tripDone { min-height:56px; font-size:18px; }
+#tripSettings { width:100%; min-height:54px; padding:5px 0; text-align:left; }
+#tripSummary { min-width:0; line-height:1.55; }
+@media (max-width:365px), (max-height:690px) {
+  #departureTitle { margin-bottom:9px; font-size:22px; }
+  .inn-pair { gap:8px; margin-top:6px; }
+  .inn-art { width:50px; height:50px; }
+  .inn-choice { padding:10px 3px; font-size:15px; }
+  .depart-time { margin-top:12px; }
+  #departExtras { margin:8px 0 0; }
+  #view-departure { padding-top:0; }
+}
+@media (max-width:389px) {
+  .depart-fields label { padding:0 4px; gap:1px; }
+  .depart-fields { gap:7px; }
+  .depart-fields svg { display:none; }
+}
+@media (max-height:480px) {
+  .depart-action { position:static; }
+}

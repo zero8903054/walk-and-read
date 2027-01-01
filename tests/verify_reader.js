@@ -117,6 +117,10 @@ async function actions({w,d,$,click,spoken,root,choose}) {
   d.querySelector("#helpDialog .reader-close").click();
   click("homeCardTitle-kaga");
   click("readerHelp");
+  assert.match($("helpSteps").textContent,/日本時間/);
+  d.querySelector("#helpDialog .reader-done").click();
+  click("tripDone");
+  click("readerHelp");
   assert.match($("helpSteps").textContent,/略過/);
   d.querySelector("#helpDialog .reader-done").click();
   click("routeCardTitle-station_back");

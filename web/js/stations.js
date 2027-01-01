@@ -75,8 +75,8 @@ function renderResumeCard() {
     ["matsugaoka", "hakusandai"].includes(st.start) && typeof st.key === "string";
   toggleHidden("resumeRow", !valid);
   if (!valid) return;
-  setText("resumeRoute", "回到上次的站點 · " + routeLabel(st.route, st.start));
-  setText("resumeTitle", "第 " + st.number + " 站　" + st.title + " ›");
+  setText("resumeRoute", "上次 · " + routeLabel(st.route, st.start));
+  setText("resumeTitle", "第 " + st.number + " 站　" + st.title);
 }
 
 function resumeSavedStop() {
@@ -189,13 +189,13 @@ function stationSheetHtml() {
         <div class="sheet-handle"></div>
         <div class="flex items-center justify-between pl-5 pr-3">
           <h2 id="stationSheetHeading" class="text-sm font-bold"></h2>
-          <button data-sheet-close="true" aria-label="關閉" class="w-10 h-10" onclick="closeBottomSheet('stationSheet')">✕</button>
+          <button data-sheet-close="true" aria-label="關閉" class="w-10 h-10" onclick="closeBottomSheet('stationSheet')">${closeMark()}</button>
         </div>
         <div id="stationEntry" class="px-5 pt-2 space-y-3">
           <label for="stationInput" class="text-[13px] text-slate-300">輸入同行者走讀畫面上的三位數站號。自己散步不用站號，關閉後選地區就好。</label>
           <input id="stationInput" onkeydown="if(event.key==='Enter') joinStation()" class="station-field" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off" />
           <p id="joinMessage" role="status" class="text-sm text-[#deb3c8]"></p>
-          <button id="stationSubmit" onclick="joinStation()" class="pill-primary py-3 text-sm w-full">前往這一站</button>
+          <button id="stationSubmit" onclick="joinStation()" class="step-primary step-forward">前往這一站</button>
         </div>
         <div id="stationInvite" class="px-5 text-center space-y-3">
           <div class="station-ticket">
@@ -205,7 +205,7 @@ function stationSheetHtml() {
           </div>
           <p class="text-[13px] text-slate-300">請同行者在首頁點「輸入站號加入」，輸入上面的數字。每個人都能自己決定何時開始聽。</p>
           <input id="stationCopyValue" class="w-full bg-transparent text-xs text-slate-300 hidden" aria-label="複製內容" readonly />
-          <button id="copyStation" onclick="copyStation()" class="pill-primary py-3 text-sm w-full">複製站號</button>
+          <button id="copyStation" onclick="copyStation()" class="step-primary">複製站號</button>
           <p id="copyResult" role="status" class="text-xs text-[#a8d5ba]"></p>
         </div>
       </div>

@@ -40,7 +40,9 @@ async function run(){
       daishoji:/福井方向.*750 公尺/s
     };
     for (const [key,label,stop,minutes] of [["hakusandai","白山台民宿","白山台",10],["matsugaoka","松が丘民宿","松が丘一丁目",16]]) {
+      if (key==="matsugaoka") click("tripSettings");
       click("startPointBtn-"+key);
+      click("tripDone");
       assert.equal(d.querySelectorAll("#routesCardsContainer [data-access]").length,7);
       for (const [route,re] of Object.entries(checks)) {
         access(route);
@@ -64,7 +66,7 @@ async function run(){
     $("accessArrival").value="2027-01-08T22:25";
     d.querySelector("#accessBody .access-time button").click();
     assert.match(text(),/沒有合適站點/);
-    assert.equal($("planTime").value,"2027-01-08T22:25");
+    assert.equal($("planDate").value+"T"+$("planTime").value,"2027-01-08T22:25");
     assert.ok($("accessDialog").open);
     $("accessArrival").value="2027-01-08T11:00";
     d.querySelector("#accessBody .access-time button").click();

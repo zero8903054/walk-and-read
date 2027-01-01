@@ -1,0 +1,29 @@
+/* Source glyphs from 源泉圓體 (SIL OFL 1.1). Custom notes fall back to the device fonts. */
+@font-face {
+  font-family:"WalkRead Rounded"; font-weight:400; font-display:swap;
+  src:url("../assets/fonts/walk-regular.woff") format("woff");
+}
+@font-face {
+  font-family:"WalkRead Rounded"; font-weight:700; font-display:swap;
+  src:url("../assets/fonts/walk-bold.woff") format("woff");
+}
+:root {
+  --reading:"WalkRead Rounded","PingFang TC","Noto Sans TC","Hiragino Maru Gothic ProN","Microsoft JhengHei",sans-serif;
+}
+body, button, input, select, textarea, .step-chip, .step-forward, .step-primary, .step-secondary,
+.area-list .app-card > .step-chip, .tape-key, #miniPlay.tape-key, #storyToolbar .tape-key,
+.tr-id input, #trItems em { font-family:var(--reading); }
+body { line-height:1.65; }
+#dqDialogText, #storySentence, #storyPages p:not([class]), #walkPlan .story-excerpt p,
+#finishStory p, #guideStageDesc, #guideBooksBody p {
+  font:400 17px/1.85 var(--reading); letter-spacing:.025em; line-break:strict; overflow-wrap:anywhere;
+}
+#walkStandPoint, #walkDirection, #walkOrientationCard .leading-relaxed,
+#helpSteps p, #walkHint, #walkAlert, #storyVoiceNote { line-height:1.7; }
+#walkStandPoint, #walkDirection { font-size:16px; }
+#routesPageTitleTag { font:700 21px/1.5 var(--book); }
+.route-name, .area-list [id^="homeCardTitle-"] { line-height:1.5; }
+#walkProgressLabel, #tripSummary { font-variant-numeric:tabular-nums; }
+@media (min-width:390px) {
+  #dqDialogText, #storySentence, #storyPages p:not([class]) { font-size:18px; }
+}

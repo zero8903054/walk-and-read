@@ -16,8 +16,7 @@
 #storyChapter { font-size:13px; font-weight:500; color:var(--text-muted); }
 #storySentence { display:none; line-height:1.85; font-size:17px; min-height:5.55em; text-wrap:pretty; }
 .story-live:has(.line-clamp-4) #storySentence { display:block; }
-.story-live #dqDialogText.line-clamp-4, .story-full #btnExpandDialog { display:none; }
-.story-full #dqDialogText { display:block; overflow:visible; }
+.story-live #dqDialogText.line-clamp-4 { display:none; }
 #storyDialog { width:min(100%,560px); }
 #storyDialog .reader-head { min-height:64px; z-index:3; }
 #storyDialogTitle { font-size:17px; line-height:1.45; font-weight:700; }

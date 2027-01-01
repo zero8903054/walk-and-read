@@ -1,0 +1,106 @@
+/* The passport uses the same light, night and weather palettes as the reader. */
+.tr {font-size:13px;line-height:1.45;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.tr [hidden]{display:none!important}
+.tr button {font:inherit;color:inherit;cursor:pointer}
+.tr button:focus-visible,.tr input:focus-visible{outline:3px solid var(--accent-gold);outline-offset:-3px}
+.tr button:disabled{cursor:default;opacity:1}
+.tr button:active:not(:disabled){transform:translateY(1px)}
+.tr canvas,.tr img{display:block;image-rendering:pixelated}
+.tr-home,.tr-walk {overflow:hidden;background:var(--bg-card);border-radius:18px;border:1px solid var(--border-subtle)}
+.tr-home {display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);box-shadow:0 3px 9px var(--shade)}
+.tr-picture{background:#d5c39d;position:relative;overflow:hidden;isolation:isolate}
+#trAvatar,#trHomeScene{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
+.tr .tr-motion,.tr-location{position:absolute;top:8px;color:#fff;background:#152621db;border:1px solid #fff7;
+  font:600 12px/1.2 system-ui;box-shadow:0 1px 4px #24170824;border-radius:30px}
+.tr .tr-motion{right:8px;width:34px;height:34px;display:grid;place-items:center}
+.tr-home .tr-motion{left:8px;right:auto;top:8px}
+.tr .tr-motion:after{content:"";position:absolute;inset:-5px}
+.tr-location{left:9px;padding:6px 10px;letter-spacing:.04em}
+.tr .tr-profile{min-width:0;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+  padding:13px 16px;gap:3px;color:var(--text-muted);font-size:13px}
+.tr-profile:hover,#trWalkProfile:hover,.tr-tools button:hover{background:var(--wash)}
+.tr-kicker{color:var(--accent-gold);font-size:12px;letter-spacing:.18em;font-weight:750}
+.tr-line,.tr-row,.tr-id,.tr-tools,.tr-tabs{display:flex;align-items:center;gap:8px;min-width:0}
+.tr-line{color:var(--text-primary)}
+.tr-line strong{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.tr-lv{border-radius:6px;padding:4px 7px 3px;flex-shrink:0;color:var(--on-action);background:var(--action);
+  font:700 13px/1.1 ui-monospace,monospace;letter-spacing:-.025em}
+.tr-meter{background:color-mix(in srgb,var(--action) 15%,var(--bg-card));display:block;height:6px;border-radius:6px;
+  overflow:hidden;margin:4px 0 2px}
+.tr-meter span{height:100%;width:0;display:block;border-radius:inherit;background:var(--action)}
+.tr-open{font-size:14px;font-weight:bold;color:var(--action);margin-top:1px}
+.tr .tr-warning,#trErr{display:block;grid-column:1/-1;padding:7px 12px;color:var(--warning);background:var(--wash);font-weight:600}
+#trWalkScene,#trScene{width:100%;height:auto}
+.tr-walk{border-radius:14px}
+.tr-row{padding:10px 12px 4px;justify-content:space-between;gap:12px}
+#trWalkProfile{flex:1;min-width:0;text-align:left;border-radius:7px;color:var(--text-muted)}
+#trWalkProfile .tr-line strong{font-size:15px}
+#trWalkProfile .tr-meter{margin:5px 0}
+.tr .tr-cta{background:var(--action);border:none;border-radius:12px;color:var(--on-action);font-weight:700;
+  padding:10px 16px;font-size:15px;min-height:46px}
+.tr .tr-cta:disabled{background:var(--wash);color:var(--action);font-size:13px;padding-inline:10px}
+#trHint,#trSignal,#trNotice{padding:4px 12px 8px;color:var(--text-secondary);font-size:13px}
+#trNotice,#trSignal {color:var(--action);background:var(--wash);padding:8px 12px;font-weight:600}
+.tr-tools{border-top:1px solid var(--border-subtle);gap:0}
+.tr-tools button{flex:1;color:var(--action);font-weight:650;min-height:42px}
+.tr-tools button+button{border-left:1px solid var(--border-subtle)}
+#trGPS[aria-pressed=true]{color:var(--warning);background:var(--wash)}
+#travelerDialog{max-height:94vh;max-height:94dvh}
+#travelerDialog .reader-head{padding-block:4px;z-index:2}
+#trTitle{font:700 19px/1.4 var(--book);letter-spacing:.04em}
+.tr-main{padding:14px 17px 10px}
+.tr-main .tr-line{justify-content:start;flex-wrap:wrap}
+#trKM{font-size:16px}
+#trStamps{margin-left:auto;font-size:13px}
+.tr-main .tr-meter{height:7px;margin:8px 0 4px}
+#trSheetExp,#trRules,#trTry,.tr-guide p{font-size:13px;color:var(--text-muted)}
+.tr-id{margin:14px 0 5px;font-size:15px;font-weight:650;gap:12px}
+.tr-id input{flex:1;min-width:0;font:500 16px/1.4 system-ui;color:var(--text-primary);background:var(--wash);
+  border:1px solid var(--border-strong);border-radius:10px;min-height:44px;padding:8px 12px}
+#trID[aria-invalid=true]{border-color:var(--warning)}
+.tr-tabs{margin-block:15px 10px;background:var(--wash);padding:4px;border-radius:13px;gap:2px}
+.tr-tabs button{border-radius:10px;flex:auto;font-weight:650;min-height:39px;font-size:14px}
+.tr-tabs button[aria-pressed=true]{background:var(--bg-card);color:var(--action);box-shadow:0 2px 6px var(--shade)}
+#trRoles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#trRoles button,#trItems button{position:relative;min-width:0;border:1px solid var(--border-subtle);
+  border-radius:10px;background:var(--wash);overflow:hidden}
+#trRoles button{padding-top:4px;min-height:44px}
+#trRoles canvas{width:100%;height:auto}
+#trRoles button[aria-pressed=true],#trItems button[aria-pressed=true]{border-color:var(--action);box-shadow:0 0 0 2px var(--action)}
+#trRoles button[aria-pressed=true]::after{content:"✓";position:absolute;right:0;bottom:0;
+  font:700 10px/15px system-ui;width:15px;background:var(--action);color:var(--on-action);border-top-left-radius:6px}
+#trItems{display:grid;gap:8px;margin-top:10px}
+#trItems button{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:10px;padding:7px 10px;text-align:left}
+#trItems button img,#trItems button canvas{width:42px;height:42px;object-fit:contain}
+#trItems strong,#trItems small{display:block;overflow-wrap:anywhere}
+#trItems strong{font-size:15px}
+#trItems small{font-size:12px;color:var(--text-secondary)}
+#trItems em{color:var(--action);font:600 13px system-ui}
+.tr-guide {margin-top:10px}
+.tr-guide summary{cursor:pointer;padding:12px 0;color:var(--action);font-size:14px;font-weight:bold}
+.tr-guide p{margin-bottom:9px;line-height:1.65}
+.tr-actions{position:sticky;bottom:0;z-index:2;padding:9px 16px max(12px,env(safe-area-inset-bottom));
+  background:var(--bg-card);border-top:1px solid var(--border-subtle)}
+#trSave{width:100%}
+#trErr,.tr-actions .tr-warning{margin-bottom:6px}
+@media (max-width:375px) {
+  .tr .tr-profile{padding:10px 11px;font-size:12px}
+  .tr-home{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+  .tr-home .tr-line{gap:5px}
+  .tr-row{padding-inline:9px;gap:7px}
+  #trStamp{padding-inline:10px;font-size:14px}
+  .tr-main{padding-inline:13px}
+  #trRoles{gap:4px}
+  .tr-location{font-size:11px;padding:5px 7px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tr-meter span{transition:width .3s ease}
+}
+/* Keep the outfit in view while browsing the full collection. */
+#travelerDialog .tr-fitting>.tr-picture{position:sticky;top:53px;z-index:1}
+#travelerDialog .tr-fitting #trScene{max-height:max(26dvh,171px);object-fit:cover;object-position:center 55%}
+#travelerDialog:has(.tr-fitting){scroll-padding-top:calc(58px + min(26dvh,186px));scroll-padding-bottom:90px}
+@media (max-height:540px){
+  #travelerDialog .tr-fitting #trScene{height:24dvh;object-fit:contain}
+  #travelerDialog .tr-fitting>.tr-picture{background:var(--wash)}
+}

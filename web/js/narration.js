@@ -132,23 +132,19 @@ function syncPlaybackControls() {
   updateWalkHints();
   const paused = !!walkTrack && !isPlaying;
   const story = storyAtStop();
-  const live = story && isPlaying && walkTrack && (!walkTrack.url || typeof Audio==="undefined" || walkTrack.index<walkTrack.leadCount);
+  const live = story && walkTrack && (!walkTrack.url || typeof Audio==="undefined" || walkTrack.index<walkTrack.leadCount);
   $("walkNarrationBox")?.classList.toggle("story-live",!!live);
   $("walkNarrationBox")?.classList.toggle("story-full",!!story && !live);
   if (live) setText("storySentence",walkTrack.lines[walkTrack.index]||"");
-  const label = isPlaying ? "暫停" : paused ? "繼續" : "重播";
-  setText("walkPlayBtn", isPlaying ? "⏸" : paused ? "▶" : "↻");
-  $("walkPlayBtn")?.setAttribute("aria-label", label + "朗讀");
   const onMapOrGuide = ["view-map", "view-guide"].includes(currentViewId);
   toggleHidden("miniPlayer", !onMapOrGuide || !walkTrack);
   if (!walkTrack) return;
   const stage = curStage === "walking" ? "邊走邊聽" : atStoryEnd() ? "結局與提問" : "本站收尾";
   const status = paused ? "已暫停" : stage;
-  setText("miniPlay", label);
   setText("miniStatus", status + " · 第 " + (curStopIdx + 1) + " 站");
   setText("miniTitle", shortStopName(questStops[curStopIdx]));
   setText("dialogSpeakerTag", paused ? stage + "・已暫停" : stage);
-  setText("walkProgressLabel", paused ? (walkTrack.audio ? "已暫停，按播放繼續" :
+  setText("walkProgressLabel", paused ? (walkTrack.audio ? "已暫停，按「繼續」接著聽" :
     "已暫停，從第 " + Math.min(walkTrack.lines.length, walkTrack.index + 1) + " 句繼續") : walkTrack.label);
 }
 

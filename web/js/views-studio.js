@@ -111,7 +111,7 @@ function buildModalsHtml() {
       <div class="w-full max-w-[360px] dq-window-gold p-5 space-y-3.5">
         <div class="flex items-center justify-between">
           <span class="text-sm font-bold text-[#e6d8a8]">🔐 策展人驗證</span>
-          <button data-no-inline-edit="true" onclick="closeCuratorAuthModal()" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+          <button data-no-inline-edit="true" aria-label="關閉" onclick="closeCuratorAuthModal()" class="w-7 h-7 rounded-full bg-white/10 text-xs">${closeMark()}</button>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed">輸入策展人通行密碼以解鎖畫面編輯與後台：</p>
         <div class="space-y-1.5">
@@ -130,7 +130,7 @@ function buildModalsHtml() {
       <div class="w-full max-w-[385px] dq-window-gold p-5 space-y-4 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between">
           <span class="text-sm font-bold text-white">旁白設定</span>
-          <button aria-label="關閉" onclick="closeVoiceModal()" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+          <button aria-label="關閉" onclick="closeVoiceModal()" class="w-7 h-7 rounded-full bg-white/10 text-xs">${closeMark()}</button>
         </div>
         <div class="space-y-2.5 text-xs">
           <p id="soundNote" class="reader-tip"></p>
@@ -143,14 +143,14 @@ function buildModalsHtml() {
             <div><label for="ttsPitchSlider" class="block text-slate-400 mb-1">音調 <span id="pitchValLabel" class="text-white font-num">${defPitch}</span></label><input id="ttsPitchSlider" type="range" min="${pr.min}" max="${pr.max}" step="${pr.step}" value="${defPitch}" oninput="updateVoiceParams()" class="w-full accent-[#e6d8a8]" /></div>
           </div>
           </div>
-          <button id="voicePreview" onclick="testNaturalVoice()" class="w-full dq-btn py-2 text-center rounded-full text-[#e6d8a8]">🔊 試聽朗讀效果</button>
+          <button id="voicePreview" onclick="testNaturalVoice()" class="tape-key">試聽旁白</button>
         </div>
         <details class="reader-extra" id="voiceExtras">
           <summary>自己錄旁白或加入背景音樂</summary>
           <p class="reader-note">這些音檔只供本站暫時使用，重開網頁後需重新加入。</p>
           <div class="font-semibold text-[#a8c8e0]">單站真人旁白（目前：<span id="voiceModalStopName" class="text-[#e6d8a8]">第 1 站</span>）</div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="liveRecStopBtn" onclick="toggleRecordStopNarration()" class="dq-btn py-2 text-center text-[#deb3c8] rounded-full">🎤 錄製旁白</button>
+            <button id="liveRecStopBtn" onclick="toggleRecordStopNarration()" class="tape-key">錄製旁白</button>
             <label class="dq-btn py-2 text-center cursor-pointer rounded-full"><span>📂 上傳 MP3</span><input type="file" accept="audio/*" class="hidden" onchange="uploadCustomStopAudio(event)" /></label>
           </div>
           <div id="customAudioClearBox" class="hidden pt-1 flex items-center justify-between text-[#a8d5ba]">
@@ -175,7 +175,7 @@ function buildModalsHtml() {
         <div class="flex justify-center py-1"><img id="victoryTrophyImg" class="always-color w-16 h-16 rounded-2xl bg-[#0e131d] border border-white/10 p-2" alt="" /></div>
         <div id="victoryHeadline" class="text-base font-bold text-white">恭喜完成走讀！</div>
         <div id="victoryStatsBox" class="p-3.5 rounded-2xl bg-[#0e131d] border border-white/10 text-xs text-left space-y-1.5 text-slate-200 font-num"></div>
-        <button onclick="closeVictoryCard()" class="w-full pill-primary py-2.5 text-xs text-center">收下畢業紀念書</button>
+        <button id="victoryDone" onclick="closeVictoryCard()" class="step-primary">收下紀念書</button>
       </div>
     </div>
   `;
@@ -185,4 +185,6 @@ function mountAllTemplates() {
   setHtml("viewsRoot", buildPortalViewsHtml() + buildFeatureViewsHtml() + buildStudioViewHtml());
   setHtml("sheetRoot", buildSheetsHtml());
   setHtml("modalRoot", buildModalsHtml());
+  setTapeKey("voicePreview","play","試聽旁白");
+  setTapeKey("liveRecStopBtn","record","錄製旁白");
 }

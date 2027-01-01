@@ -40,7 +40,12 @@ function toggleExpandBlock(bodyId, btnId, moreLabel, lessLabel) {
     const nowHidden = body.classList.toggle("hidden");
     isExpanded = !nowHidden;
   }
-  if (btnId) setText(btnId, isExpanded ? less : more);
+  if (btnId) {
+    setText(btnId, isExpanded ? less : more);
+    const trigger = $(btnId)?.closest?.("button") || $(btnId);
+    trigger?.setAttribute("aria-controls",bodyId);
+    trigger?.setAttribute("aria-expanded",String(isExpanded));
+  }
 }
 
 function setAllExpandBlocksForEdit(expand) {
@@ -57,6 +62,11 @@ function setAllExpandBlocksForEdit(expand) {
     } else {
       body.classList.toggle("hidden", !expand);
     }
-    if (btnId) setText(btnId, expand ? less : more);
+    if (btnId) {
+      setText(btnId, expand ? less : more);
+      const trigger = $(btnId)?.closest?.("button") || $(btnId);
+      trigger?.setAttribute("aria-controls",body.id);
+      trigger?.setAttribute("aria-expanded",String(expand));
+    }
   });
 }

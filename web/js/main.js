@@ -26,7 +26,6 @@ async function initDqApp() {
 
   syncStopDropdowns();
   renderWalkView();
-  renderPixelMap();
   renderPubView();
   populateStudioFields(0);
   renderRoutesScreen();
@@ -39,6 +38,7 @@ async function initDqApp() {
   initAppearance();
   enableReaderKeys();
   syncSoundButton();
+  traveler.init();
   window.addEventListener("hashchange", followStationLink);
 }
 
@@ -48,7 +48,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const root = $("viewsRoot");
     if (root) {
       root.innerHTML = `<div class="dq-window p-4 text-xs text-[#deb3c8] space-y-2">
-        <div class="font-bold">⚠️ 外部資料檔載入失敗</div>
+        <div class="font-bold">暫時無法載入走讀資料</div>
         <p class="text-gray-200">請透過本機伺服器或靜態網站網址開啟本頁，以載入 <code>data/*.json</code>。</p>
         <p class="text-[11px] text-gray-400 font-mono">${String(err?.message || err)}</p>
       </div>`;

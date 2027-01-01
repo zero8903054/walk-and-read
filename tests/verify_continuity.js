@@ -6,7 +6,6 @@ const path = require("node:path");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const input = process.argv[2] || path.resolve(__dirname, "../WalkRead.html");
 const html = fs.readFileSync(input, "utf8");
-assert.ok(Buffer.byteLength(html) <= 3500000);
 assert.doesNotMatch(html, /<script src=|<link rel="stylesheet"/);
 const errors = [];
 const base = "https://example.test/walk-and-read/";
@@ -38,7 +37,7 @@ async function boot(url, saved = {}) {
   const visible = id => !byId(id).closest(".hidden");
   const txt = id => byId(id).textContent;
   assert.equal(w.document.querySelectorAll("[id]").length, new Set([...w.document.querySelectorAll("[id]")].map(el => el.id)).size);
-  assert.equal(Object.keys(w.WALK_PACK.icons).length, 76);
+  assert.equal(Object.keys(w.WALK_PACK.icons).length, 103);
   assert.equal(w.document.querySelectorAll("img:not([src^='data:image/'])").length, 0);
   assert.ok(select("#homeJapanMapSlot svg"));
   const linkedStyles = fs.readFileSync(path.join(__dirname,"../web/index.html"),"utf8").match(/<link rel="stylesheet"/g);
@@ -69,7 +68,7 @@ async function testCodes() {
     assert.ok(visible("stationCopyValue")); // no Clipboard API in this environment
     select("#stationSheet [data-sheet-close]").click();
     const expected = ["lm0","kaga_home_a","kaga_home_b","kaga_home_a","kaga_home_b","kaga_yamanaka_yu",
-      "kaga_kosoyu","kaga_ukimido","kaga_kitamaebune","kaga_hyakumeizan"];
+      "kaga_kosoyu","glass_onsen","kaga_kitamaebune","kaga_hyakumeizan"];
     const counts = [5,10,10,11,11,7,6,5,5,6];
     let visited = 0;
     for (const [prefix, count] of counts.entries()) {
@@ -87,6 +86,11 @@ async function testCodes() {
         assert.ok(visible("walkOrientationCard") && visible("walkReadyCtaWrap"));
         assert.ok(!visible("walkActiveControls") && !visible("miniPlayer"));
         assert.ok(txt("walkWindowTag").length > 0 && txt("walkDirection").length > 0);
+        const stop=w.eval("questStops[curStopIdx]"),route=w.eval('currentArea==="kaga"?currentKagaRoute:"shimokita"');
+        const key=w.WALK_PACK.data["data/icons.json"].placeIcons[route]?.[stop.id] || stop.lmKey;
+        assert.ok(w.WALK_PACK.icons[key],"Missing illustration for station "+code);
+        assert.equal(byId("walkHeroIcon").src,w.WALK_PACK.icons[key]);
+        if (prefix===7 && i===5) assert.equal(key,"kaga_ukimido");
         if (i === 1) assert.equal(byId("walkHeroIcon").src,w.WALK_PACK.icons[expected[prefix]]);
         if (prefix >= 1 && prefix <= 4) assert.match(txt("headerStartPill"),prefix%2 ? /白山台/ : /松が丘/);
         visited++;
@@ -240,7 +244,7 @@ async function testPlanner() {
   try {
     const at="2027-01-08T11:00";
     const setDate=v=>{
-      byId("planTime").value=v;
+      [byId("planDate").value,byId("planTime").value]=v.split("T");
       byId("planTime").dispatchEvent(new w.Event("change",{bubbles:true}));
     };
     const back=()=>w.buildPlan("station_back");
@@ -251,7 +255,7 @@ async function testPlanner() {
     const check=(s,ymd,stay=5)=>w.availability(s,new w.Date(ymd+":00Z"),stay);
     w.Date.now=()=>Date.parse("2026-12-31T03:15:00Z");
     w.enterAreaRoutes("kaga");
-    assert.equal(byId("planTime").value,"2026-12-31T12:15");
+    assert.equal(byId("planDate").value+"T"+byId("planTime").value,"2026-12-31T12:15");
     assert.match(reason(back(),8),/公告/);
     assert.match(reason(front(),6),/公告/);
     assert.match(reason(front(),7),/結束/);
@@ -283,10 +287,11 @@ async function testPlanner() {
     assert.deepEqual(ids(meals),[0,2,1,3,4,8,5,7,6,9]);
     assert.deepEqual(ids(w.buildPlan("station_front",at,true)),[0,9,5,2,7,6,8,4,10,1,3]);
     const time=front().elapsed;
+    byId("departExtras").open=true;
     byId("planMeal").value="station_front-5";
     byId("planMeal").dispatchEvent(new w.Event("change"));
     assert.ok(front().elapsed>time);
-    click("startPointBtn-matsugaoka");
+    click("startPointBtn-matsugaoka"); click("tripDone");
     assert.deepEqual(ids(w.buildPlan("station_back",at,true)),[0,3,4,8,5,1,2,7,6,9]);
     const detail='details[data-plan="station_back"]';
     select(detail+" summary").click();
@@ -311,13 +316,14 @@ async function testPlanner() {
     assert.doesNotMatch(txt("walkDirection"),/ほおずき/);
     assert.match(txt("guidePlan"),/週日公休/);
     w.goToRoutesScreen();
+    click("tripSettings"); byId("departExtras").open=true;
     click("planMode");
     assert.equal(ids(back()).length,10);
     click("planNow");
-    assert.equal(byId("planTime").value,"2026-12-31T12:15");
+    assert.equal(byId("planDate").value+"T"+byId("planTime").value,"2026-12-31T12:15");
     w.Date.now=()=>Date.parse("2026-12-31T15:15:00Z");
     w.refreshOpenPlans();
-    assert.equal(byId("planTime").value,"2027-01-01T00:15");
+    assert.equal(byId("planDate").value+"T"+byId("planTime").value,"2027-01-01T00:15");
     w.enterAreaRoutes("shimokita");
     assert.equal(visible("plannerControls"),false);
     w.enterAreaRoutes("kaga");

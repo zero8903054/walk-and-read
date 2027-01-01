@@ -2,6 +2,8 @@
 // js/storage.js — localStorage 封裝與全站客製化文案持久化（完全相容既有鍵名）
 // ============================================================================
 const PROTECTED_RUNTIME_IDS = new Set([
+  "btnPrevStop", "btnNextStop", "miniPlay", "walkPlayLabel", "storySpeak", "playFinal",
+  "cmdStage-ready", "cmdStage-walking", "cmdStage-arrived", "liveRecStopBtn", "voicePreview",
   "walkArrivedNextBtn", "btnLeavePub", "soundBtn", "pubTabVoiceLabel",
   "topVoiceBtn", "startQuestBtnLabel", "walkPlayBtn", "btnForceArrive",
   "walkStartBtn", "btnSpeakOrientation", "walkBgmToggleBtn", "walkProgressLabel",
@@ -27,6 +29,7 @@ function lsSet(key, obj) {
 
 function getHeaderContextKey() {
   if (currentViewId === "view-home") return "home";
+  if (currentViewId === "view-departure") return "departure_"+currentArea;
   if (currentViewId === "view-routes") return "routes_" + currentArea;
   return `route_${getActiveRouteKeyId()}_${currentViewId}`;
 }
@@ -79,7 +82,7 @@ function loadContextSpecificCustomizations() {
   if (hdr) {
     if (hdr.sub) setHtml("headerRegionSub", hdr.sub);
     if (hdr.title) setHtml("headerRegionTitle", hdr.title);
-  } else if (currentViewId !== "view-home" && currentViewId !== "view-routes") {
+  } else if (!["view-home","view-routes","view-departure"].includes(currentViewId)) {
     const g = lsGet(getStorageKey("customGuidePrefix", "lw_custom_guide_") + rk);
     if (g?.headerSub) setText("headerRegionSub", g.headerSub);
     if (g?.headerTitle) setText("headerRegionTitle", g.headerTitle);

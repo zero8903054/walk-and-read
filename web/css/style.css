@@ -63,7 +63,7 @@ body {
 }
 
 .tab-item img {
-  filter: grayscale(100%) brightness(0.75) opacity(0.6);
+  filter: none;
   transition: filter 0.18s ease, transform 0.16s ease;
 }
 
@@ -231,10 +231,10 @@ body {
   to { transform: translateY(0); opacity: 1; }
 }
 
-/* 圖示灰階轉彩規則 */
+/* 保持金黃、墨黑和白色圖示原色 */
 .dq-btn img,
 .map-chip img {
-  filter: grayscale(85%) brightness(0.88) opacity(0.75);
+  filter: none;
   transition: filter 0.16s ease, opacity 0.16s ease;
 }
 

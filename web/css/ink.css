@@ -1,0 +1,76 @@
+/* The black, white and saffron artwork stays constant under each regional sky. */
+:root { --ink:#100e0b; --enamel:#f7bc21; --paper:#fffefa; }
+.ink-symbol { display:inline-block; vertical-align:middle; flex:none; pointer-events:none; }
+.reader-tools button img { width:23px; height:23px; margin:0; object-fit:contain; }
+#skyIcon, .sample { display:grid; place-items:center; }
+.sky-mark { height:22px; width:22px; }
+#btnBackHierarchy { padding-bottom:0; }
+#btnBackHierarchy .way-mark { width:24px; height:24px; }
+#skyControl .way-mark { width:16px; height:16px; }
+#skyControl > span:last-child { line-height:1; }
+.close-mark { width:22px; height:22px; }
+#view-departure .inn-choice { background:var(--bg-card); padding:14px 8px 11px; gap:9px; }
+#view-departure .inn-choice[aria-pressed=true] { background:var(--wash); border-color:var(--action); }
+.inn-choice .inn-art {
+  width:100%; height:clamp(76px,22vw,106px); object-fit:contain; object-position:center bottom;
+  image-rendering:auto; margin-top:6px; padding-inline:6px;
+}
+#startPointBtn-hakusandai .inn-art { padding-inline:12px; }
+#view-departure .inn-choice[aria-pressed=true]::after {
+  background:var(--enamel); border:1.75px solid var(--ink); box-shadow:0 1px 0 var(--ink);
+}
+#view-departure .inn-choice[aria-pressed=true]::before { border-color:var(--ink); }
+#view-departure .inn-choice::after { top:8px; right:8px; }
+.depart-fields .ui-ico { width:22px; height:22px; flex:none; }
+#walkHeroIcon, #guideIcon-rock, #guideIcon-ghost,
+#routesCardsContainer .app-card > img, #dqMapDetailBox .flex > img, #mapSpotDirectoryList img,
+.area-list .app-card > img, #trItems img, .map-chip img {
+  object-fit:contain; image-rendering:auto; background-color:var(--paper); padding:3px;
+  box-sizing:border-box; border:1px solid #120f0a24; border-radius:10px;
+}
+#walkHeroIcon, #routesCardsContainer .app-card > img { width:49px; height:49px; }
+#view-home .area-list .app-card > img { width:54px; height:54px; }
+#trItems button img { width:46px; height:46px; padding:2px; }
+.map-chip img { width:33px; height:33px; padding:1px; border-radius:7px; }
+#bottomTabBar .tab-item img, .map-chip img { filter:none; opacity:1; object-fit:contain; }
+#bottomTabBar .tab-item img { width:27px; height:27px; }
+#bottomTabBar .tab-item.active { box-shadow:inset 0 -3px var(--enamel); }
+.tr .tr-motion { background:var(--paper); border:1.7px solid var(--ink); box-shadow:0 2px 0 #17130e; }
+#dqCrystalList .deck-mark, #view-discuss [role="button"] .deck-mark { width:15px; height:15px; }
+.tr .tr-motion svg { width:19px; height:19px; }
+.tr .tr-kicker img, .tr #trStamp img { display:inline-block; image-rendering:auto; margin:0; }
+.tr .tr-kicker img { width:16px; height:16px; }
+#trStamp img { width:16px; height:16px; }
+.ink-symbol.deck-mark { filter:drop-shadow(0 0 .85px white); }
+.tape-key:enabled svg { overflow:visible; }
+#walkDock .tape-key:disabled svg { filter:grayscale(1); opacity:.5; }
+#walkDock .tape-key:not(:disabled):not(.step-primary), .tape-set .tape-key:not(:disabled) {
+  background-color:var(--bg-card); border:1.45px solid var(--border-strong);
+}
+#walkDock .step-primary .deck-mark { width:33px; height:33px; }
+#walkDock .step-primary[data-key="book"] .deck-mark { width:21px; height:21px; }
+#walkDock .step-primary { gap:3px; }
+#walkDock .tape-key:not(:disabled):hover { border-color:var(--enamel); }
+[data-palette=night] :is(.ink-symbol,.ui-ico,.inn-art,.tab-item img) {
+  filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .5px #fff) !important;
+}
+[data-palette=night] .inn-choice .inn-art { filter:drop-shadow(0 1px 1px #ffffffa6) !important; }
+#view-departure .depart-fields .ui-ico { margin:0; }
+@media (max-width:355px) {
+  #view-home .area-list .app-card > img, #routesCardsContainer .app-card > img { width:40px; height:40px; }
+  #view-departure .depart-fields .ui-ico { display:none; }
+  #view-home .area-list .app-card { gap:6px; padding-inline:8px; }
+}
+@media (max-width:389px) {
+  #view-departure .depart-fields .ui-ico { width:17px; height:17px; }
+}
+@media (max-height:715px) {
+  #view-departure .inn-choice { padding-block:6px 8px; gap:4px; }
+  .inn-choice .inn-art { height:72px; }
+  #view-departure .depart-time { margin-top:9px; }
+  #view-departure #departureTitle { margin-bottom:5px; }
+}
+@media (max-height:470px) {
+  #bottomTabBar .tab-item img { width:21px; height:21px; }
+  #walkDock .step-primary .deck-mark { width:22px; height:22px; }
+}

@@ -226,6 +226,10 @@ async function runFullSuite() {
   // Stage 3: 3-layer navigation + bottomTabBar + Kaga quick start pill + sheet auto-close
   assert(env.elementsById.get("bottomTabBar").classList.contains("hidden"), "Home must hide bottomTabBar");
   vm.runInContext('enterAreaRoutes("kaga")', ctx);
+  assert.strictEqual(vm.runInContext("currentViewId",ctx),"view-departure");
+  assert(env.elementsById.get("bottomTabBar").classList.contains("hidden"));
+  vm.runInContext("finishDeparture()",ctx);
+  assert.strictEqual(vm.runInContext("currentViewId",ctx),"view-routes");
   // Exercise both route headers during opening hours, even when CI runs overnight in Japan.
   vm.runInContext('changeDeparture("2027-01-08T11:00")', ctx);
   assert(env.elementsById.get("bottomTabBar").classList.contains("hidden"), "Routes must hide bottomTabBar");
@@ -343,14 +347,14 @@ async function runFullSuite() {
   assert(env.elementsById.get("guideIcon-rock").src.startsWith("assets/icons/"), "I2: guideIcon-rock src missing after switching to shimokita");
   assert(env.elementsById.get("guideIcon-ghost").src.startsWith("assets/icons/"), "I2: guideIcon-ghost src missing after switching to shimokita");
 
-  // Nano Banana icon suite check: all 76 PNG files exist + emoji replacement works in UI & chat
+  // Illustration suite check: all 103 PNG files exist + emoji replacement works in UI & chat
   const iconPngs = fs.readdirSync(path.join(webDir, "assets/icons")).filter(f => f.endsWith(".png"));
-  assert.strictEqual(iconPngs.length, 76, `Expected 76 Nano Banana icon PNGs, found ${iconPngs.length}`);
+  assert.strictEqual(iconPngs.length, 103, `Expected 103 hand-drawn icon PNGs, found ${iconPngs.length}`);
   const replaced = vm.runInContext('replaceEmojisWithIcons("🎙️ 聊天測試 💬 📷 ♨️")', ctx);
   assert(replaced.includes("assets/icons/e_mic.png") && replaced.includes("assets/icons/e_chat.png") && replaced.includes("assets/icons/e_camera.png") && replaced.includes("assets/icons/e_onsen.png"), "replaceEmojisWithIcons failed");
   assert(!/[🎙💬📷♨]/.test(replaced), "Raw emoji remained after replaceEmojisWithIcons");
   assert(env.elementsById.get("viewsRoot").innerHTML.includes("assets/icons/e_eye.png"), "Walk orientation icons not hydrated");
-  console.log("NANO_BANANA_ICONS_OK", `pngs=${iconPngs.length}`);
+  console.log("INK_ICONS_OK", `pngs=${iconPngs.length}`);
 
   // I3: header controls & walkPlayBtn & mirror switches must carry data-no-inline-edit="true"
   ["btnBackHierarchy", "topVoiceBtn", "walkPlayBtn", "btnForceArrive", "mirrorNowBtn", "mirrorPastBtn"].forEach(id => {

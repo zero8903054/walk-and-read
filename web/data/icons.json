@@ -9,7 +9,11 @@
     "teleport",
     "mic",
     "crystal",
-    "trophy"
+    "trophy",
+    "gift_hat",
+    "gift_shade",
+    "gift_friend",
+    "help"
   ],
   "landmarkKeys": [
     "mirror",
@@ -43,7 +47,30 @@
     "kaga_kitamaebune",
     "kaga_crab",
     "kaga_hyakumeizan",
-    "kaga_choryutei"
+    "kaga_choryutei",
+    "steam_street",
+    "river_deck",
+    "lattice_bridge",
+    "stone_bridge",
+    "poet_house",
+    "matcha",
+    "temple_lantern",
+    "kiln",
+    "glass_onsen",
+    "gate",
+    "footbath",
+    "garden",
+    "merchant",
+    "cape",
+    "teahouse",
+    "clover",
+    "buddha",
+    "kutani",
+    "stream",
+    "set_meal",
+    "north_exit",
+    "south_exit",
+    "gallery"
   ],
   "bindings": {
     "navIcon-guide": "ui:guide",
@@ -110,5 +137,44 @@
     "⚠": "e_warn",
     "🔴": "e_live",
     "✨": "e_sparkle"
+  },
+  "placeIcons": {
+    "yamanaka": {
+      "2": "steam_street",
+      "3": "river_deck",
+      "4": "lattice_bridge",
+      "5": "stone_bridge",
+      "6": "poet_house"
+    },
+    "yamashiro": {
+      "2": "matcha",
+      "3": "temple_lantern",
+      "5": "kiln"
+    },
+    "katayamazu": {
+      "0": "glass_onsen",
+      "2": "gate",
+      "3": "footbath"
+    },
+    "hashitate": {
+      "2": "garden",
+      "3": "merchant",
+      "4": "cape"
+    },
+    "daishoji": {
+      "1": "teahouse",
+      "2": "clover",
+      "3": "buddha",
+      "4": "kutani",
+      "5": "stream"
+    },
+    "station_back": {
+      "8": "set_meal",
+      "9": "north_exit"
+    },
+    "station_front": {
+      "9": "south_exit",
+      "10": "gallery"
+    }
   }
 }

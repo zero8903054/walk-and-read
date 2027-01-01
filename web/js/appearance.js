@@ -57,18 +57,6 @@ function localSky(at, region, data) {
     stamp: valid ? c.time.slice(11) : "", phaseLabel: phase==="night"?"夜間":phase==="day"?"白天":now<720?"清晨":"黃昏"};
 }
 
-function skyIcon(theme) {
-  const cloud = '<path d="M6 16a4 4 0 0 1-.5-8 6 6 0 0 1 11.7.7A3.7 3.7 0 1 1 18 16Z"/>';
-  const icons = {
-    day:'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
-    night:'<path d="M20.8 14.5A9 9 0 0 1 9.5 3.2a9 9 0 1 0 11.3 11.3ZM17 3v5m-2.5-2.5h5"/>',
-    dusk:'<path d="M2 16h20M5 20h14M6 16a6 6 0 0 1 12 0M12 3v3M3 7l2 2m14 0 2-2"/>',
-    cloud, rain:cloud+'<path d="m7 19-1 2m6-2-1 3m6-3-1 2"/>',
-    snow:'<path d="M12 1v22M3 6l18 12M3 18 21 6M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/>'
-  };
-  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[theme] || icons.day)+'</svg>';
-}
-
 function paintSky() {
   const {mode,region,records,pending} = appearance;
   const regionData = APP_CONFIG.appearance.regions[region];

@@ -124,28 +124,31 @@ function applyInlineEditState() {
     }
   });
 
+  // A visitor never needs the editor's tree walk. On leaving edit mode clear its own markers.
+  if (!inlineEditEnabled) {
+    document.querySelectorAll?.('[data-editable="true"]').forEach(tag => {
+      tag.removeAttribute("contenteditable");
+      tag.removeAttribute("data-editable");
+    });
+    return;
+  }
   document.querySelectorAll?.(".dq-title-tag, #mainViewport div, #mainViewport span, #mainViewport p, #mainViewport blockquote, #mainViewport a, #mainViewport b").forEach(tag => {
     if (!tag?.getAttribute) return;
     if (tag.id && PROTECTED_RUNTIME_IDS.has(tag.id)) return;
     if (tag.closest?.("#inlineEditHintBar, #view-studio, #bottomTabBar, [data-no-inline-edit='true'], svg, select")) return;
     if (tag.children?.length > 0 && tag.querySelector?.("div, img, p, blockquote, select, input, iframe, svg")) return;
-    if (inlineEditEnabled && tag.parentElement?.closest?.("[contenteditable='true']")) return;
+    if (tag.parentElement?.closest?.("[contenteditable='true']")) return;
     if (!(tag.textContent || "").trim()) return;
-    if (inlineEditEnabled) {
-      tag.setAttribute("contenteditable", "true");
-      tag.setAttribute("data-editable", "true");
-      if (!tag.onblur) {
-        const saveNode = () => {
-          if (tag.id) saveSingleCustomLabel(tag.id, tag.innerHTML);
-          persistCurrentGuideAndTitles();
-          saveAllCustomButtonLabels();
-        };
-        tag.oninput = saveNode;
-        tag.onblur = saveNode;
-      }
-    } else {
-      tag.removeAttribute("contenteditable");
-      tag.removeAttribute("data-editable");
+    tag.setAttribute("contenteditable", "true");
+    tag.setAttribute("data-editable", "true");
+    if (!tag.onblur) {
+      const saveNode = () => {
+        if (tag.id) saveSingleCustomLabel(tag.id, tag.innerHTML);
+        persistCurrentGuideAndTitles();
+        saveAllCustomButtonLabels();
+      };
+      tag.oninput = saveNode;
+      tag.onblur = saveNode;
     }
   });
 }

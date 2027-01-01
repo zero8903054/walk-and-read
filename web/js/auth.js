@@ -22,7 +22,7 @@ function saveNewCuratorPassword() {
   try { localStorage.setItem(key, val); } catch {}
   inp.value = "";
   playDqFanfare();
-  alert(`✅ 已將策展人通行密碼更新為：「${val}」！\n專屬書籤網址：?admin=${val}`);
+  alert(`已將策展人通行密碼更新為：「${val}」！\n專屬書籤網址：?admin=${val}`);
 }
 
 function checkUrlCuratorAutoUnlock() {

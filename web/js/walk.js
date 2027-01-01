@@ -25,7 +25,8 @@ function renderWalkView() {
   if (sel) sel.value = curStopIdx;
 
   const hero = $("walkHeroIcon");
-  if (hero) hero.src = sfcLandmarkUrls[s.lmKey || "lm0"] || "";
+  const imageUrl = stationPicture(s) || "";
+  if (hero && hero.getAttribute("src") !== imageUrl) hero.src = imageUrl;
 
   const ori = getStopOrientation(s);
   setText("statStopIdx", `${curStopIdx + 1}/${questStops.length}`);
@@ -45,19 +46,36 @@ function renderWalkView() {
   const isWalking = curStage === "walking";
   const isArrived = curStage === "arrived";
 
+  const panel = $("walkDirections");
+  const identity = currentArea+":"+currentKagaRoute+":"+stopIdentity(s);
+  const changed = panel && panel.dataset?.stop !== identity;
+  if (panel) {
+    panel.open = inlineEditEnabled;
+    if (panel.dataset) panel.dataset.stop = identity;
+  }
+  setText("directionTitle",curStopIdx===0 ? "交通、地標與方向" : currentArea==="kaga" ? "地標、方向與導航" : "地標與方向");
+  if (changed && !inlineEditEnabled) {
+    for (const id of ["stageSettings","trMore","notesHistory"]) if ($(id)) $(id).open=false;
+    if (!$("dqDialogText")?.classList.contains("line-clamp-4")) toggleExpandBlock("dqDialogText","btnExpandDialog");
+  }
   toggleHidden("walkOrientationCard", !isReady && !inlineEditEnabled);
   toggleHidden("btnSpeakOrientation", !isReady || !window.speechSynthesis);
   setText("orientationToggle", "看指引 ▾");
   $("walkCompactDirBar")?.setAttribute("aria-expanded","false");
-  toggleHidden("walkCompactDirBar", !isWalking);
+  toggleHidden("walkCompactDirBar", isReady);
   toggleHidden("walkNarrationBox", isReady && !inlineEditEnabled);
   toggleHidden("walkReadyCtaWrap", !isReady);
   toggleHidden("walkActiveControls", isReady);
   toggleHidden("rightFrontAlert", !isArrived);
   toggleHidden("walkArrivedNextBtn", !isArrived);
+  toggleHidden("btnForceArrive", !isWalking);
+  toggleHidden("btnNextStop", isArrived);
+  $("walkPlayBtn")?.classList.toggle("step-primary", !isArrived);
+  $("walkPlayBtn")?.classList.toggle("step-secondary", isArrived);
 
   syncPlaybackControls();
   renderMirrorCard();
+  traveler.sync();
 
   if (!walkTrack) {
     const script=storyScript(s);
@@ -103,11 +121,11 @@ function stopWalkAudio() {
   clearInterval(typeTimer);
   toggleHidden("miniPlayer", true);
   stopStopBgm();
-  setText("walkPlayBtn", "▶");
 }
 
 function toggleOrientationDetails() {
   const collapsed = $("walkOrientationCard").classList.toggle("hidden");
+  $("walkDirections").open=!collapsed;
   setText("orientationToggle", collapsed ? "看指引 ▾" : "收合 ▴");
   $("walkCompactDirBar")?.setAttribute("aria-expanded",String(!collapsed));
 }
@@ -124,6 +142,8 @@ function speakOrientationGuide() {
 
 function startWalkingNarration() {
   runWalkStage("walking");
+  window.scrollTo?.(0,0);
+  $("walkPlayBtn")?.focus?.({preventScroll:true});
 }
 
 function toggleWalkPlay() {
@@ -136,6 +156,7 @@ function runWalkStage(stage) {
   const normalized = stage === "intro" || stage === "beats" ? "walking" : stage === "arrival" ? "arrived" : stage;
   stopWalkAudio();
   curStage = normalized;
+  if ($("stageSettings")?.open) $("stageSettings").open=false;
   const s = questStops[curStopIdx];
   if (!s) return;
 
@@ -178,7 +199,7 @@ function runWalkStage(stage) {
   playTrack(walkTrack);
 }
 
-function forceArriveNow() { runWalkStage("arrived"); }
+function forceArriveNow() { selectTapeStage("arrived"); }
 
 function syncAfterStopSwitch() {
   rememberWalkStop();
@@ -191,7 +212,7 @@ function syncAfterStopSwitch() {
 }
 
 function changeStop(delta) {
-  if (delta===1 && atStoryEnd()) { leavePubToNextStop(); return; }
+  if (delta===1 && curStopIdx===questStops.length-1) { leavePubToNextStop(); return; }
   stopWalkAudio();
   curStopIdx = (curStopIdx + delta + questStops.length) % questStops.length;
   curStage = "ready";
@@ -222,7 +243,8 @@ function renderMirrorCard() {
   setText("mirrorEraLabel",mirrorMode==="now" ? "【眼前實景與店家介紹】" :
     storyAtStop() ? s.chapter || "故事回顧" : "【昔日記憶／作品背景對照】");
   const spriteEl = $("mirrorBigSprite");
-  if (spriteEl) spriteEl.src = mirrorMode === "now" ? sfcLandmarkUrls[s.lmKey || "lm0"] : sfcLandmarkUrls.mirror;
+  const art = mirrorMode === "now" ? stationPicture(s) : sfcLandmarkUrls.mirror;
+  if (spriteEl && spriteEl.getAttribute("src") !== art) spriteEl.src = art;
   setText("mirrorDescText", mirrorMode === "now" ? s.nowDesc : s.pastDesc);
   setText("walkMetaHours", s.hours || wc.defaultHours || "全天開放（公共街區／外部景觀）");
   setText("walkMetaHoliday", s.holiday || wc.defaultHoliday || "無休");

@@ -1,0 +1,101 @@
+/* Tactile tape controls. Diameter includes the label and the hit target. */
+:root {
+  --tape-center: 88px;
+  --tape-side: 70px;
+  --tape-clearance: calc(var(--tabs-height) + var(--tape-center) + 42px);
+}
+#viewsRoot #walkDock {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  justify-items:center; align-items:center; padding:10px clamp(10px,6vw,32px) 12px;
+  background:linear-gradient(180deg,var(--bg-card),var(--wash));
+  border-top:1px solid var(--border-strong);
+}
+#walkReadyCtaWrap, #walkActiveControls { display:contents; }
+#walkDock > #btnPrevStop { grid-column:1; }
+#walkStartBtn, #walkPlayBtn { grid-column:2; }
+#btnNextStop, #walkArrivedNextBtn { grid-column:3; }
+#walkDock .tape-key { grid-row:1; }
+#mainViewport:has(#view-walk:not(.hidden)) { padding-bottom:var(--tape-clearance); }
+html:has(#view-walk:not(.hidden)) { scroll-padding-bottom:var(--tape-clearance); }
+
+.tape-key, #miniPlay.tape-key, #storyToolbar .tape-key {
+  --diameter:var(--tape-side);
+  --icon-size:24px;
+  --caption:14px;
+  --face:var(--bg-card);
+  --ink:var(--action);
+  appearance:none; box-sizing:border-box; position:relative;
+  inline-size:var(--diameter); block-size:var(--diameter); min-width:0; min-height:0;
+  border-radius:50%; border:1px solid var(--border-strong); padding:0;
+  flex:none; display:inline-flex; flex-direction:column;
+  gap:3px; align-items:center; justify-content:center;
+  font:700 var(--caption)/1.16 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
+  white-space:nowrap; letter-spacing:0; text-align:center;
+  color:var(--ink); background-color:var(--face);
+  background-image:linear-gradient(165deg,#ffffff14,transparent 50%,#0b132009);
+  box-shadow: inset 0 1px 0 #ffffff45, inset 0 -2px 1px #0d1a2b12,
+    0 2px 0 var(--border-subtle),0 4px 8px var(--shade);
+  transition:transform .1s ease, box-shadow .1s ease;
+}
+#walkDock .tape-key[data-key="book"] { --caption:12px; --icon-size:18px; gap:2px; }
+#walkDock [data-key="book"] span { white-space:pre-line; line-height:1.16; }
+#liveRecStopBtn { margin:auto; --diameter:76px; --caption:13px; }
+#liveRecStopBtn[data-key="record"] svg { color:#cb3e3e; }
+#liveRecStopBtn[data-key="stop"] { --face:#a32732; --ink:white; border-color:#a32732; }
+#voiceExtras .grid:has(#liveRecStopBtn) { align-items:center; }
+.tape-key svg { display:block; width:var(--icon-size); height:var(--icon-size); flex:none; }
+.tape-key > * { pointer-events:none; }
+#walkDock .step-primary, #miniPlay.tape-key, #storyToolbar #storySpeak {
+  --face:var(--action); --ink:var(--on-action);
+  border-color:var(--action);
+}
+#walkDock .step-primary {
+  --diameter:var(--tape-center); --icon-size:30px; --caption:16px;
+  box-shadow:inset 0 2px 0 #ffffff40, inset 0 -3px 1px #0d1a2b26,
+    0 0 0 3px var(--bg-card),0 0 0 4px var(--border-strong),0 6px 10px var(--shade);
+}
+#walkDock .step-secondary { --diameter:calc(var(--tape-center) - 8px); }
+#walkDock .step-primary[data-key="finish"] { --caption:13px; }
+#walkDock #btnNextStop[data-key="finish"] { --diameter:80px; --caption:13px; }
+#walkDock .tape-key:disabled {
+  --ink:var(--text-muted); --face:var(--wash); border-color:var(--border-subtle);
+  box-shadow:inset 0 2px 3px var(--shade); cursor:default; opacity:1;
+}
+.tape-key:disabled svg { opacity:.55; }
+.tape-key:not(:disabled):hover { border-color:var(--action); }
+.tape-key:focus-visible { outline:3px solid var(--action); outline-offset:5px; }
+.tape-key:enabled:active, #walkDock .tape-key:enabled:active, #miniPlay.tape-key:active {
+  transform:translateY(2px); box-shadow:inset 0 3px 5px #0003;
+}
+.tape-set, .tape-progress { display:flex; align-items:center; justify-content:space-around; gap:10px; }
+.tape-set { padding:6px 0; }
+.tape-set .tape-key { --diameter:72px; --caption:13px; }
+.tape-progress > div { flex:1; min-width:0; }
+#btnForceArrive { --diameter:66px; --caption:12px; --icon-size:21px; }
+#miniPlay.tape-key { --diameter:54px; --caption:12px; --icon-size:18px; gap:2px; }
+#btnSpeakOrientation, #voicePreview, #playFinal { display:flex; margin:12px auto; --diameter:74px; --caption:13px; }
+#storyToolbar .tape-key { --diameter:76px; --caption:13px; }
+#storyToolbar { column-gap:16px; }
+#storyVoiceNote { overflow-wrap:anywhere; }
+#voicePreview { --face:var(--wash); }
+@media (max-width:370px), (max-height:610px) {
+  :root { --tape-center:80px; --tape-side:64px; }
+  #viewsRoot #walkDock { padding:9px 6px 10px; }
+  #walkDock .step-primary { --caption:15px; --icon-size:26px; }
+  #walkDock .step-secondary { --caption:13px; }
+  .tape-set { gap:5px; }
+  .tape-set .tape-key { --diameter:66px; --caption:12px; }
+}
+@media (max-height:440px) {
+  :root { --tape-center:68px; --tape-side:58px; }
+  #viewsRoot #walkDock { padding-block:7px; }
+  #walkDock .tape-key { --icon-size:19px; --caption:12px; gap:2px; }
+  #walkDock .step-primary { --icon-size:22px; --caption:13px; }
+  #walkDock .step-secondary { --diameter:66px; }
+  #walkDock .step-primary[data-key="finish"], #walkDock #btnNextStop[data-key="finish"] {
+    --diameter:70px; --caption:12px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tape-key, #miniPlay.tape-key, #storyToolbar .tape-key { transition:none; }
+}

@@ -65,11 +65,16 @@ async function run() {
     assert.ok(doc.querySelector("#homeJapanMapSlot svg"));
     checkImages();
     click("homeCardTitle-kaga");
-    assert.ok(visible("view-routes"));
+    assert.ok(visible("view-departure") && !visible("view-routes"));
     click("startPointBtn-matsugaoka");
+    click("tripDone");
+    assert.ok(visible("view-routes"));
     click("routeCardTitle-station_back");
     assert.ok(visible("walkStartBtn"));
     assert.equal(w.activeStationCode(),"201");
+    assert.equal(el("dqMapPins").children.length,0,"defer hidden map icons");
+    assert.match(el("walkHeroIcon").src,/kaga_home_b\.png/);
+    assert.match(doc.querySelector("#pubChannelScopeBadge img").src,/e_onsen\.png/);
     click("stationShare");
     assert.equal(el("stationCopyValue").value,base.href+"#walk=201");
     doc.querySelector("#stationSheet [data-sheet-close]").click();
@@ -82,6 +87,10 @@ async function run() {
     click("tabBtn-map");
     assert.ok(visible("miniPlayer"));
     assert.equal(el("miniPlay").textContent,"繼續");
+    assert.ok(el("dqMapPins").children.length>0);
+    for(const id of ["dqMapPins","dqMapDetailBox","mapSpotDirectoryList"]) {
+      assert.equal(el(id).querySelector("img").src,el("walkHeroIcon").src, id+" first stop matches reader");
+    }
     const map = new URL(el("googleMapIframe").src);
     const nav = new URL(doc.querySelector("#dqMapDetailBox a[href*='travelmode=walking']").href);
     assert.ok(map.searchParams.get("q"));

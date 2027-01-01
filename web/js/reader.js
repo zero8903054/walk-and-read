@@ -2,14 +2,14 @@
 function readerDialogs() {
   const choices = Object.entries(paletteNames()).map(([key,name]) =>
     `<button data-palette-choice="${key}" onclick="choosePalette('${key}')" aria-pressed="false">
-      <span class="sample" data-palette="${key}">${key==="auto" ? "A" : skyIcon(key)}</span>
+      <span class="sample" data-palette="${key}">${skyIcon(key)}</span>
       <span>${name}<small id="${key==="auto"?"autoChoice":"sample-"+key}"></small></span>
     </button>`).join("");
   const dialog = (key,title,content) => `
     <dialog id="${key}" data-no-inline-edit="true" class="reader-dialog" aria-labelledby="${key}Title">
       <div class="reader-head">
         <h2 id="${key}Title">${title}</h2>
-        <button class="reader-close" aria-label="關閉" onclick="dismissReader('${key}')">✕</button>
+        <button class="reader-close" aria-label="關閉" onclick="dismissReader('${key}')">${closeMark()}</button>
       </div>
       <div class="reader-content">${content}</div>
     </dialog>`;
@@ -29,7 +29,7 @@ function readerDialogs() {
       <button class="reader-done dq-btn" onclick="dismissReader('finishDialog')">回到原畫面</button>`) +
     dialog("storyDialog","加賀故事",`
       <div id="storyToolbar">
-        <button id="storySpeak" class="pill-primary" onclick="toggleEdition()">朗讀全篇</button>
+        <button id="storySpeak" class="tape-key" onclick="toggleEdition()">朗讀全篇</button>
         <button class="reader-link" onclick="jumpStoryEnd()">看結尾議題 ↓</button>
         <span id="storyVoiceNote"></span>
       </div>
@@ -45,25 +45,33 @@ function readerHelp() {
   const kaga = currentArea === "kaga";
   const steps = {
     "view-home":["第一次走讀",[
-      ["先選地區","點加賀或下北澤的卡片，也可以點地圖上的地名。自己散步不用站號。"],
-      ["挑一條想走的路","點路線就能看第一站的地標和方向。還沒到現場，也能先看手冊。"],
+      ["先選地區","在加賀先選出發地和時間，在下北澤可直接選路線。自己散步不用站號。"],
+      ["挑一條想走的路","按「去第一站」看起點。到現場再開始播放。"],
       ["到了再按「開始走讀」","戴上耳機，確認眼前的景物和畫面相符，再按播放。"],
+      ["建立旅人","點首頁的走讀護照，取一個 ID、選散步角色。每走 1 公里升一級。暫時不取名也可以先走。"],
       ["跟同行者會合","請對方點走讀頁的「站號」，把三位數告訴你。回首頁輸入後，每個人各自播放。"]
     ]],
+    "view-departure":["怎麼設定出發？",[
+      ["選民宿","點選白山台或松が丘。看到勾選符號，就代表選好了。"],
+      ["用日本時間規劃","現在要走就按「現在出發」。想先排行程，分別點日期和時間修改，再按「查看走讀路線」。"],
+      ["留時間吃飯","展開「用餐與店休設定」可預留 40 分鐘。預設會略過趕不上的店家。"]
+    ]],
     "view-routes":kaga ? ["怎麼安排行程？",[
-      ["想先聽一個故事","選「讀／聽全篇」可直接看整條路線、聽完整故事或跳到結尾議題。走讀時若略過站點，會補上前情。"],
-      ["選出發地","先選你住的民宿，再按各路線的「交通方式」看站牌、車資和下車後的步行指引。"],
-      ["選出發時間","前、後站填離開民宿的時間，其他路線填抵達第一站的時間。點「現在重排」可切回現在。"],
-      ["看哪些店趕得上","系統用預計抵達和停留時間篩選。「看全部」也會列出休息中的店。臨時店休請以現場為準。"],
-      ["從中途加入","展開「看行程」，點站名就能從那一站開始。按「略過」可重算，想加回來就到下方按「恢復」。"]
+      ["從第一站開始","按「去第一站」查看站位。想從中途開始，展開路線下的「看行程」再點站名。"],
+      ["想先聽一個故事","展開「交通方式・看行程・故事」，選「讀／聽全篇」可直接看整條路線、聽完整故事或跳到結尾議題。走讀時若略過站點，會補上前情。"],
+      ["選出發地","按上方「修改出發設定」選擇民宿，再展開路線按「交通方式」看站牌、車資和下車後的步行指引。"],
+      ["選出發時間","按「修改出發設定」修改時間。前、後站填離開民宿的時間，其他路線填抵達第一站的時間。點「現在出發」可切回現在。"],
+      ["看哪些店趕得上","系統用預計抵達和停留時間篩選。到出發設定展開「用餐與店休設定」，按「看全部」也會列出休息中的店。臨時店休請以現場為準。"],
+      ["臨時遇到店休","在行程中按「略過」可重算，想加回來就到下方按「恢復」。"]
     ]] : ["下北澤怎麼走？",[
       ["先看交通方式","從新宿或澀谷搭車，在下北澤站小田急東口廣場集合。"],
       ["只想看其中一本書","進入「地圖」，用右上角的選單篩選作品，再點想去的站。"]
     ]],
     "view-walk":["怎麼邊走邊聽？",[
-      ["先確認方向","對照地標、站位和方向。「聽指引」只會念出出發提示，按「開始走讀」才會播放故事。"],
-      ["中途停下來","按中間的暫停鍵，再按「繼續」就會接著播。點上方方向列可重看指引。點「邊走邊聽」會從頭重播本站。"],
-      ["下一站要自己切換","旁白會自動播到收尾，沒有 GPS 到站偵測。到下一站再點下方按鈕，或從頂端選站。"],
+      ["先確認方向","先看「站在這裡」，展開下方的地標和方向。「聽指引」只會念出出發提示，按「開始走讀」才會播放故事。"],
+      ["到站打卡","每到一站就蓋章。當天相鄰兩站都打卡，可獲得預估里程。GPS 計程需自行開啟，已記錄的路段不再加預估里程。指定景點會送裝飾。"],
+      ["中途停下來","按中間的「暫停」保留播放位置，再按「繼續」接著聽。想從頭聽，展開「停止、重播與選段」，按「重播本站」。"],
+      ["下一站要自己切換","按右邊的「下一站」換站，按左邊的「上一站」往回走。只想聽本站最後一段，請按進度條旁的「跳到收尾」。"],
       ["邀朋友一起聽","點本站右上角的站號，讓對方從首頁輸入。兩邊的播放時間各自控制。"]
     ]],
     "view-map":["怎麼看地圖？",[
@@ -72,7 +80,7 @@ function readerHelp() {
       ["想改聽這一站","按「從這站走讀」會換站並停止原本的旁白。要接著聽原來的故事，點頂端的小播放器。"]
     ]],
     "view-guide":["怎麼讀手冊？",[
-      ["邊看邊聽","開手冊時旁白會繼續，點頂端的站名就能回播放器。"],
+      ["邊看邊聽","開手冊時旁白會繼續，按「回到本站走讀」就能回播放器。"],
       ["打開導讀","點「展開閱讀」看全文，點下方導讀標題展開背景故事。"],
       ["更換站點",kaga?"點行程裡的站名會切到該站，並停止原本的旁白。":"想換站，請到「走讀」頁最上方選站。"]
     ]],
@@ -88,8 +96,8 @@ function readerHelp() {
   };
   const [title,items] = steps[currentViewId] || steps["view-home"];
   setText("helpDialogTitle",title);
-  setHtml("helpSteps",`<ol>${items.map(([heading,body],i)=>
-    `<li><span>${i+1}</span><div><h3>${heading}</h3><p>${body}</p></div></li>`).join("")}</ol>
+  setHtml("helpSteps",`${items.map(([heading,body],i)=>
+    `<details class="fold" name="help-topic" ${i===0?"open":""}><summary>${heading}</summary><p>${body}</p></details>`).join("")}
     <details><summary>聽不到聲音？</summary>
       <p>確認上方顯示「有聲」，再用「旁白」試聽，檢查手機音量和耳機。切換聲音後請再按播放。若裝置無法朗讀，仍可以看字幕。</p>
     </details>
@@ -150,9 +158,10 @@ function enableReaderKeys() {
 function syncReaderControls() {
   document.querySelectorAll('div[role="button"]').forEach(el=>{el.tabIndex=0;});
   const home = currentViewId === "view-home", routes = currentViewId === "view-routes";
-  $("btnBackHierarchy")?.setAttribute("aria-label",routes ? "返回首頁" :
+  const departure = currentViewId==="view-departure";
+  $("btnBackHierarchy")?.setAttribute("aria-label",routes || (departure && departureFromHome) ? "返回首頁" :
     currentViewId==="view-studio" ? "返回走讀" : "返回路線清單");
-  $("topBar")?.setAttribute("data-level",home ? "home" : routes ? "routes" : "feature");
+  $("topBar")?.setAttribute("data-level",home ? "home" : routes || departure ? "routes" : "feature");
   FEATURE_TABS.forEach(key=>{
     const el = $("tabBtn-"+key);
     if (currentViewId==="view-"+key) el?.setAttribute("aria-current","page");
@@ -166,22 +175,17 @@ function updateWalkHints() {
   const muted = !sound8BitOn;
   const captions = muted || (!walkTrack?.url && (walkTrack?.captions || !window.speechSynthesis));
   const ending = atStoryEnd() && !activePlan.finalHeard ? "讀完結局，領取紀念書" : "完成走讀，領取紀念書";
-  $("btnNextStop")?.setAttribute("aria-label",atStoryEnd() ? ending : "下一站");
-  const next = last ? ending : "前往下一站 · "+shortStopName(questStops[curStopIdx+1]);
-  setText("walkArrivedNextBtn",next+" ›");
-  setText("btnLeavePub",next+" ›");
-  setText("walkStartBtn",muted?"▶  開始走讀（靜音字幕）":"▶  開始走讀");
-  const prompt = curStage==="ready" ? "對照下方地標和方向，到現場再按「開始走讀」。" :
-    curStage==="arrived" ? (last?"這是最後一站，聽完可領取紀念書。":"聽完再按「前往下一站」，不會自動換站。") :
-    !isPlaying ? "已暫停。按「繼續」接著聽，點「邊走邊聽」會從頭播放。" :
-    "點方向列可重看指引。看地圖或手冊時會繼續播放。";
-  const captionHint = muted ? "靜音中，正在顯示字幕。想聽旁白，點上方「靜音」再按播放。" :
+  syncRecorder(last,ending);
+  const next = last ? ending : "前往下一站";
+  setText("btnLeavePub",next);
+  $("btnLeavePub")?.setAttribute("aria-label",last ? ending : next+"，"+shortStopName(questStops[curStopIdx+1]));
+  const prompt = curStage==="ready" ? (muted?"確認站位後，按「靜音播放」看字幕。":"確認站位後，按中間的「開始走讀」。") :
+    curStage==="arrived" ? (last?"這是最後一站，聽完可領取紀念書。":"下一站 · "+shortStopName(questStops[curStopIdx+1])) :
+    !isPlaying ? "已暫停。按「繼續」接著聽。" :
+    "看地圖或手冊時，旁白會繼續播放。";
+  const captionHint = muted ? "靜音中，正在顯示字幕。想聽旁白，點上方「靜音」再按「繼續」。" :
     "裝置無法朗讀，已改用字幕。點「展開閱讀」看全文。";
   setText("walkHint",captions && isPlaying && curStage==="walking" ? captionHint : prompt);
-  setText("walkPlayLabel",isPlaying ? "暫停" : walkTrack ? "繼續" : "重播");
-  for (const stage of ["ready","walking","arrived"]) {
-    $("cmdStage-"+stage)?.setAttribute("aria-pressed", String(curStage===stage));
-  }
 }
 
 function syncSoundButton() {
@@ -195,6 +199,6 @@ function syncSoundButton() {
   toggleHidden("voiceParams",!tts);
   toggleHidden("voiceUnmute",sound8BitOn);
   toggleHidden("btnSpeakOrientation",!tts || curStage!=="ready");
-  setText("btnSpeakOrientation", sound8BitOn?"🔊 聽指引":"開聲音聽指引");
+  setTapeKey("btnSpeakOrientation","play",sound8BitOn?"聽指引":"開聲試聽",sound8BitOn?"聽指引":"開啟聲音聽指引");
   updateWalkHints();
 }

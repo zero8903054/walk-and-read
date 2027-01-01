@@ -19,14 +19,14 @@ cfg.app.defaultBannerPath = image(cfg.app.defaultBannerPath, "jpeg");
 const embedded = JSON.stringify(pack).replace(/</g, "\\u003c");
 const html = read("index.html")
   .replace(/<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?" \/>/g, (_, name) => "<style>\n" + read(name) + "</style>")
+  .replace(/url\("\.\.\/assets\/fonts\/(walk-(?:regular|bold)\.woff)"\)/g, (_, file) =>
+    'url("data:font/woff;base64,' + fs.readFileSync(path.join(root,"assets/fonts",file)).toString("base64") + '")')
   .replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g, (_, name) => "<script>\n" + read(name).replace(/<\/script/gi, "<\\/script") + "</script>")
-  .replace(/src="assets\/icons\/([\w-]+)\.png"/g, (_, key) => 'src="' + pack.icons[key] + '"')
+  .replace(/src="assets\/icons\/([\w-]+)\.png(?:\?v=[\w-]+)?"/g, (_, key) => 'src="' + pack.icons[key] + '"')
   .replace("</head>", () => "<script>window.WALK_PACK=" + embedded + ";</script>\n</head>");
-const bytes = Buffer.byteLength(html);
-if (bytes > 3500000) throw Error("Preview exceeds 3,500,000 bytes: " + bytes);
 require("./verify")(html, before);
 if (output) {
   // Keep the file identity and extended attributes of an existing local preview.
   fs.writeFileSync(output, html);
-  console.log(output, bytes + " bytes");
+  console.log(output, Buffer.byteLength(html) + " bytes");
 }

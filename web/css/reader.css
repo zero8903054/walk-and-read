@@ -118,8 +118,6 @@ html { scroll-padding-block: 112px 92px; }
 #dqDialogText { font-size: 16px; }
 #walkCompactDirBar { min-height: 44px; }
 #walkCompactDirBar[aria-expanded=true] .truncate { white-space: normal; }
-#walkStartBtn, #walkArrivedNextBtn { min-height: 50px; font-size: 16px; }
-#btnPrevStop, #btnNextStop { width: 44px; height: 44px; font-size: 24px; }
 #questStopSelect { min-height: 44px; font-size: 14px; }
 .seg-btn { font-size: 14px; min-height: 42px; padding: 10px 5px; }
 .seg-btn.active { font-weight: 700; }
@@ -127,7 +125,6 @@ html { scroll-padding-block: 112px 92px; }
 #bottomTabBar { gap: 4px; }
 .tab-item span { font-size: 13px; }
 .tab-item.active { border-radius: 12px; color: var(--action); background: var(--wash); }
-.tab-item:not(.active) img { filter: grayscale(.8) opacity(.85); }
 #dqMapPins { padding-block: 3px; }
 #dqMapFilter { min-height: 40px; }
 #dqMapDetailBox .grid > *, #view-guide .pill-primary, #btnLeavePub, #dqMicBtn {
@@ -149,7 +146,7 @@ html { scroll-padding-block: 112px 92px; }
 #dqChatInput { font-size: 16px; }
 #btnSendChat { min-height: 42px; }
 #view-discuss [class~="text-[11px]"], #view-map [class~="text-[11px]"],
-#walkActiveControls [class~="text-[11px]"], #walkNarrationBox [class~="text-[11px]"] { font-size: 13px; }
+#walkNarrationBox [class~="text-[11px]"] { font-size: 13px; }
 #voiceModal .dq-btn, .reader-extra label { min-height: 42px; }
 .reader-extra > * + * { margin-top: 12px; }
 [data-sheet-close], #voiceModal [aria-label="關閉"] { width: 40px; height: 40px; }

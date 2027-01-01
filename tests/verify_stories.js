@@ -25,7 +25,7 @@ async function main() {
   await new Promise(resolve=>w.addEventListener("load",resolve,{once:true}));
   await tick();
   assert.deepEqual(errors,[]);
-  click("homeCardTitle-kaga");
+  click("homeCardTitle-kaga"); click("tripDone");
   const books=w.WALK_PACK.data["data/kaga-stories.json"];
   assert.equal(Object.keys(books).length,7);
   const encountered=new Set();
@@ -134,7 +134,7 @@ async function main() {
   old[1].intro="這是策展人自己改過的內容。";
   old[2].question="原本的自訂提問？";
   w.localStorage.setItem("lw_custom_stops_v3_kaga_yamanaka_matsugaoka",JSON.stringify(old));
-  w.enterAreaRoutes("kaga");
+  w.enterAreaRoutes("kaga"); click("tripDone");
   w.switchKagaStationStart("matsugaoka");
   w.switchKagaRoute("yamanaka",true);
   assert.equal(get("questStops[0].intro"),books.yamanaka.scenes[0].intro);

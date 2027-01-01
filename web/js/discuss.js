@@ -134,7 +134,7 @@ function renderPubView() {
 
   setText("pubStopName", isKaga ? `第 ${curStopIdx+1} 站：${shortStopName(s)}` : `📍 ${s.title.split("（")[0]}`);
   if (badge) {
-    badge.textContent = isKaga ? "♨️ 加賀全7路線共通頻道" : "📍 下北澤本站頻道";
+    setText("pubChannelScopeBadge",isKaga ? "♨️ 加賀全7路線共通頻道" : "📍 下北澤本站頻道");
     badge.className = isKaga
       ? "px-2.5 py-1 rounded-full bg-[#e6d8a8]/15 border border-[#e6d8a8]/35 text-[11px] text-[#e6d8a8] font-bold truncate"
       : "px-2.5 py-1 rounded-full bg-[#a8d5ba]/15 border border-[#a8d5ba]/35 text-[11px] text-[#a8d5ba] font-bold truncate";
@@ -159,7 +159,7 @@ function renderPubView() {
           <div class="text-[11px] font-semibold text-[#a8c8e0] truncate">${c.user} <span class="font-num text-slate-500">(${c.dur})</span></div>
           <p class="text-xs text-slate-200 leading-snug">「${c.text}」</p>
         </div>
-        <div role="button" onclick="speakAndThen('${(c.text || "").replace(/'/g, "")}')" class="px-2.5 py-1 rounded-full bg-[#e6d8a8]/15 text-[#e6d8a8] text-[11px] font-semibold shrink-0 cursor-pointer">▶ 聽</div>
+        <div role="button" onclick="speakAndThen('${(c.text || "").replace(/'/g, "")}')" class="px-2.5 py-1 rounded-full bg-[#e6d8a8]/15 text-[#e6d8a8] text-[11px] font-semibold shrink-0 cursor-pointer">${deckMark("play")} 聽</div>
       </div>`).join(""));
 
   setHtml("dqTextChatList", chats.length === 0
@@ -226,6 +226,8 @@ function postDqComment() {
   persistActiveDiscussChannel();
   playDqTextBlip();
   renderPubView();
+  $("notesHistory").open=true;
+  $("dqTextChatList").scrollTop=0;
 }
 
 function uploadDqPhoto(e) {
@@ -243,6 +245,8 @@ function uploadDqPhoto(e) {
     persistActiveDiscussChannel();
     playDqFanfare();
     renderPubView();
+    $("notesHistory").open=true;
+    $("dqTextChatList").scrollTop=0;
   };
   r.readAsDataURL(f);
 }
@@ -264,11 +268,13 @@ function leavePubToNextStop(confirmed=false) {
       renderWalkView();
     }
     forgetWalkStop();
-    openVictoryCard();
+    openVictoryCard(true);
   }
 }
 
-function openVictoryCard() {
+function openVictoryCard(completed=false) {
+  setText("victoryDone",completed?"收下紀念書，回首頁":"回到討論");
+  $("victoryDone").onclick=()=>{closeVictoryCard(); if (completed) goToHomeScreen();};
   playDqFanfare();
   const dateStr = new Date().toLocaleDateString("zh-TW");
   const totalRuleSteps = questStops.reduce((a, b) => a + Number(b.steps || 0), 0);
@@ -278,12 +284,14 @@ function openVictoryCard() {
   const titleLabel = currentArea === "kaga" ? "【加賀溫泉鄉聲音走讀旅人】" : "【下北澤時空巡禮讀者】";
   setText("victoryHeadline", `恭喜完成「${areaLabel.split("全")[0].trim()}」走讀！`);
   const book=storyAtStop();
+  const profile=travelLog.read();
   setHtml("victoryStatsBox", `
     ${book ? '<div class="story-keepsake"><b>'+safeText(book.issue)+'</b><p>'+safeText(book.question)+'</p></div>' : ""}
-    <div>▶ 冒險日期：${dateStr}</div>
-    <div>▶ ${book?"規劃路線":"攻略區域"}：${safeText(areaLabel)}</div>
-    <div>▶ ${currentArea==="kaga" && activePlan ? `預估步行 ${activePlan.walking} 分鐘` : `節拍總步數：${Math.max(totalStepsWalked, totalRuleSteps)} STEP`}</div>
-    <div>▶ 獲得稱號：${titleLabel}</div>
+    <div>${ico("e_walk")} ${safeText(profile.name || "旅人")} · Lv.${travelLog.level(profile.meters)} · 累積 ${travelLog.label(profile.meters)} · 收藏 ${profile.owned.length} 件</div>
+    <div>${ico("e_calendar")} 冒險日期：${dateStr}</div>
+    <div>${ico("map")} ${book?"規劃路線":"攻略區域"}：${safeText(areaLabel)}</div>
+    <div>${ico("e_clock")} ${currentArea==="kaga" && activePlan ? `預估步行 ${activePlan.walking} 分鐘` : `節拍總步數：${Math.max(totalStepsWalked, totalRuleSteps)} STEP`}</div>
+    <div>${ico("e_trophy")} 獲得稱號：${titleLabel}</div>
   `);
   toggleHidden("victoryModal", false);
 }

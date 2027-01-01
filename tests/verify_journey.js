@@ -52,7 +52,7 @@ async function persistence() {
   let saved,manual,rows;
   const a=await boot();
   try {
-    a.click("homeCardTitle-kaga");
+    a.click("homeCardTitle-kaga"); a.click("tripDone");
     a.click("routeCardTitle-station_back");
     assert.equal(a.text("statStopIdx"),"1/7");
     assert.equal(a.get("lsGet(lastStopKey()).number"),1);
@@ -65,10 +65,12 @@ async function persistence() {
     assert.match(a.text("pubStopName"),/第 4 站.*中央公園/);
     saved=a.snapshot();
     a.w.goToRoutesScreen();
-    a.w.changeDeparture("2027-01-08T10:55");
+    a.click("tripSettings"); a.w.changeDeparture("2027-01-08T10:55");
     a.click("startPointBtn-matsugaoka");
+    a.$("departExtras").open=true;
     a.$("planMeal").value="station_back-8";
     a.$("planMeal").dispatchEvent(new a.w.Event("change"));
+    a.click("tripDone");
     a.select('[data-plan="station_back"] [onclick*="adjustPlanStop"][onclick*=",8)"]').click();
     a.click("routeCardTitle-station_back");
     a.click("btnNextStop");
@@ -180,7 +182,7 @@ async function endings() {
 async function routes() {
   const {w,get,click,play,text,$}=await boot();
   try {
-    click("homeCardTitle-kaga");
+    click("homeCardTitle-kaga"); click("tripDone");
     let shortened=0, stops=0, trips=0;
     for (const [key,book] of Object.entries(w.WALK_PACK.data["data/kaga-stories.json"])) {
       const full=w.buildPlan(key,"2027-01-08T10:00",true);

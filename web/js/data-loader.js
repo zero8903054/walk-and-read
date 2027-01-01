@@ -1,5 +1,5 @@
 // ============================================================================
-// js/data-loader.js — 外部 JSON 設定、路線資料、Nano Banana 圖示與日本地圖載入器
+// js/data-loader.js — 外部 JSON 設定、路線資料、旅宿手繪圖示與日本地圖載入器
 // ============================================================================
 let APP_CONFIG = {};
 let ICON_DATA = { basePath: "assets/icons/", ext: ".png", uiKeys: [], landmarkKeys: [], bindings: {}, emojiMap: {} };
@@ -24,7 +24,7 @@ function buildEmojiRegex() {
 
 function getIconUrl(key) {
   if (window.WALK_PACK?.icons[key]) return window.WALK_PACK.icons[key];
-  return (ICON_DATA.basePath || "assets/icons/") + key + (ICON_DATA.ext || ".png");
+  return (ICON_DATA.basePath || "assets/icons/") + key + (ICON_DATA.ext || ".png") + "?v=ink10";
 }
 
 function ico(key, cls = "ui-ico") {
@@ -49,6 +49,9 @@ function replaceEmojisWithIcons(htmlStr) {
 }
 
 function hydrateStaticIcons() {
+  setHtml("btnBackHierarchy",wayMark("back"));
+  setHtml("readerHelp",ico("help")+"<span>說明</span>");
+  setHtml("skyMenuMark",wayMark("down"));
   ["topVoiceBtn", "soundBtn", "curatorBottomSection", "inlineEditHintBar"].forEach(id => {
     const el = $(id);
     if (el && hasMappedEmoji(el.innerHTML)) el.innerHTML = replaceEmojisWithIcons(el.innerHTML);
